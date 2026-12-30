@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Kiểm tra cuối tháng 01 | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.analogy::before{content:"💡 Liên tưởng: "}
+.kt-tab td,.kt-tab th{font-size:16px;padding:10px 12px}
+.kt-tab.res td{font-size:16px}
+.kt-tab input{width:64px;font-family:var(--mono);font-size:16px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.ck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px}
+.ck .card{padding:10px 12px}
+.ck .card b{font-size:15px}
+.ck .cmd{font-size:12px}
+.ck p.small{font-size:13px;line-height:1.45;margin-top:4px}
+.ticket{background:linear-gradient(180deg,#1b2a55,#141f40);border:1px solid #4f8cff77;border-radius:16px;padding:16px 18px;position:relative}
+.ticket::after{content:"";position:absolute;left:24px;bottom:-12px;border:12px solid transparent;border-top-color:#141f40;border-bottom:0}
+.tk-h{font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:6px;letter-spacing:.04em}
+.ticket p{font-size:17px}
+.ansbox{background:var(--panel2);border:1px dashed var(--orange);border-radius:14px;padding:12px 16px}
+.ansbox summary{cursor:pointer;font-weight:700;color:var(--orange);list-style:none}
+.ansbox summary::-webkit-details-marker{display:none}
+.ansbox[open]{border-style:solid;background:#2a2410}
+.ansbox[open] summary{margin-bottom:8px}
+.ipbox{font-family:var(--mono);font-size:14px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;width:150px;outline:none}
+.ipbox.empty{border-color:var(--orange)}
+.verdict{margin-top:14px;padding:14px 16px;border-radius:14px;font-size:19px;font-weight:800;text-align:center}
+.verdict.ok{background:#2ecc9a22;border:1px solid var(--green);color:#bdf3df}
+.verdict.no{background:#ffb5471a;border:1px solid var(--orange);color:#ffe0ad}
+#advice p{margin:6px 0;font-size:15px}
+.pass{color:var(--green);font-weight:700}.fail{color:var(--orange);font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ 1. BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Nói rõ ngay từ đầu: buổi này KHÔNG để đánh trượt, mà để cả hai biết phần nào đã chắc, phần nào cần ôn trước khi sang Linux. Thứ tự: A trình bày sổ tay → B trắc nghiệm → C ca trực giả lập → phiếu kết quả. Chuẩn bị máy theo Demo/Kiểm tra tháng 01 - Ca trực giả lập/KICH-BAN-DEMO.md.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Tuần 04 · Kiểm tra tháng 01</span></div>
+  <div class="cover-title rise" style="--d:.15s">Kiểm tra<br>cuối tháng 01</div>
+  <div class="cover-sub rise" style="--d:.3s">Mạng căn bản + Terminal: <b>làm được bằng tay</b>, không chỉ nhớ chữ</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ ~90–120 phút</div><div class="card">🗣️ A · Trình bày sổ tay</div><div class="card">🧩 B · Trắc nghiệm 20 câu</div><div class="card">🚨 C · Ca trực 5 sự cố</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy học viên</b> ở thanh dưới (🍎 🐧) · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<!-- ============ 2. CÁCH TÍNH ============ -->
+<section class="slide" data-notes="Đọc bảng này cùng học viên trước khi bắt đầu. Đạt cả 3 phần là sẵn sàng sang tháng 2. Chưa đạt phần nào thì phiếu kết quả cuối buổi sẽ gợi ý ôn file nào, ôn xong làm lại riêng phần đó.">
+  <div class="kicker">Mở đầu</div>
+  <h2>Buổi hôm nay có <em>3 phần</em></h2>
+  <table class="kt-tab rise" style="--d:.1s">
+    <tr><th>Phần</th><th>Làm gì</th><th>Thời gian</th><th>Đạt khi</th></tr>
+    <tr><td>🗣️ <b>A</b></td><td>Trình bày “Sổ tay sự cố mạng” bằng lời của mình</td><td>15 phút</td><td><b>≥ 4/5</b> tiêu chí</td></tr>
+    <tr><td>🧩 <b>B</b></td><td>Trắc nghiệm 20 câu: Bài 01, Bài 02, Terminal</td><td>25 phút</td><td><b>≥ 14/20</b> câu (70%)</td></tr>
+    <tr><td>🚨 <b>C</b></td><td>Ca trực giả lập: người dạy gây 5 sự cố, học viên tự tìm nguyên nhân</td><td>45 phút</td><td><b>≥ 4/5</b> sự cố</td></tr>
+  </table>
+  <div class="grid2" style="gap:16px;margin-top:16px">
+    <div class="card rise" style="--d:.3s;border-color:#2ecc9a77"><h3>✅ Đạt cả 3 phần</h3><p class="small">Sẵn sàng sang <b>Tháng 02 · Linux cơ bản</b>.</p></div>
+    <div class="card rise" style="--d:.45s"><h3>🔁 Chưa đạt một phần</h3><p class="small">Không sao. Phiếu kết quả cuối buổi chỉ ra <b>ôn file nào</b>, ôn xong làm lại <b>riêng phần đó</b>.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.6s;margin-top:14px">Như <b>kiểm toán nội bộ</b>: không để phạt ai, mà để biết sổ sách chỗ nào cần chỉnh trước khi quyết toán.</div>
+</section>
+
+<!-- ============ 3. PHẦN A ============ -->
+<section class="slide lab" data-notes="Học viên trình bày bằng lời, mở sổ tay trên Terminal (bài E-6 của Nhập môn 5). Người dạy chỉ nghe, KHÔNG nhắc. Tích từng tiêu chí học viên làm được; tiến độ tự lưu và tự cộng vào phiếu kết quả.">
+  <div class="kicker">Phần A · 15 phút</div>
+  <h2>🗣️ Phần A: Trình bày sổ tay sự cố mạng</h2>
+  <div class="labhead"><span class="labprog">Đạt: <b class="lpCount">0</b>/<span class="lpTotal">5</span></span><span class="small muted">· Người dạy tích khi học viên làm được</span></div>
+  <div class="steps">
+    <div class="step" data-id="KA1"><label class="sh"><input type="checkbox"><span class="id">A1</span> Kể chuyến giao hàng 4 chặng</label><div class="expect">Khi mở một trang web: danh bạ (DNS) → số nhà (IP) → cửa phòng (port) → cách giao (TCP/UDP). Nói được mỗi chặng một câu.</div></div>
+    <div class="step" data-id="KA2"><label class="sh"><input type="checkbox"><span class="id">A2</span> Giải thích IP và cùng / khác mạng</label><div class="expect">IP = tên phố + số nhà. Tự cho ví dụ hai IP /24 cùng mạng và khác mạng, nói được khác mạng thì đi qua <b>Default Gateway</b>.</div></div>
+    <div class="step" data-id="KA3"><label class="sh"><input type="checkbox"><span class="id">A3</span> Đọc 3 lỗi và lệnh kiểm tra</label><div class="expect"><code>resolve</code> → danh bạ · <code>refused</code> → phòng trống · <code>timed out</code> → không ai trả lời. Mỗi lỗi kèm một lệnh kiểm tra.</div></div>
+    <div class="step" data-id="KA4"><label class="sh"><input type="checkbox"><span class="id">A4</span> Mở sổ tay bằng Terminal</label>
+      <div class="cmd" data-os="mac linux"><span>cd ~/so-tay-devops</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat lenh.txt</span></div>
+      <div class="expect">Tự mở Terminal, đi tới sổ tay và đọc được, không cần nhìn slide.</div></div>
+    <div class="step" data-id="KA5"><label class="sh"><input type="checkbox"><span class="id">A5</span> Gõ đúng 5 lệnh mạng, không nhìn slide</label><div class="expect">Người dạy đọc việc cần làm (xem IP, ping, tra tên, gõ cửa 443, xem gateway), học viên tự gõ lệnh.</div></div>
+  </div>
+</section>
+
+<!-- ============ 4. PHẦN B ============ -->
+<section class="slide" data-notes="Học viên tự làm, người dạy không nhắc, không được mở bài cũ. Xong thì xem lại các câu sai cùng nhau. Điểm tự ghi vào phiếu kết quả.">
+  <div class="kicker">Phần B · 25 phút</div>
+  <h2>🧩 Phần B: Trắc nghiệm 20 câu</h2>
+  <div class="quiz" id="quizMain"></div>
+</section>
+
+<!-- ============ 5. CHECKLIST 5 BƯỚC ============ -->
+<section class="slide" data-anim="check" data-notes="Ôn lại checklist trước khi vào ca trực. Đây là thứ tự người đi làm thật dùng: kiểm tra từ GẦN mình nhất ra XA dần. Bước nào hỏng thì dừng ở đó, không cần kiểm tra tiếp.">
+  <div class="kicker">Phần C · Chuẩn bị</div>
+  <h2>Checklist <em>5 bước</em> khi “web không vào được”</h2>
+  <div class="stage" style="height:150px;margin-top:14px">
+    <div class="wire" style="left:120px;right:40px;top:58px"></div>
+    <div class="node" id="c1" style="left:0;top:8px;width:200px;height:100px"><span class="ico">💻</span>① Máy mình<span class="sub">có mạng không?</span></div>
+    <div class="node" id="c2" style="left:240px;top:8px;width:200px;height:100px"><span class="ico">📒</span>② Danh bạ<span class="sub">tên ra số nhà chưa?</span></div>
+    <div class="node" id="c3" style="left:480px;top:8px;width:200px;height:100px"><span class="ico">🏠</span>③ Tới nhà<span class="sub">số nhà có ai không?</span></div>
+    <div class="node" id="c4" style="left:720px;top:8px;width:200px;height:100px"><span class="ico">🚪</span>④ Gõ cửa phòng<span class="sub">port có mở không?</span></div>
+    <div class="node" id="c5" style="left:960px;top:8px;width:200px;height:100px"><span class="ico">🏪</span>⑤ Shop trả lời<span class="sub">mã HTTP là gì?</span></div>
+    <div class="mover chip" id="cChip">🔎</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="ck">
+    <div class="card reveal" data-step="1"><b>① Máy mình</b><div class="cmd" data-os="mac"><span>ifconfig</span></div><div class="cmd" data-os="linux"><span>ip a</span></div><p class="small">Không thấy dòng <code>inet 192.168…</code>, hoặc <code>ping</code> gateway không được → <b>máy mình mất mạng</b>.</p></div>
+    <div class="card reveal" data-step="2"><b>② Danh bạ</b><div class="cmd" data-os="mac linux"><span>ping ten-trang-web</span></div><p class="small">Xem dòng đầu: tên đổi ra IP nào? Không ra → <b>lỗi danh bạ</b>. Ra IP lạ → <b>sổ tay riêng ghi sai</b>.</p></div>
+    <div class="card reveal" data-step="3"><b>③ Tới nhà</b><div class="cmd" data-os="mac linux"><span>ping IP</span></div><p class="small">Có trả lời → nhà có thật. Im lặng → sai IP, máy tắt, hoặc bảo vệ chặn (có nơi chặn ping).</p></div>
+    <div class="card reveal" data-step="4"><b>④ Gõ cửa</b><div class="cmd" data-os="mac linux"><span>curl -I http://IP:port</span></div><p class="small"><code>refused</code> = phòng trống · <b>đứng chờ mãi</b> = bảo vệ chặn.</p></div>
+    <div class="card reveal" data-step="5"><b>⑤ Shop trả lời</b><p class="small">Dòng đầu của <code>curl -I</code>: <b>2xx</b> ổn · <b>4xx</b> gõ sai đường dẫn · <b>5xx</b> server lỗi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 6. CÁCH CHƠI CA TRỰC ============ -->
+<section class="slide" data-notes="Mỗi sự cố ~8 phút. Người dạy làm phần 'chuẩn bị' trong KICH-BAN-DEMO.md lúc học viên quay mặt đi, rồi mở slide ticket. Học viên tự gõ lệnh, nói to từng bước, ghi phiếu vào giấy hoặc sổ tay. Xong mới bấm 'Xem đáp án'. Tích 'Đạt' nếu học viên tìm đúng CHẶNG hỏng (không cần sửa được).">
+  <div class="kicker">Phần C · 45 phút</div>
+  <h2>🚨 Ca trực giả lập: <em>bạn là người trực</em></h2>
+  <div class="grid4" style="margin-top:6px">
+    <div class="card rise" style="--d:.1s"><h3>1️⃣ Nhận ticket</h3><p class="small">Đồng nghiệp báo một triệu chứng. Người dạy đã <b>bí mật</b> gây ra sự cố.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>2️⃣ Đi checklist</h3><p class="small">Gõ lệnh theo 5 bước, <b>nói to</b> mình đang kiểm tra gì.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>3️⃣ Ghi phiếu</h3><p class="small">Triệu chứng · đã gõ lệnh gì · thấy gì · <b>hỏng ở chặng nào</b> · cách sửa.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>4️⃣ Đối chiếu</h3><p class="small">Bấm <b>Xem đáp án</b>. Người dạy tích <b>Đạt</b> nếu tìm đúng chặng hỏng.</p></div>
+  </div>
+  <div class="card rise" style="--d:.7s;margin-top:16px">
+    <h3>📝 Mẫu phiếu chẩn đoán (chép vào giấy)</h3>
+    <pre class="code">Ticket số: ___     Triệu chứng: ____________________________
+Lệnh đã gõ            Thấy gì
+1. ___________        ___________________________
+2. ___________        ___________________________
+→ Hỏng ở chặng: ① máy mình  ② danh bạ  ③ tới nhà  ④ cửa phòng  ⑤ shop
+→ Cách sửa: _____________________________________________</pre>
+  </div>
+  <div class="analogy rise" style="--d:.85s;margin-top:12px">Như kế toán đi tìm <b>chênh lệch sổ sách</b>: đối chiếu từng khâu theo thứ tự, khâu nào lệch thì dừng lại ở đó.</div>
+</section>
+
+<!-- ============ TICKET 1 ============ -->
+<section class="slide lab" data-notes="Xem phần chuẩn bị Ticket 1 trong KICH-BAN-DEMO.md. Học viên tự làm, người dạy không nhắc. Chỉ bấm 'Xem đáp án' sau khi học viên đã nói ra chặng hỏng. Tích Đạt nếu đúng chặng.">
+  <div class="kicker">Phần C · Ticket 1/5</div>
+  <h2>🎫 Ticket #1: Không vào được trang demo</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="ticket"><div class="tk-h">📨 Tin nhắn từ đồng nghiệp</div><p>“Anh ơi, trang demo <code>http://IP-NGUOI-DAY:8000</code> lúc sáng còn vào được, giờ không vào được nữa.”</p><p class="small muted" style="margin-top:6px">ℹ️ Máy chủ vẫn bật, cùng Wi-Fi với em.</p></div>
+      <div class="card" style="margin-top:12px;padding:12px 16px"><p class="small">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15"></p><p class="small muted">Đi checklist: ① máy mình → ② danh bạ → ③ tới nhà → ④ cửa phòng → ⑤ shop. Ghi phiếu ra giấy.</p></div>
+    </div>
+    <div>
+      <details class="ansbox"><summary>👀 Xem đáp án (sau khi đã tự chẩn đoán)</summary>
+        <p class="small"><b>Dấu hiệu:</b> ① có IP ✅ · ③ <code>ping IP</code> có trả lời ✅ · ④ <code>curl http://IP:8000</code> → <b>Connection refused</b> ngay lập tức.</p>
+        <p class="small" style="margin-top:6px"><b>Hỏng ở:</b> ④ <b>Cửa phòng</b>: nhà có thật nhưng phòng 8000 trống, chương trình web <b>đã tắt</b>.</p>
+        <p class="small" style="margin-top:6px"><b>Cách sửa:</b> Bật lại chương trình (người dạy chạy lại <code>python3 server.py</code>).</p>
+      </details>
+      <div class="steps" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="step" data-id="KC1"><label class="sh"><input type="checkbox"><span class="id">C1</span> Đạt: tìm đúng chặng hỏng</label><div class="expect">Người dạy tích khi học viên tự chỉ ra đúng chặng.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKET 2 ============ -->
+<section class="slide lab" data-notes="Xem phần chuẩn bị Ticket 2 trong KICH-BAN-DEMO.md. Học viên tự làm, người dạy không nhắc. Chỉ bấm 'Xem đáp án' sau khi học viên đã nói ra chặng hỏng. Tích Đạt nếu đúng chặng.">
+  <div class="kicker">Phần C · Ticket 2/5</div>
+  <h2>🎫 Ticket #2: Link đồng nghiệp gửi không mở được</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="ticket"><div class="tk-h">📨 Tin nhắn từ đồng nghiệp</div><p>“Em gửi anh link <code>http://IP-NGUOI-DAY:8080</code>, anh mở thử giùm, em mở không được.”</p><p class="small muted" style="margin-top:6px">ℹ️ Theo tài liệu dự án, web demo chạy ở <b>cổng 8000</b>.</p></div>
+      <div class="card" style="margin-top:12px;padding:12px 16px"><p class="small">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15"></p><p class="small muted">Đi checklist: ① máy mình → ② danh bạ → ③ tới nhà → ④ cửa phòng → ⑤ shop. Ghi phiếu ra giấy.</p></div>
+    </div>
+    <div>
+      <details class="ansbox"><summary>👀 Xem đáp án (sau khi đã tự chẩn đoán)</summary>
+        <p class="small"><b>Dấu hiệu:</b> ③ ping IP ✅ · ④ <code>curl http://IP:8080</code> → <b>refused</b> · thử <code>curl http://IP:8000</code> → ra trang ✅.</p>
+        <p class="small" style="margin-top:6px"><b>Hỏng ở:</b> ④ <b>Cửa phòng</b>: link ghi <b>sai số phòng</b> (8080 thay vì 8000).</p>
+        <p class="small" style="margin-top:6px"><b>Cách sửa:</b> Gửi lại link đúng <code>:8000</code>.</p>
+      </details>
+      <div class="steps" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="step" data-id="KC2"><label class="sh"><input type="checkbox"><span class="id">C2</span> Đạt: tìm đúng chặng hỏng</label><div class="expect">Người dạy tích khi học viên tự chỉ ra đúng chặng.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKET 3 ============ -->
+<section class="slide lab" data-notes="Xem phần chuẩn bị Ticket 3 trong KICH-BAN-DEMO.md. Học viên tự làm, người dạy không nhắc. Chỉ bấm 'Xem đáp án' sau khi học viên đã nói ra chặng hỏng. Tích Đạt nếu đúng chặng.">
+  <div class="kicker">Phần C · Ticket 3/5</div>
+  <h2>🎫 Ticket #3: Tên bai2.test không vào được nữa</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="ticket"><div class="tk-h">📨 Tin nhắn từ đồng nghiệp</div><p>“Hôm trước em vào <code>http://bai2.test:8000</code> được, hôm nay không vào được. Mở bằng IP thì vẫn được.”</p><p class="small muted" style="margin-top:6px">ℹ️ Máy chủ vẫn bật. Tên bai2.test được ghi trong sổ tay riêng (file hosts) của máy em.</p></div>
+      <div class="card" style="margin-top:12px;padding:12px 16px"><p class="small">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15"></p><p class="small muted">Đi checklist: ① máy mình → ② danh bạ → ③ tới nhà → ④ cửa phòng → ⑤ shop. Ghi phiếu ra giấy.</p></div>
+    </div>
+    <div>
+      <details class="ansbox"><summary>👀 Xem đáp án (sau khi đã tự chẩn đoán)</summary>
+        <p class="small"><b>Dấu hiệu:</b> ② <code>ping bai2.test</code> → ra một IP <b>lạ</b> (không phải IP người dạy), không ai trả lời · <code>curl http://IP-đúng:8000</code> → ra trang ✅. (Mẹo: <code>nslookup bai2.test</code> báo không có, vì nslookup hỏi tổng đài, <b>không</b> đọc sổ tay riêng.)</p>
+        <p class="small" style="margin-top:6px"><b>Hỏng ở:</b> ② <b>Danh bạ</b>: sổ tay riêng (hosts) ghi <b>sai số nhà</b> cho bai2.test.</p>
+        <p class="small" style="margin-top:6px"><b>Cách sửa:</b> Sửa dòng trong file hosts thành IP đúng, rồi xoá trí nhớ DNS.</p>
+      </details>
+      <div class="steps" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="step" data-id="KC3"><label class="sh"><input type="checkbox"><span class="id">C3</span> Đạt: tìm đúng chặng hỏng</label><div class="expect">Người dạy tích khi học viên tự chỉ ra đúng chặng.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKET 4 ============ -->
+<section class="slide lab" data-notes="Xem phần chuẩn bị Ticket 4 trong KICH-BAN-DEMO.md. Học viên tự làm, người dạy không nhắc. Chỉ bấm 'Xem đáp án' sau khi học viên đã nói ra chặng hỏng. Tích Đạt nếu đúng chặng.">
+  <div class="kicker">Phần C · Ticket 4/5</div>
+  <h2>🎫 Ticket #4: Trang quay mãi rồi báo hết giờ</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="ticket"><div class="tk-h">📨 Tin nhắn từ đồng nghiệp</div><p>“Trang demo cứ quay quay, khoảng 30 giây sau báo <b>timed out</b>.”</p><p class="small muted" style="margin-top:6px">ℹ️ Máy chủ vẫn bật và chương trình web vẫn chạy (đội server xác nhận).</p></div>
+      <div class="card" style="margin-top:12px;padding:12px 16px"><p class="small">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15"></p><p class="small muted">Đi checklist: ① máy mình → ② danh bạ → ③ tới nhà → ④ cửa phòng → ⑤ shop. Ghi phiếu ra giấy.</p></div>
+    </div>
+    <div>
+      <details class="ansbox"><summary>👀 Xem đáp án (sau khi đã tự chẩn đoán)</summary>
+        <p class="small"><b>Dấu hiệu:</b> ① có IP ✅ · ③ <code>ping IP</code> → <b>không trả lời</b> · ④ <code>curl http://IP:8000</code> → <b>đứng chờ mãi</b> (phải Ctrl+C), không phải refused.</p>
+        <p class="small" style="margin-top:6px"><b>Hỏng ở:</b> ③–④ <b>Bảo vệ chặn</b> (firewall): máy chủ bật, chương trình chạy, nhưng mọi gói tin bị chặn im lặng.</p>
+        <p class="small" style="margin-top:6px"><b>Cách sửa:</b> Mở firewall cho cổng 8000 (người dạy tắt chế độ chặn).</p>
+      </details>
+      <div class="steps" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="step" data-id="KC4"><label class="sh"><input type="checkbox"><span class="id">C4</span> Đạt: tìm đúng chặng hỏng</label><div class="expect">Người dạy tích khi học viên tự chỉ ra đúng chặng.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKET 5 ============ -->
+<section class="slide lab" data-notes="Xem phần chuẩn bị Ticket 5 trong KICH-BAN-DEMO.md. Học viên tự làm, người dạy không nhắc. Chỉ bấm 'Xem đáp án' sau khi học viên đã nói ra chặng hỏng. Tích Đạt nếu đúng chặng.">
+  <div class="kicker">Phần C · Ticket 5/5</div>
+  <h2>🎫 Ticket #5: Không vào được trang nào cả</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="ticket"><div class="tk-h">📨 Tin nhắn từ đồng nghiệp</div><p>“Máy em không vào được trang nào hết, kể cả google.com.”</p><p class="small muted" style="margin-top:6px">ℹ️ Các máy khác trong phòng vẫn dùng mạng bình thường.</p></div>
+      <div class="card" style="margin-top:12px;padding:12px 16px"><p class="small">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15"></p><p class="small muted">Đi checklist: ① máy mình → ② danh bạ → ③ tới nhà → ④ cửa phòng → ⑤ shop. Ghi phiếu ra giấy.</p></div>
+    </div>
+    <div>
+      <details class="ansbox"><summary>👀 Xem đáp án (sau khi đã tự chẩn đoán)</summary>
+        <p class="small"><b>Dấu hiệu:</b> ① <code>ifconfig</code> → không thấy dòng <code>inet 192.168…</code> (<b>không có IP</b>) · <code>ping google.com</code> → báo không tìm được tên / không gửi đi được.</p>
+        <p class="small" style="margin-top:6px"><b>Hỏng ở:</b> ① <b>Máy mình</b> không có mạng: Wi-Fi đang <b>tắt</b>.</p>
+        <p class="small" style="margin-top:6px"><b>Cách sửa:</b> Bật lại Wi-Fi, kiểm tra lại có IP.</p>
+      </details>
+      <div class="steps" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="step" data-id="KC5"><label class="sh"><input type="checkbox"><span class="id">C5</span> Đạt: tìm đúng chặng hỏng</label><div class="expect">Người dạy tích khi học viên tự chỉ ra đúng chặng.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ PHIẾU KẾT QUẢ ============ -->
+<section class="slide" data-notes="Phiếu tự cộng: phần A và C lấy từ các ô đã tích, phần B lấy điểm trắc nghiệm (sửa tay được). Đọc phần 'Gợi ý ôn' cùng học viên. Chụp màn hình gửi học viên làm kỷ niệm tháng 1.">
+  <div class="kicker">Kết quả</div>
+  <h2>📋 Phiếu kết quả tháng 01</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px">
+    <div class="card">
+      <table class="kt-tab res">
+        <tr><th>Phần</th><th>Kết quả</th><th>Cần</th><th></th></tr>
+        <tr><td>🗣️ A · Trình bày</td><td class="mono"><b id="rA">0</b> / 5</td><td>≥ 4</td><td id="vA"></td></tr>
+        <tr><td>🧩 B · Trắc nghiệm</td><td class="mono"><input id="rB" type="number" min="0" max="20" value="0"> / 20</td><td>≥ 14</td><td id="vB"></td></tr>
+        <tr><td>🚨 C · Ca trực</td><td class="mono"><b id="rC">0</b> / 5</td><td>≥ 4</td><td id="vC"></td></tr>
+      </table>
+      <div class="verdict" id="verdict"></div>
+      <button class="btn" id="rReset" style="margin-top:10px">↻ Xoá kết quả để làm lại</button>
+    </div>
+    <div class="card"><h3>📌 Gợi ý ôn</h3><div id="advice" class="small"></div></div>
+  </div>
+</section>
+
+<!-- ============ TỔNG KẾT ============ -->
+<section class="slide" data-notes="Khen những gì học viên đã làm được sau 1 tháng: từ 'không biết IP là gì' tới tự chẩn đoán sự cố. Giao việc chuẩn bị cho tháng 2.">
+  <div class="kicker">Kết thúc tháng 01</div>
+  <h2>Sau 1 tháng, bạn đã <em>làm được</em></h2>
+  <div class="grid3">
+    <div class="card pop" style="--d:.05s"><h3>🌐 Hiểu mạng</h3><p class="small">IP, cùng / khác mạng, gateway, DNS, port, TCP/UDP, HTTP/HTTPS bằng hình ảnh đời thường.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>⌨️ Dùng Terminal</h3><p class="small">Đi lại trong máy, gõ ~10 lệnh mạng, đọc lỗi, ghi sổ tay bằng lệnh.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🚨 Trực sự cố</h3><p class="small">Đi checklist 5 bước, chỉ ra chặng hỏng: việc DevOps làm hằng ngày.</p></div>
+  </div>
+  <div class="card pop" style="--d:.45s;margin-top:16px;border-color:#ffb54777">
+    <h3>🎒 Chuẩn bị cho Tháng 02 · Linux cơ bản</h3>
+    <p class="small">🍎 Cài sẵn <b>Multipass</b> (multipass.run) trên Mac để có máy Ubuntu ảo. Bài 03 sẽ hướng dẫn từng bước.</p>
+    <p class="small" style="margin-top:6px">📓 Giữ sổ tay <code>~/so-tay-devops</code>: tháng 2 ghi tiếp các lệnh Linux.</p>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'kiemtra01';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+/* ---------- IP người dạy ---------- */
+function applyIP(v){
+  v = (v || '').trim();
+  $$('.ipbox').forEach(b => { if (b.value !== v) b.value = v; b.classList.toggle('empty', !v); });
+  $$('[data-tpl-ip]').forEach(s => { s.innerHTML = s.dataset.tplIp.replace(/IP-NGUOI-DAY/g, v || 'IP-NGUOI-DAY'); });
+  store.set('devops-teacher-ip', v);
+}
+$$('.ticket p:first-of-type').forEach(p => { if (p.innerHTML.includes('IP-NGUOI-DAY')) p.dataset.tplIp = p.innerHTML; });
+$$('.ipbox').forEach(b => b.addEventListener('input', () => applyIP(b.value)));
+applyIP(store.get('devops-teacher-ip', ''));
+
+/* ---------- Checklist 5 bước ---------- */
+players.check = async (P) => {
+  P.plan(5);
+  const caps = ['① <b>Máy mình</b> có mạng không? Có IP chưa, có tới được văn thư (gateway) không?',
+    '② <b>Danh bạ</b>: tên đổi ra số nhà nào?',
+    '③ <b>Tới nhà</b>: số nhà đó có ai trả lời không?',
+    '④ <b>Gõ cửa phòng</b>: phòng có người (open), phòng trống (refused) hay bị chặn (timeout)?',
+    '⑤ <b>Shop trả lời</b>: mã HTTP là gì?'];
+  let prev = '#c1';
+  for (let i = 1; i <= 5; i++){
+    await P.step(caps[i-1]);
+    if (i === 1) await P.move('#cChip', '#c1', '#c1', {dur:10, dy:-62});
+    else await P.move('#cChip', prev, '#c' + i, {dur:1300, dy:-62});
+    P.hl(prev, 'good'); P.hl('#c' + i); P.show(i); prev = '#c' + i; await P.wait(300);
+  }
+  P.done('🔎 Đi từ <b>gần mình</b> ra <b>xa dần</b>. Chặng nào hỏng thì dừng ở đó');
+};
+
+/* ---------- Trắc nghiệm 20 câu ---------- */
+function spread(Q){ return Q.map((x,i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+makeQuiz($('#quizMain'), spread([
+  {q:'Địa chỉ nào KHÔNG phải là IPv4 hợp lệ?', o:['192.168.1.10','10.0.0.1','192.168.1.300','8.8.8.8'], a:2, e:'Mỗi số trong IPv4 chỉ từ 0 đến 255. 300 vượt quá.'},
+  {q:'<code>192.168.1.10/24</code> và <code>192.168.1.99/24</code> có cùng mạng không?', o:['Cùng mạng','Khác mạng','Không biết được','Chỉ cùng mạng khi có Internet'], a:0, e:'/24 → 3 số đầu là tên phố: 192.168.1 = 192.168.1.'},
+  {q:'<code>192.168.1.10/24</code> và <code>192.168.2.10/24</code> có cùng mạng không?', o:['Cùng mạng, vì số cuối giống nhau','Khác mạng, vì tên phố khác nhau','Cùng mạng, vì cùng bắt đầu 192.168','Không so được'], a:1, e:'Bẫy số cuối! /24 so 3 số đầu: 192.168.1 ≠ 192.168.2.'},
+  {q:'<code>10.0.5.1/16</code> và <code>10.0.200.9/16</code>?', o:['Cùng mạng','Khác mạng','IP không hợp lệ','Không biết được'], a:0, e:'/16 → chỉ 2 số đầu là tên phố: 10.0 = 10.0.'},
+  {q:'Mạng <code>/24</code> có bao nhiêu địa chỉ dùng được cho máy?', o:['24','255','256','254'], a:3, e:'256 địa chỉ, bỏ .0 (tên mạng) và .255 (loa phát thanh) còn 254.'},
+  {q:'Default Gateway là gì?', o:['IP của router trong mạng của mình, nơi gửi gói tin ra mạng khác','Máy chủ DNS của Google','Mật khẩu Wi-Fi','Port của web'], a:0, e:'Gateway = văn thư công ty: thư gửi ra ngoài thì đưa hết cho văn thư.'},
+  {q:'Ping được máy in cùng phòng nhưng không vào được Internet. Nghi ngờ gì đầu tiên?', o:['Máy in hỏng','Thiếu hoặc sai Default Gateway','Sai tên lệnh','Màn hình hỏng'], a:1, e:'Cùng mạng thì gửi thẳng được; ra Internet là khác mạng nên cần gateway.'},
+  {q:'Ở nhà, <b>gateway</b> thường là thiết bị nào?', o:['Máy in','Router Wi-Fi nhà bạn','Server của Google','Điện thoại'], a:1, e:'Gateway là cửa ra: mọi gói tin đi sang mạng khác đều đưa cho router Wi-Fi trước.'},
+  {q:'DNS làm việc gì?', o:['Đổi tên (shopee.vn) thành IP','Mã hoá dữ liệu','Cấp điện cho router','Chọn TCP hay UDP'], a:0, e:'DNS = danh bạ: tên → số nhà.'},
+  {q:'Máy tra danh bạ ở đâu ĐẦU TIÊN?', o:['Tổng đài DNS 8.8.8.8','Trí nhớ (cache)','Sổ tay riêng (file hosts)','Router'], a:2, e:'Thứ tự: sổ tay riêng → trí nhớ → tổng đài.'},
+  {q:'Trong <code>203.0.113.10:443</code>, số <b>443</b> là gì?', o:['Số nhà (IP)','Số phòng (port)','Mã lỗi','Số máy trong mạng'], a:1, e:'Dấu : ngăn số nhà và số phòng. 443 là HTTPS.'},
+  {q:'Muốn điều khiển server từ xa (SSH), thường gõ cửa số mấy?', o:['80','443','22','53'], a:2, e:'22 = SSH. 80 web thường, 443 web có khoá, 53 DNS.'},
+  {q:'Thấy lỗi này. Hỏng ở đâu?', c:'curl: (7) Failed to connect to 192.168.1.15 port 8000: Connection refused', o:['Gõ sai tên miền','Đúng nhà nhưng phòng 8000 trống: chương trình chưa chạy hoặc sai port','Bị firewall chặn im lặng','Mất Wi-Fi'], a:1, e:'Refused = bị từ chối NGAY: có nhà, không có ai ở phòng đó.'},
+  {q:'Lệnh chờ rất lâu rồi báo <code>timed out</code>. Nghi ngờ gì trước?', o:['Gõ sai tên miền','Bị bảo vệ (firewall) chặn, hoặc sai IP','Server trả lời 404','Chương trình chưa chạy'], a:1, e:'Timeout = gõ mãi không ai trả lời.'},
+  {q:'Thấy <code>Could not resolve host: shoppe.vn</code>. Hỏng ở chặng nào?', o:['① Máy mình','② Danh bạ (DNS)','④ Cửa phòng','⑤ Shop'], a:1, e:'Resolve = đổi tên ra số. Không đổi được: thường do gõ sai tên.'},
+  {q:'Gọi video (Zalo, Meet) thường dùng cách giao nào?', o:['TCP: có ký nhận, thiếu thì giao lại','UDP: nhanh, mất một chút không sao','FTP','SSH'], a:1, e:'Mất một khung hình chỉ giật nhẹ, chờ gửi lại còn tệ hơn → UDP.'},
+  {q:'Mã HTTP <b>404</b> nghĩa là?', o:['Thành công','Không tìm thấy trang','Server lỗi','Bị chặn bởi firewall'], a:1, e:'4xx = phía người gửi sai (đường dẫn không có). 5xx mới là server lỗi.'},
+  {q:'HTTPS khác HTTP ở điểm nào?', o:['HTTPS nhanh gấp đôi','HTTPS mã hoá dữ liệu và có chứng chỉ, mặc định cổng 443','HTTPS không cần DNS','Không khác gì'], a:1, e:'HTTP = phong bì hở, HTTPS = phong bì niêm phong có con dấu xác thực.'},
+  {q:'Đang ở <code>~/Documents</code>, gõ <code>cd ..</code> rồi <code>pwd</code>. Kết quả?', o:['/Users/sang/Documents','/Users/sang','/','Báo lỗi'], a:1, e:'cd .. lùi ra một bước về thư mục nhà.'},
+  {q:'Thấy <code>command not found: pnig</code>. Vì sao?', o:['Mất mạng','Gõ sai tên lệnh','Thư mục không tồn tại','Máy bị firewall chặn'], a:1, e:'Trợ lý không biết từ “pnig”. Bấm ↑ rồi sửa thành ping.'}
+]), { label:'Câu', last:false });
+/* ghi lại điểm trắc nghiệm cho phiếu kết quả */
+new MutationObserver(() => {
+  const sc = $('#quizMain .score'); if (!sc) return;
+  const n = parseInt(sc.textContent, 10); if (!isNaN(n)){ store.set('devops-kiemtra01-quiz', n); updResult(); }
+}).observe($('#quizMain'), { childList: true, subtree: true });
+
+/* ---------- Phiếu kết quả ---------- */
+function updResult(){
+  const done = store.get('devops-' + LESSON_ID + '-lab', {});
+  const A = ['KA1','KA2','KA3','KA4','KA5'].filter(k => done[k]).length;
+  const C = ['KC1','KC2','KC3','KC4','KC5'].filter(k => done[k]).length;
+  const inp = $('#rB'); if (document.activeElement !== inp) inp.value = store.get('devops-kiemtra01-quiz', 0);
+  const B = Math.max(0, Math.min(20, +inp.value || 0));
+  $('#rA').textContent = A; $('#rC').textContent = C;
+  const pa = A >= 4, pb = B >= 14, pc = C >= 4;
+  const tag = ok => ok ? '<span class="pass">✅ Đạt</span>' : '<span class="fail">🔁 Ôn lại</span>';
+  $('#vA').innerHTML = tag(pa); $('#vB').innerHTML = tag(pb); $('#vC').innerHTML = tag(pc);
+  const v = $('#verdict');
+  v.className = 'verdict ' + (pa && pb && pc ? 'ok' : 'no');
+  v.innerHTML = pa && pb && pc ? '🏆 Đạt tháng 01! Sẵn sàng sang Linux.' : '💪 Gần xong rồi: ôn phần chưa đạt rồi làm lại riêng phần đó.';
+  const adv = [];
+  if (!pa) adv.push('🗣️ <b>Phần A:</b> làm lại bài tập E-6 của <b>07 - Nhập môn 5</b>, tập kể chuyến giao hàng ở <b>06 - Bài 02</b> trang 3.');
+  if (!pb) adv.push('🧩 <b>Phần B:</b> xem lại các câu sai; ôn chia mạng ở <b>05 - Bài 01</b> trang 6–12 và đọc lỗi ở <b>06 - Bài 02</b> trang 11.');
+  if (!pc) adv.push('🚨 <b>Phần C:</b> ôn checklist 5 bước (trang 5 của file này), làm lại LAB 2 của <b>06 - Bài 02</b> (tự gây 4 kết quả).');
+  if (!adv.length) adv.push('🎉 Không cần ôn thêm. Tiếp tục với <b>09 - Bài 03 · Linux là gì và cài Linux</b>.');
+  $('#advice').innerHTML = adv.map(a => `<p>${a}</p>`).join('');
+}
+document.addEventListener('change', e => { if (e.target.matches('.step input')) setTimeout(updResult, 50); });
+$('#rB').addEventListener('input', () => { store.set('devops-kiemtra01-quiz', +$('#rB').value || 0); updResult(); });
+$('#rReset').onclick = () => {
+  if (!confirm('Xoá toàn bộ kết quả của buổi kiểm tra trên máy này?')) return;
+  const done = store.get('devops-' + LESSON_ID + '-lab', {});
+  Object.keys(done).forEach(k => { if (/^K[AC]\d$/.test(k)) delete done[k]; });
+  store.set('devops-' + LESSON_ID + '-lab', done); store.set('devops-kiemtra01-quiz', 0); location.reload();
+};
+updResult();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

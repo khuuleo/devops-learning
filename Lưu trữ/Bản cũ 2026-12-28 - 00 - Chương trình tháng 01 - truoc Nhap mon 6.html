@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương trình Tháng 1 — Series DevOps từ con số 0 (bản nháp để review)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1f;--panel:#121a33;--panel2:#18223f;--line:#26335c;--ink:#e9edf8;--muted:#97a3c6;--blue:#4f8cff;--green:#2ecc9a;--orange:#ffb547;--red:#ff6b6b;--purple:#a78bfa;--cyan:#38d5f0;
+--font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);min-height:100vh;background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg);padding:48px 24px 80px}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+h1{font-size:52px;font-weight:800;line-height:1.08;margin:8px 0 12px;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:24px;margin:40px 0 14px}
+h3{font-size:18px;margin-bottom:6px}
+p,li{font-size:15.5px;line-height:1.6;color:#d5dbef}
+b{color:#fff}
+code{font-family:var(--mono);font-size:.88em;color:var(--cyan);background:#0d1430;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.sub{font-size:19px;color:#c8d2f0;max-width:860px;line-height:1.55}
+.draft{display:inline-block;margin-top:14px;background:#ffb54722;color:var(--orange);border:1px solid #ffb54766;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid4,.grid2{grid-template-columns:1fr 1fr}}
+.stat .n{font-size:34px;font-weight:800;color:var(--cyan)}
+.stat p{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ok{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.up{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.new{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.week{margin-bottom:18px;border-radius:18px;border:1px solid var(--line);overflow:hidden;opacity:0;animation:rise .6s both}
+.whead{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel2)}
+.wno{font-family:var(--mono);font-weight:800;font-size:14px;border-radius:10px;padding:6px 10px;color:#06202a}
+.whead h3{margin:0;font-size:20px}
+.whead .goal{margin-left:auto;font-size:14px;color:var(--muted);max-width:520px;text-align:right}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:top;line-height:1.5}
+th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;background:#101731}
+td.b{font-family:var(--mono);color:var(--cyan);font-weight:700;white-space:nowrap}
+td small{color:var(--muted)}
+.hw{padding:10px 20px;background:#0f1630;border-top:1px solid var(--line);font-size:14px;color:#cfd6ee}
+.hw b{color:var(--orange)}
+.note{background:#ffb5470f;border-left:4px solid var(--orange);border-radius:0 14px 14px 0;padding:16px 20px}
+.note li{margin:4px 0 4px 18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin:0 0 18px;padding:12px 16px;border:1px solid #2ecc9a88;background:#2ecc9a14;border-radius:12px;font-size:15px">📁 <b>Cập nhật 28/12:</b> mỗi bài giờ là <b>một file</b> (lý thuyết + trắc nghiệm + LAB), đánh số theo thứ tự học. Mở <a href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" style="color:#38d5f0">00 - Bắt đầu ở đây</a> để xem danh sách và bài đang học. Cột “Tài liệu” bên dưới là tên cũ lúc lên kế hoạch. <br>✂️ <b>Rút gọn 28/12:</b> bài nào cũng đi chậm, ít kiến thức. Bài 01 chỉ còn IP, cùng / khác mạng, router, gateway, HTTP / HTTPS (DNS, port, TCP/UDP học ở Bài 02; NAT, MAC, OSI, chia mạng nâng cao, GET/POST/PUT/DELETE để học sau). Nhập môn 1–4 làm lại theo khuôn mới, có hoạt hình từng bước và trắc nghiệm. Bảng bên dưới là kế hoạch gốc. <br>⌨️ <b>Cập nhật Nhập môn 5:</b> tách thành 2 buổi (B10 đi lại trong máy, B11 làm việc với file và <b>vi</b>). Ôn tập Bài 01 – 02 chuyển vào bài tập về nhà và phần A của bài kiểm tra. Cả series dùng <b>vi</b> thay cho nano.</div>
+  <div class="kicker">Series DevOps từ con số 0 · Danh mục chương trình</div>
+  <h1>Tháng 1: Nền móng<br>máy tính, mạng &amp; dòng lệnh</h1>
+  <p class="sub">Từ “chưa biết gì về IT” đến lúc tự giải thích được <b>chuyện gì xảy ra khi mở một trang web</b>, tự gõ lệnh trên Terminal và chẩn đoán được sự cố “web không vào được” theo checklist.</p>
+  <span class="draft">📝 Bản nháp để người dạy review, chưa soạn chi tiết bài mới</span>
+
+  <h2>📊 Tổng quan</h2>
+  <div class="grid4">
+    <div class="card stat"><div class="n">4 tuần</div><p>12 buổi học kèm · mỗi buổi ~90 phút</p></div>
+    <div class="card stat"><div class="n">3 buổi/tuần</div><p>+ 3–4 giờ tự học / tuần (bài tập, LAB làm lại)</p></div>
+    <div class="card stat"><div class="n">~30 : 70</div><p>Lý thuyết : thực hành (demo + LAB)</p></div>
+    <div class="card stat"><div class="n">1 dự án</div><p>“Sổ tay sự cố” + bài kiểm tra cuối tháng</p></div>
+  </div>
+
+  <h2>🗓️ Lịch theo tuần</h2>
+  <div class="legend"><span><span class="tag ok">✅ Đã có</span> dùng ngay</span><span><span class="tag up">🔄 Nâng cấp</span> đã có, cần chuyển sang hoạt hình dừng từng bước / thêm demo, quiz, LAB</span><span><span class="tag new">🆕 Cần soạn</span> bài mới</span></div>
+
+  <!-- TUẦN 1 -->
+  <div class="week" style="animation-delay:.05s">
+    <div class="whead"><span class="wno" style="background:var(--purple)">TUẦN 1</span><h3>🧭 Nhập môn: IT là gì, máy tính chạy ra sao</h3><span class="goal">Hiểu bức tranh lớn, có công cụ, không sợ Terminal</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:27%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B1</td><td><b>Ai làm gì trong đội phần mềm · DevOps là gì</b><br><small>Dev, QA, PO, PM, DevOps; DevOps làm gì một ngày; lộ trình 12 tháng</small></td><td>Đi một vòng “một lần đăng nhập đi qua những đâu” trên một web thật (F12 › Network)</td><td>Quiz 8 câu · LAB: cài Terminal/VS Code, (Windows) cài WSL Ubuntu</td><td><span class="tag ok">✅</span> <code>Tuần 01 - Nhập môn 1</code><br><span class="tag new">🆕</span> quiz + LAB cài đặt</td></tr>
+      <tr><td class="b">B2</td><td><b>Máy tính hoạt động thế nào · Hệ điều hành</b><br><small>CPU, RAM, ổ cứng; hệ điều hành làm gì; Windows/macOS/Linux; vì sao server dùng Linux</small></td><td>Mở Activity Monitor/Task Manager: mở 20 tab → RAM tăng; chạy lệnh nặng → CPU tăng</td><td>Quiz 8 câu · LAB: đọc thông số máy mình bằng lệnh và bằng giao diện</td><td><span class="tag ok">✅</span> <code>Tuần 01 - Nhập môn 2</code>, <code>Nhập môn 3</code><br><span class="tag up">🔄</span> thêm quiz + LAB</td></tr>
+      <tr><td class="b">B3</td><td><b>Code là gì · Làm quen Terminal</b><br><small>Code = file chữ; script; 12 lệnh đầu tiên: <code>pwd ls cd mkdir touch cat echo cp mv</code>…</small></td><td>Người dạy chạy một shell script “sao lưu thư mục” → học viên thấy file được tạo ra</td><td>Quiz 8 câu · LAB: tạo cây thư mục “Sổ tay DevOps”, file ghi chú đầu tiên</td><td><span class="tag ok">✅</span> <code>Tuần 01 - Nhập môn 4</code><br><span class="tag new">🆕</span> <code>Tuần 01 - Nhập môn 5</code>: Terminal đầu tiên</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 1:</b> mỗi ngày mở Terminal 15 phút, gõ lại 12 lệnh · viết 1 trang “DevOps là gì” bằng lời của mình.</div>
+  </div>
+
+  <!-- TUẦN 2 -->
+  <div class="week" style="animation-delay:.15s">
+    <div class="whead"><span class="wno" style="background:var(--cyan)">TUẦN 2</span><h3>🌐 Bài 01: Mạng căn bản</h3><span class="goal">Kể được hành trình mở một trang web</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:27%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B4</td><td><b>Gói tin · IP · Subnet</b><br><small>LAN/WAN/Internet; private vs public; CIDR /24</small></td><td>Mỗi người xem IP máy mình, <code>ping</code> máy nhau trong cùng Wi-Fi; đổi sang 4G → IP đổi</td><td>Mini-quiz 6 câu · LAB: tìm IP, gateway; tính subnet bằng công cụ trong slide</td><td rowspan="3"><span class="tag up">🔄</span> <code>Tuần 02 - Bài 01</code><br><small>chia 3 buổi, chuyển hoạt hình sang dừng từng bước, thêm LAB cuối bài</small></td></tr>
+      <tr><td class="b">B5</td><td><b>Router · NAT · DNS · Port · TCP/UDP · phân tầng</b></td><td><code>traceroute</code> từ máy học viên ra Internet: đếm số router đi qua</td><td>Mini-quiz 6 câu · LAB: <code>nslookup</code>, <code>traceroute</code></td></tr>
+      <tr><td class="b">B6</td><td><b>HTTP / HTTPS · hành trình mở web</b><br><small>GET/POST/PUT/DELETE; mã 2xx–5xx; vì sao cần HTTPS</small></td><td><span class="tag ok">✅</span> <code>Bài 01 - 2 Demo</code>: máy người dạy làm server, học viên gọi vào; nghe lén HTTP vs HTTPS</td><td>Quiz cuối Bài 01 (15 câu) · LAB: <code>curl -i</code> các mã trạng thái</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 2:</b> làm lại LAB · tự vẽ (giấy) sơ đồ mạng nhà mình · giải thích bằng lời 7 bước khi mở shopee.vn.</div>
+  </div>
+
+  <!-- TUẦN 3 -->
+  <div class="week" style="animation-delay:.25s">
+    <div class="whead"><span class="wno" style="background:var(--orange)">TUẦN 3</span><h3>🔬 Bài 02: DNS, Port, TCP &amp; UDP chuyên sâu</h3><span class="goal">Phân biệt được lỗi DNS / refused / timeout</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:27%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B7</td><td><b>Module A: DNS</b><br><small>cây tên miền, thứ tự tra, bản ghi A/CNAME/MX/TXT, TTL, <code>dig</code>, file hosts</small></td><td>🆕 Người dạy cho “tên miền giả” <code>bai2.test</code> trỏ về máy mình bằng file hosts của học viên → học viên mở được web của người dạy bằng tên</td><td>Mini-quiz 7 câu · LAB A (8 bước)</td><td rowspan="3"><span class="tag up">🔄</span> <code>Tuần 03 - Bài 02</code><br><small>đã có trong devops_learning; cần chuyển hoạt hình dừng từng bước</small><br><span class="tag new">🆕</span> <code>Bài 02 - 2 Demo</code></td></tr>
+      <tr><td class="b">B8</td><td><b>Module B: Port</b><br><small>port nguồn/đích; open / refused / timeout; firewall</small></td><td>🆕 Người dạy bật/tắt dịch vụ và firewall trên máy mình → học viên <code>nc -zv</code> thấy đủ 3 trạng thái</td><td>Mini-quiz 7 câu · LAB B (8 bước)</td></tr>
+      <tr><td class="b">B9</td><td><b>Module C: TCP &amp; UDP</b><br><small>bắt tay 3 bước, seq/ack, đóng kết nối, mất gói</small></td><td>🆕 Học viên “chat” với người dạy bằng <code>nc</code> qua Wi-Fi; Wireshark trên máy người dạy hiện SYN, SYN-ACK, ACK</td><td>Mini-quiz 7 câu + 5 tình huống sự cố · LAB C</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 3:</b> 22 bài tập của Bài 02 (⭐ bắt buộc, ⭐⭐⭐ khuyến khích) · bắt đầu “Sổ tay sự cố mạng”.</div>
+  </div>
+
+  <!-- TUẦN 4 -->
+  <div class="week" style="animation-delay:.35s">
+    <div class="whead"><span class="wno" style="background:var(--green)">TUẦN 4</span><h3>🔁 Ôn tập mạng · làm quen Terminal · kiểm tra tháng 1</h3><span class="goal">Chắc kiến thức mạng trước khi sang Linux (tháng 2)</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:27%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B10</td><td><b>Làm quen Terminal · buổi 1</b><br><small>Terminal = ô chat với máy; dấu nhắc; <code>pwd ls cd mkdir</code>; phím Tab, ↑, Ctrl+C; đọc 3 lỗi; ôn 10 lệnh mạng của Bài 01 – 02</small></td><td>Cùng một việc làm bằng chuột và bằng lệnh → bấm giờ so sánh</td><td>Trắc nghiệm 10 câu · LAB 1–3: đi lại trong máy, chuẩn bị “Sổ tay DevOps”, luyện lệnh mạng</td><td rowspan="2"><span class="tag ok">✅</span> <code>07 - Nhập môn 5</code> (2 buổi trong 1 file)</td></tr>
+      <tr><td class="b">B11</td><td><b>Làm quen Terminal · buổi 2: làm việc với file</b><br><small><code>touch cat</code>, viết và sửa file bằng <code>vi</code> (i · Esc · :wq · :q!), <code>cp mv rm</code>, <code>rm -r</code>, xoá an toàn</small></td><td>Terminal và Finder cạnh nhau: mỗi lệnh gõ xong, Finder đổi theo; <code>rm</code> xong file không có trong Thùng rác</td><td>Tự thử vi giả · máy mô phỏng dọn hồ sơ · trắc nghiệm 8 câu · LAB 4–6 (viết Sổ tay DevOps bằng vi)</td></tr>
+      <tr><td class="b">B12</td><td><b>Kiểm tra cuối tháng 1</b><br><small>Học viên trình bày “Sổ tay sự cố mạng” (10 phút)</small></td><td>“Ca trực giả lập” về mạng: người dạy tắt server demo, đổi port, sai DNS (file hosts), chặn firewall → học viên chẩn đoán theo checklist 5 bước</td><td>Bài kiểm tra 20 câu · chấm theo checklist chẩn đoán</td><td><span class="tag new">🆕</span> <code>Tháng 01 - Kiểm tra cuối tháng</code></td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 4:</b> hoàn thiện “Sổ tay sự cố mạng” · viết checklist “web không vào được” bằng lời của mình · (Windows) cài sẵn WSL để vào tháng 2.</div>
+  </div>
+
+  <h2>🎯 Kết quả mong đợi cuối tháng</h2>
+  <div class="grid2">
+    <div class="card"><h3>✅ Học viên làm được</h3><p>• Giải thích bằng lời các bước khi mở một trang web<br>• Đọc hiểu IP, subnet, port, DNS, HTTP status trong tài liệu<br>• Dùng thành thạo các lệnh mạng: <code>ping nslookup dig traceroute curl nc</code> và vài lệnh Terminal cơ bản <code>pwd ls cd mkdir</code><br>• Chẩn đoán “web không vào được” theo thứ tự: mạng → DNS → port → HTTP</p></div>
+    <div class="card"><h3>📏 Cách đánh giá</h3><p>• Mỗi bài: quiz đạt ≥ 70% mới sang LAB<br>• LAB: tick đủ các bước, có ảnh chụp kết quả trong sổ tay<br>• Cuối tháng: bài kiểm tra 20 câu (≥ 80%) + chẩn đoán đúng ≥ 4/5 sự cố giả lập<br>• Chưa đạt → dành 2–3 buổi đầu tháng 2 để ôn trước khi sang Linux</p></div>
+  </div>
+
+  <h2>❓ Cần anh/chị quyết định khi review</h2>
+  <div class="note"><ul>
+    <li><b>Nhịp học:</b> bản nháp giả định <b>3 buổi/tuần × 90 phút</b>. Nếu chỉ 2 buổi/tuần thì gộp B1+B2 và B4+B5, tháng 1 vẫn kết thúc bằng bài kiểm tra mạng.</li>
+    <li><b>Máy của học viên:</b> Windows hay macOS? Nếu Windows, nên cài WSL Ubuntu trước tháng 2 (Bài 02 cũng dùng một số lệnh Linux).</li>
+    <li><b>Tài liệu nhập môn tuần 1:</b> giữ nguyên các file đang có, hay chuyển sang khuôn mới (hoạt hình dừng từng bước, quiz, LAB) cho đồng bộ?</li>
+    <li><b>Đặt tên file:</b> mọi bài nằm chung thư mục <code>devops_learning</code>, mỗi bài một file đánh số theo thứ tự học, vd <code>05 - Bài 01 - Mạng căn bản.html</code>; script demo ở thư mục <code>Demo</code>.</li>
+  </ul></div>
+
+  <h2>📦 Danh sách cần soạn / nâng cấp (theo thứ tự ưu tiên)</h2>
+  <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <tr><th>#</th><th>Hạng mục</th><th>Loại</th><th>Cần trước buổi</th></tr>
+    <tr><td class="b">1</td><td>Bài 00: Terminal đầu tiên (+ quiz, LAB, cài WSL)</td><td><span class="tag new">🆕</span></td><td>B3 (và phần cài đặt cho B1)</td></tr>
+    <tr><td class="b">2</td><td>Quiz + LAB cho 3 tài liệu nhập môn đang có</td><td><span class="tag up">🔄</span></td><td>B1–B3</td></tr>
+    <tr><td class="b">3</td><td>Bài 01: chuyển hoạt hình sang dừng từng bước, thêm LAB</td><td><span class="tag up">🔄</span></td><td>B4</td></tr>
+    <tr><td class="b">4</td><td>Bài 02: nâng cấp hoạt hình + <code>Bài 02 - 2 Demo</code> (hosts, firewall, chat nc)</td><td><span class="tag up">🔄</span> <span class="tag new">🆕</span></td><td>B7</td></tr>
+    <tr><td class="b">5</td><td>Linux chuyển sang tháng 2 (Bài 03–06), xem <code>Tháng 02 - Chương trình học</code></td><td><span class="tag ok">✅</span> đã duyệt</td><td>—</td></tr>
+    <tr><td class="b">6</td><td>Bài kiểm tra tháng 1 + kịch bản “ca trực giả lập” 5 sự cố</td><td><span class="tag new">🆕</span></td><td>B12</td></tr>
+  </table>
+</div>
+</body>
+</html>

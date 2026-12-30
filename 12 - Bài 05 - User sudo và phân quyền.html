@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 05 — User, sudo & phân quyền | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+
+.analogy::before{content:"💡 Liên tưởng: "}
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:5px 0}
+.tpk{margin-top:6px;font-family:var(--mono);font-size:13px;font-weight:800;color:var(--orange);background:#ffb5471a;border:1px solid #ffb54766;border-radius:8px;padding:0 8px}
+.node.reveal{transform:translateY(14px)}.node.reveal.shown{transform:none}
+/* user */
+.person{gap:4px;font-size:15px}
+.person .ico{font-size:40px}
+.pl,.gt{font-family:var(--mono);font-size:13px;border-radius:8px;padding:1px 8px}
+.pl{color:#cbd3ef;background:#0b1129}
+.gt{color:#06202a;background:var(--cyan);font-weight:700}
+.gt.o{background:var(--purple);color:#1a0d3d}
+.pl.reveal,.gt.reveal{transform:none}
+.term{position:absolute;background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:13.5px;line-height:1.65;color:#e9edf8;overflow:auto}
+.term.static{position:relative}
+.term .l{opacity:0;animation:tIn .5s forwards;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:var(--green)}.term .e{color:#ff9c9c}.term .o{color:#cbd3ef}.term .k{color:var(--orange);font-weight:700}.term .m{color:var(--muted)}
+@keyframes tIn{to{opacity:1}}
+/* root */
+.warnb{position:absolute;font-size:15px;color:#ffe0ad;background:#ffb5471a;border:1px solid #ffb54777;border-radius:10px;padding:8px 14px}
+.cmdx{font-family:var(--mono);font-size:15px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 12px;margin:6px 0}
+.cmdx .pr{color:#9cc2ff}.cmdx .g{color:var(--green);font-size:18px}.cmdx .r{color:var(--red);font-size:18px}
+/* sudo */
+.lst{display:flex;justify-content:space-between;font-family:var(--mono);font-size:15px;padding:5px 10px;border-radius:8px;margin-top:6px;background:#0b1129;transition:.4s}
+.lst.good{background:#2ecc9a26;outline:1px solid var(--green)}
+.lst.bad{background:#ff6b6b22;outline:1px solid var(--red)}
+/* ls -l */
+.lsl{font-family:var(--mono);font-size:29px;text-align:center;margin-top:16px;margin-bottom:62px;white-space:nowrap}
+.lsl span{transition:.5s;border-radius:8px;padding:0 4px}
+.lsl .dim{color:#5d6b94}
+.lsl .hl{background:#ffb54733;outline:2px solid var(--orange)}
+.lsl .lp.split .g1{background:#4f8cff33;color:#9cc2ff;outline:2px solid var(--blue)}
+.lsl .lp.split .g2{background:#2ecc9a2a;color:#8ff0cc;outline:2px solid var(--green);margin-left:18px}
+.lsl .lp.split .g3{background:#a78bfa2a;color:#d6c9ff;outline:2px solid var(--purple);margin-left:18px}
+.lsl .lp span{padding:0 2px}
+.lsl-lb{display:flex;gap:14px;justify-content:center;margin-top:8px;margin-left:-560px}
+.lsl-lb div{width:92px;text-align:center;font-size:13px;font-weight:700;line-height:1.3}
+.lsl-lb small{font-weight:400;color:var(--muted)}
+.lb1{color:#9cc2ff}.lb2{color:#8ff0cc}.lb3{color:#d6c9ff}
+/* tiles */
+.tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.tile b{font-family:var(--mono);font-size:38px;color:var(--orange);line-height:1.1}
+.tile span{font-size:17px;font-weight:700}
+.tile small{font-size:13px;color:var(--muted)}
+.tile.off b{color:#5d6b94}
+/* permission grid */
+.pgrid{margin-top:4px}
+.pgrid th,.pgrid td{font-size:15px;padding:8px 10px;text-align:center}
+.pgrid td:first-child,.pgrid th:first-child{text-align:left}
+.pgrid td.pm{text-align:left;font-size:14.5px}
+.pgrid td.y{color:var(--green);font-size:20px}.pgrid td.n{color:var(--red);font-size:20px}
+.pgrid tr{transition:background .5s}.pgrid tr.on td{background:#ffb5471a}
+.pgrid.sm th,.pgrid.sm td{font-size:14px;padding:6px 8px}
+.pgrid.tog td.c{cursor:pointer;font-size:20px;user-select:none}
+.pgrid.tog td.c:hover{background:#ffffff0a}
+.pgrid.tog td.sc{font-family:var(--mono);font-size:20px;color:var(--orange);font-weight:800}
+/* 3 bước */
+.recipe{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+.rc{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:16px;font-weight:700;transition:.5s}
+.rc small{font-weight:400;color:var(--muted);font-size:13.5px}
+.rc .rn{color:var(--cyan);font-size:20px}
+.rc.on{border-color:var(--orange);box-shadow:0 0 0 4px #ffb54726;background:#ffb5470f}
+.rdr{display:grid;grid-template-columns:100px 300px minmax(0,1fr);align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;opacity:0;transform:translateY(10px);transition:.6s}
+.rdr.show{opacity:1;transform:none}
+.rdr .lb{font-weight:700;color:var(--muted);font-size:15px}
+.rdr .str{font-family:var(--mono);font-size:28px;font-weight:700}
+.rdr .str span{border-radius:6px;padding:0 3px;transition:.5s}
+.rdr .str .t.on{background:#ffb54733;outline:2px solid var(--orange)}
+.rdr .str.split .a{background:#4f8cff33;color:#9cc2ff}
+.rdr .str.split .b{background:#2ecc9a2a;color:#8ff0cc;margin-left:5px}
+.rdr .str.split .c{background:#a78bfa2a;color:#d6c9ff;margin-left:5px}
+.rdr .res{font-size:14.5px;line-height:1.55;opacity:0;transition:.6s}
+.rdr .res.show{opacity:1}
+/* tự thử đọc */
+.bigin{font-size:26px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;width:100%;outline:none;letter-spacing:.08em}
+.bigin:focus{border-color:var(--blue)}
+.ts-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.ts-btns .btn{font-family:var(--mono);font-size:14px}
+.rd-kind{font-size:16px;font-weight:700;margin-top:6px}
+.rd-say{margin-top:10px;font-size:15px;line-height:1.6;background:#0b1129;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rd-say.warn{border-color:var(--red);background:#ff6b6b14}
+.tg-out{font-size:30px;font-weight:800;color:var(--cyan);margin:10px 0 4px}
+/* chmod chữ */
+.legend p{font-size:15px}.legend b{font-family:var(--mono);color:var(--orange);font-size:18px}
+.cmdbig{font-family:var(--mono);font-size:24px;text-align:center;margin:14px auto 8px;background:#050816;border:1px solid var(--line);border-radius:12px;padding:8px 18px;width:max-content}
+.cmdbig::before{content:"$ ";color:var(--green)}
+.cells{display:flex;justify-content:center;gap:22px}
+.cg{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cg .cr{display:flex;gap:5px}
+.cg .cl{font-size:14px;font-weight:700}
+.cell{width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:28px;font-weight:800;background:#26335c;color:#5d6b94;transition:background .6s,color .6s,transform .4s}
+.cell.on{background:var(--blue);color:#fff}
+.cell.flip{transform:scale(1.18)}
+.cell.bad{background:var(--red);color:#fff}
+/* chmod số */
+.sumrow{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}
+.sg{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 18px;text-align:center;min-width:180px;transition:.5s}
+.sg.on{border-color:var(--orange)}
+.sgp{font-size:30px;font-weight:800}
+.sgc{font-family:var(--mono);font-size:22px;color:var(--orange);min-height:32px}
+.sg small{color:var(--muted)}
+.sgres{font-size:24px}.sgres b{font-family:var(--mono);color:var(--green)}
+.ptab td,.ptab th{font-size:15px;padding:6px 10px}
+/* tự thử chọn */
+.prac-top{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.prac-top .muted{flex:1;font-size:15px}
+.prac-score{font-size:18px;white-space:nowrap}.prac-score b{color:var(--green);font-size:22px}
+.tu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tuc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.tuc .ti{font-size:30px}.tuc .tn{font-size:15.5px;font-weight:700}.tuc .tc{font-family:var(--mono);font-size:13px;color:var(--cyan)}
+.tuc .ops{display:flex;gap:6px;flex-wrap:wrap}
+.tuc .ops .btn,.pq .ops .btn{padding:5px 10px;font-size:13.5px}
+.btn.right{background:#2ecc9a33!important;border-color:var(--green)!important}
+.btn.wrong{background:#ff6b6b2a!important;border-color:var(--red)!important}
+.fbx{font-size:13px;line-height:1.45;color:#cfd6ef}
+.tuc.ok,.pq.ok{border-color:#2ecc9a88}.tuc.no,.pq.no{border-color:#ff6b6b88}
+.prac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:230px}
+.pq .qn{font-size:13px;color:var(--cyan);font-weight:700}
+.pq .qt{font-size:14.5px;line-height:1.45}
+.pq .ops{display:flex;flex-wrap:wrap;gap:6px}
+
+.lsl .lp span{position:relative;display:inline-block}
+.glb{position:absolute;left:50%;top:100%;margin-top:8px;transform:translateX(-50%);font-style:normal;font-family:var(--font);font-size:13px;font-weight:700;white-space:nowrap;line-height:1.3;text-align:center}
+.glb small{display:block;font-weight:400;color:var(--muted)}
+.glb.reveal{transform:translateX(-50%) translateY(10px)}.glb.reveal.shown{transform:translateX(-50%)}
+.g1 .glb{color:#9cc2ff}.g2 .glb{color:#8ff0cc}.g3 .glb{color:#d6c9ff}
+
+
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+
+
+<!-- ============ 1. BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu bằng câu hỏi: 'Ở công ty anh, ai được mở tủ hồ sơ lương?'. Linux cũng có quy định y như vậy. Cả bài dùng một hình ảnh: máy Linux là một TOÀ NHÀ CÔNG TY (giống Bài 04), có nhân viên, phòng ban, giám đốc và quy định dán trên từng tủ hồ sơ.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Bài 05</span></div>
+  <div class="cover-title rise" style="--d:.15s">User, sudo<br>&amp; phân quyền</div>
+  <div class="cover-sub rise" style="--d:.3s">Trên Linux, <b>ai</b> được làm <b>gì</b>?</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 3 buổi × 90 phút</div><div class="card">🏢 Một hình ảnh: toà nhà công ty</div><div class="card">🎬 Demo 3 nhân viên</div><div class="card">🧩 Luyện tập cuối bài</div>
+  </div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> / <span class="kbd">→</span>: bước tiếp hoặc trang tiếp · <span class="kbd">←</span> trang trước · <span class="kbd">R</span> chạy lại hoạt hình · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<!-- ============ 2. ÔN BÀI 04 + MỤC TIÊU ============ -->
+<section class="slide" data-notes="Hỏi lại: (1) /home là gì? (khu bàn làm việc của nhân viên) (2) /root là gì? (phòng giám đốc) (3) Ở LAB Bài 04, gõ ls /root thì thấy gì? (Permission denied). Hôm nay ta trả lời: VÌ SAO bị từ chối, và ai quyết định điều đó.">
+  <div class="kicker">Mở đầu</div>
+  <h2>Ôn Bài 04 · Hôm nay học gì?</h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s">
+      <h3>🔁 Nhớ lại Bài 04</h3>
+      <ul class="ul">
+        <li>Máy Linux như một <b>toà nhà công ty</b>, gốc là <code>/</code></li>
+        <li><code>/home</code> = khu bàn làm việc, mỗi người một chỗ</li>
+        <li><code>/root</code> = phòng riêng của giám đốc</li>
+        <li>Gõ <code>ls /root</code> thì bị <b>Permission denied</b>. Vì sao? 🤔</li>
+      </ul>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>🎯 Sau bài này, bạn nói được</h3>
+      <ul class="ul">
+        <li>👤 Mình là <b>ai</b> trên máy (<code>whoami</code>, <code>id</code>)</li>
+        <li>👑 <b>root</b> và <b>sudo</b> khác nhau thế nào</li>
+        <li>🔐 Đọc được chuỗi <code>-rw-r-----</code>: ai làm được gì</li>
+        <li>✏️ Đổi quyền đơn giản bằng <code>chmod</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">Bài này có 3 phần, mỗi phần một buổi. Đi chậm, mỗi phần đều có <b>tự thử</b> và <b>demo</b>.</div>
+</section>
+
+<!-- ============ 3. BỨC TRANH CHUNG ============ -->
+<section class="slide" data-anim="big" data-notes="Bản đồ của cả bài. Chỉ giới thiệu 4 nhân vật, chưa giải thích sâu. Trước mỗi bước hỏi: 'Ở công ty thật, cái này là ai / cái gì?'.">
+  <div class="kicker">Bức tranh chung</div>
+  <h2>Máy Linux = <em>một toà nhà công ty</em></h2>
+  <div class="stage" style="height:170px;margin-top:22px">
+    <div class="node reveal" data-step="1" id="b1" style="left:0;top:10px;width:265px;height:140px"><span class="ico">👤</span>Nhân viên có thẻ<span class="sub">mỗi người một tài khoản</span><span class="tpk">user</span></div>
+    <div class="node reveal" data-step="2" id="b2" style="left:298px;top:10px;width:265px;height:140px"><span class="ico">👥</span>Phòng ban<span class="sub">nhiều người chung một nhóm</span><span class="tpk">group</span></div>
+    <div class="node reveal" data-step="3" id="b3" style="left:596px;top:10px;width:265px;height:140px"><span class="ico">👑</span>Giám đốc<span class="sub">chìa khoá vạn năng</span><span class="tpk">root · sudo</span></div>
+    <div class="node reveal" data-step="4" id="b4" style="left:895px;top:10px;width:265px;height:140px"><span class="ico">🔐</span>Quy định trên từng tủ<span class="sub">ai được đọc, sửa, chạy</span><span class="tpk">quyền (permission)</span></div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card reveal" data-step="2"><h3>Phần A</h3><p class="small">👤 Nhân viên, 👥 phòng ban, 👑 giám đốc và <b>sudo</b>.</p></div>
+    <div class="card reveal" data-step="4"><h3>Phần B</h3><p class="small">🔐 Đọc <b>tờ quy định</b> dán trên mỗi file.</p></div>
+    <div class="card reveal" data-step="4"><h3>Phần C</h3><p class="small">✏️ <b>Sửa</b> tờ quy định: chmod, chown.</p></div>
+  </div>
+</section>
+
+<!-- ======================= PHẦN A ======================= -->
+<!-- ============ 4. USER ============ -->
+<section class="slide" data-anim="user" data-notes="Ba nhân vật dùng suốt bài: chị Lan (kế toán trưởng), anh Hùng (kế toán), em Minh (kinh doanh). Trước bước 4 hỏi: 'Vào công ty, làm sao người ta biết anh là ai?' (nhìn thẻ nhân viên). Lệnh id chỉ cần đọc phần groups=, các con số uid/gid để sau.">
+  <div class="kicker">Phần A · User</div>
+  <h2><em>User</em> = nhân viên có thẻ</h2>
+  <div class="stage" style="height:230px;margin-top:10px">
+    <div class="node person reveal" data-step="1" id="uL" style="left:0;top:0;width:220px;height:220px"><span class="ico">👩</span><b>Chị Lan</b><span class="sub">user: lan</span><span class="pl reveal" data-step="2">🪑 /home/lan</span><span class="gt reveal" data-step="3">👥 ketoan</span></div>
+    <div class="node person reveal" data-step="1" id="uH" style="left:240px;top:0;width:220px;height:220px"><span class="ico">👨</span><b>Anh Hùng</b><span class="sub">user: hung</span><span class="pl reveal" data-step="2">🪑 /home/hung</span><span class="gt reveal" data-step="3">👥 ketoan</span></div>
+    <div class="node person reveal" data-step="1" id="uM" style="left:480px;top:0;width:220px;height:220px"><span class="ico">🧑</span><b>Em Minh</b><span class="sub">user: minh</span><span class="pl reveal" data-step="2">🪑 /home/minh</span><span class="gt o reveal" data-step="3">👥 kinhdoanh</span></div>
+    <div class="term" id="uTerm" style="left:730px;top:0;width:430px;height:220px"></div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid3" style="margin-top:8px">
+    <div class="card reveal" data-step="1"><p class="small">👤 Mỗi người dùng máy có <b>một tài khoản</b> riêng, gọi là <b>user</b>.</p></div>
+    <div class="card reveal" data-step="3"><p class="small">👥 Người cùng phòng ban gom vào một <b>nhóm</b> (group). Một người có thể ở nhiều nhóm.</p></div>
+    <div class="card reveal" data-step="5" style="border-color:#2ecc9a77"><p class="small">📌 <code>whoami</code> = tôi là ai · <code>id</code> = xem cả thẻ, có tên các nhóm.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5. ROOT ============ -->
+<section class="slide" data-anim="root" data-notes="Ý chính: root mạnh nhất, nên NGUY HIỂM nhất. Liên tưởng: không ai cầm chìa khoá vạn năng đi làm việc vặt hằng ngày. Bước 4: chỉ vào dấu $ và # ở cuối dấu nhắc, học viên sẽ thấy dấu này mỗi ngày.">
+  <div class="kicker">Phần A · root</div>
+  <h2><em>root</em> = giám đốc giữ chìa khoá vạn năng</h2>
+  <div class="stage" style="height:200px;margin-top:10px">
+    <div class="wire" style="left:180px;right:20px;top:65px"></div>
+    <div class="node" id="rBoss" style="left:0;top:10px;width:180px;height:110px"><span class="ico">👑</span>root<span class="sub">giám đốc</span></div>
+    <div class="node" id="rD1" style="left:250px;top:20px;width:190px;height:90px"><span class="ico">🪑</span>/home/lan<span class="sub">bàn chị Lan</span></div>
+    <div class="node" id="rD2" style="left:480px;top:20px;width:190px;height:90px"><span class="ico">🪑</span>/home/minh<span class="sub">bàn em Minh</span></div>
+    <div class="node" id="rD3" style="left:710px;top:20px;width:190px;height:90px"><span class="ico">📜</span>/etc<span class="sub">quy chế cả công ty</span></div>
+    <div class="node" id="rD4" style="left:940px;top:20px;width:190px;height:90px"><span class="ico">🔒</span>/root<span class="sub">phòng giám đốc</span></div>
+    <div class="warnb reveal" data-step="3" style="left:560px;top:140px">⚠️ Sai một lệnh là <b>hỏng cả máy</b>, không ai cản</div>
+    <div class="mover chip" id="rKey">🗝️</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid2" style="gap:16px;margin-top:8px">
+    <div class="card reveal" data-step="4"><h3>👀 Nhìn dấu nhắc</h3>
+      <div class="cmdx"><span class="pr">lan@may:~</span><b class="g">$</b> <span class="muted">← nhân viên thường</span></div>
+      <div class="cmdx"><span class="pr">root@may:~</span><b class="r">#</b> <span class="muted">← đang là giám đốc, cẩn thận!</span></div></div>
+    <div class="card reveal" data-step="5" style="border-color:#2ecc9a77"><h3>📌 Quy tắc</h3><p class="small">Hằng ngày làm việc bằng <b>user thường</b>. Chỉ <b>mượn quyền giám đốc</b> khi thật cần, cho đúng một lệnh. Cách mượn: <b>sudo</b> (trang sau).</p></div>
+  </div>
+</section>
+
+<!-- ============ 6. SUDO ============ -->
+<section class="slide" data-anim="sudo" data-notes="Trước bước 2 hỏi: 'Ở công ty, nhân viên muốn chi một khoản lớn thì làm gì?' (xin giám đốc ký). Bước 3: nhấn mạnh sudo hỏi mật khẩu CỦA CHÍNH LAN, không phải của root; khi gõ mật khẩu màn hình không hiện gì cả, đó là bình thường. Bước 6: Hùng không có tên trong danh sách nên bị từ chối.">
+  <div class="kicker">Phần A · sudo</div>
+  <h2><em>sudo</em> = xin giám đốc ký cho một việc</h2>
+  <div class="stage" style="height:118px;margin-top:6px">
+    <div class="wire" style="left:170px;right:170px;top:45px"></div>
+    <div class="node" id="sLan" style="left:0;top:0;width:170px;height:90px"><span class="ico">👩</span>Chị Lan<span class="sub">user thường</span></div>
+    <div class="node" id="sBoss" style="left:495px;top:0;width:170px;height:90px"><span class="ico">👑</span>Giám đốc<span class="sub">root</span></div>
+    <div class="node" id="sLog" style="left:990px;top:0;width:170px;height:90px"><span class="ico">📒</span>Sổ nhật ký<span class="sub">ghi mọi lần ký</span></div>
+    <div class="mover chip" id="sChip">✍️</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:6px">
+    <div class="term static" id="sTerm" style="height:250px"></div>
+    <div>
+      <div class="card" style="padding:12px 16px"><h3>📋 Danh sách được ký (nhóm sudo)</h3>
+        <div class="lst" id="sL1">👩 lan <span>✅ có tên</span></div>
+        <div class="lst" id="sL2">👨 hung <span>❌ không có</span></div></div>
+      <div class="card reveal" data-step="5" style="margin-top:10px;padding:12px 16px"><p class="small">📒 Mỗi lần dùng sudo đều bị <b>ghi lại</b>: ai, lúc nào, lệnh gì. Trên Ubuntu: <code>/var/log/auth.log</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. TỰ THỬ SUDO ============ -->
+<section class="slide" data-notes="Học viên tự chọn. Nguyên tắc một câu: việc trong BÀN CỦA MÌNH thì không cần sudo; việc ảnh hưởng CẢ CÔNG TY (cài phần mềm, sửa /etc, tạo người, tắt máy) thì cần sudo.">
+  <div class="kicker">Phần A · Tự thử</div>
+  <h2>Tự thử: việc này có cần <em>sudo</em> không?</h2>
+  <div class="prac-top"><span class="muted">Hỏi: việc này chỉ trong <b>bàn của mình</b>, hay ảnh hưởng <b>cả công ty</b>?</span><span class="prac-score">Đúng: <b id="suScore">0</b> / 8</span><button class="btn" id="suReset">↻ Làm lại</button></div>
+  <div class="tu" id="suBox"></div>
+</section>
+
+<!-- ============ 8. DEMO A ============ -->
+<section class="slide" data-notes="Theo KICH-BAN-DEMO.md, Demo A. Chạy trên MÁY ẢO học tập. Script tạo 3 user lan, hung, minh (mật khẩu giả hoc123), chỉ lan được dùng sudo. Đổi người bằng su - ten, quay về bằng exit.">
+  <div class="kicker">🎬 Demo A · User &amp; sudo</div>
+  <h2>Demo: 3 nhân viên, ai được <em>xin ký</em>?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px">
+    <div class="card rise" style="--d:.1s">
+      <h3>🖥️ Người dạy chạy (trong máy ảo)</h3>
+      <div class="cmd"><span>sudo bash tao-cong-ty.sh</span></div>
+      <div class="cmd"><span>su - lan</span></div>
+      <div class="cmd"><span>whoami</span></div><div class="cmd"><span>id</span></div>
+      <div class="cmd"><span>apt install htop</span></div>
+      <div class="cmd"><span>sudo apt install htop</span></div>
+      <div class="cmd"><span>exit</span></div>
+      <div class="cmd"><span>su - hung</span></div>
+      <div class="cmd"><span>sudo apt install htop</span></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>👀 Học viên quan sát</h3>
+      <p class="small">① <code>id</code> của Lan có <b>sudo</b> và <b>ketoan</b> trong groups</p>
+      <p class="small">② Không có sudo: <b>Permission denied … are you root?</b></p>
+      <p class="small">③ Có sudo: hỏi mật khẩu <b>của Lan</b>, rồi cài được</p>
+      <p class="small">④ Hùng thử sudo: <b>hung is not in the sudoers file</b></p>
+      <p class="small">⑤ Dấu nhắc đổi theo người: <code>lan@…$</code>, <code>hung@…$</code></p>
+      <p class="small muted" style="margin-top:8px">Mật khẩu demo của cả 3 người: <code>hoc123</code> (chỉ trong máy ảo).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PHẦN B ======================= -->
+<!-- ============ 9. TỜ QUY ĐỊNH ============ -->
+<section class="slide" data-anim="lsl" data-notes="Chỉ đọc 4 phần: chuỗi quyền, chủ, nhóm, tên file. Số 1, dung lượng, ngày giờ: nói 'để sau'. Bước 6 là chìa khoá cả phần B: chuỗi quyền chia 3 nhóm, mỗi nhóm 3 ô.">
+  <div class="kicker">Phần B · Đọc quyền</div>
+  <h2>Mỗi file có một <em>tờ quy định</em> dán trên cửa</h2>
+  <p class="rise" style="--d:.1s;text-align:center">Gõ <code>ls -l</code> để đọc tờ quy định của từng file:</p>
+  <div class="lsl" id="lsl"><span class="lp" id="lP"><span class="t">-</span><span class="g1">rw-<i class="glb reveal" data-step="6">👤 Chủ<small>lan</small></i></span><span class="g2">r--<i class="glb reveal" data-step="6">👥 Phòng<small>ketoan</small></i></span><span class="g3">r--<i class="glb reveal" data-step="6">🌍 Khác<small>còn lại</small></i></span></span> <span class="dim">1</span> <span class="lo" id="lO">lan</span> <span class="lg" id="lG">ketoan</span> <span class="dim">77 Dec 28 09:15</span> <span class="ln2" id="lN">bang-luong.xlsx</span></div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid4" style="margin-top:8px">
+    <div class="card reveal" data-step="2"><h3>📄 Tên file</h3><p class="small">Ở <b>cuối dòng</b>: tủ hồ sơ nào.</p></div>
+    <div class="card reveal" data-step="3"><h3>👤 Chủ</h3><p class="small"><b>lan</b>: người sở hữu file, thường là người tạo ra nó.</p></div>
+    <div class="card reveal" data-step="4"><h3>👥 Nhóm</h3><p class="small"><b>ketoan</b>: phòng ban của file.</p></div>
+    <div class="card reveal" data-step="5"><h3>🔐 Chuỗi quyền</h3><p class="small">Ở <b>đầu dòng</b>: ai được làm gì.</p></div>
+  </div>
+  <div class="analogy reveal" data-step="6" style="margin-top:10px">Như tờ giấy dán trên <b>tủ hồ sơ</b>: “Chủ tủ: Lan · Phòng: Kế toán · Quy định: chủ được…, cùng phòng được…, người khác được…”.</div>
+</section>
+
+<!-- ============ 10. 3 Ô QUYỀN ============ -->
+<section class="slide" data-anim="rwx" data-notes="Ba chữ cái cần nhớ: r đọc, w sửa (write = ghi), x chạy (execute). Dấu - là ô trống = KHÔNG được. Bước 5–6: đọc từng hàng của bảng cho học viên, rồi hỏi: 'Hùng mở được bảng lương không? Sửa được không?'. Lưu ý: bảng lương ở đây đang để người khác ĐỌC được, đó là vấn đề ta sẽ sửa ở phần C.">
+  <div class="kicker">Phần B · Đọc quyền</div>
+  <h2>Mỗi nhóm có 3 ô: <em>đọc · sửa · chạy</em></h2>
+  <div class="grid4" style="margin-top:6px">
+    <div class="tile reveal" data-step="1"><b>r</b><span>👁️ đọc</span><small>read: mở ra xem</small></div>
+    <div class="tile reveal" data-step="2"><b>w</b><span>✏️ sửa</span><small>write: thay đổi nội dung</small></div>
+    <div class="tile reveal" data-step="3"><b>x</b><span>▶️ chạy</span><small>execute: chạy như chương trình</small></div>
+    <div class="tile off reveal" data-step="4"><b>-</b><span>🚫 ô trống</span><small>không được làm việc đó</small></div>
+  </div>
+  <div class="caption" style="margin-top:12px">&nbsp;</div>
+  <table class="pgrid" id="pg">
+    <tr><th>Ai</th><th>3 ô</th><th>👁️ đọc</th><th>✏️ sửa</th><th>▶️ chạy</th><th>Nghĩa là</th></tr>
+    <tr id="pgr1"><td>👤 Chủ (Lan)</td><td class="mono">rw-</td><td></td><td></td><td></td><td class="pm"></td></tr>
+    <tr id="pgr2"><td>👥 Cùng phòng (Hùng)</td><td class="mono">r--</td><td></td><td></td><td></td><td class="pm"></td></tr>
+    <tr id="pgr3"><td>🌍 Người khác (Minh)</td><td class="mono">r--</td><td></td><td></td><td></td><td class="pm"></td></tr>
+  </table>
+</section>
+
+<!-- ============ 11. 3 BƯỚC ĐỌC CHUỖI ============ -->
+<section class="slide" data-anim="read3" data-notes="Dạy như dạy làm phép tính: (1) nhìn ký tự đầu: - là file, d là thư mục; (2) cắt 3–3–3; (3) đọc từng nhóm. Ví dụ 3 là thư mục: x nghĩa là được BƯỚC VÀO (xem slide sau).">
+  <div class="kicker">Phần B · Đọc quyền</div>
+  <h2>Đọc chuỗi quyền: <em>3 bước</em></h2>
+  <div class="recipe">
+    <div class="rc" id="q1"><span class="rn">①</span> Nhìn ký tự đầu<br><small><b>-</b> là file · <b>d</b> là thư mục</small></div>
+    <div class="rc" id="q2"><span class="rn">②</span> Cắt 3 – 3 – 3<br><small>👤 chủ · 👥 cùng phòng · 🌍 người khác</small></div>
+    <div class="rc" id="q3"><span class="rn">③</span> Đọc từng nhóm<br><small>có chữ = <b style="color:var(--green)">được</b> · dấu - = <b style="color:var(--red)">không</b></small></div>
+  </div>
+  <div id="rdRows"></div>
+  <div class="caption" style="margin-top:8px">&nbsp;</div>
+</section>
+
+<!-- ============ 12. THƯ MỤC ============ -->
+<section class="slide" data-notes="Với thư mục, đổi hình ảnh từ 'tủ hồ sơ' sang 'căn phòng'. Điểm hay nhầm: có r mà không có x thì vẫn không vào được. Nối lại câu hỏi đầu bài: /root là drwx------ nên người khác không có x, không bước vào được → Permission denied.">
+  <div class="kicker">Phần B · Đọc quyền</div>
+  <h2>Với <em>thư mục</em>: r, w, x nghĩa là gì?</h2>
+  <p class="rise" style="--d:.1s">Thư mục giống một <b>căn phòng</b>. Ba ô quyền đổi nghĩa một chút:</p>
+  <div class="grid3" style="margin-top:10px">
+    <div class="tile rise" style="--d:.2s"><b>r</b><span>👁️ nhìn qua cửa kính</span><small>xem danh sách bên trong (<code>ls</code>)</small></div>
+    <div class="tile rise" style="--d:.35s"><b>w</b><span>📦 bày thêm, dọn bớt</span><small>tạo, xoá, đổi tên file bên trong</small></div>
+    <div class="tile rise" style="--d:.5s"><b>x</b><span>🚪 bước vào phòng</span><small>được <code>cd</code> vào, mở file bên trong</small></div>
+  </div>
+  <div class="grid2" style="gap:16px;margin-top:16px">
+    <div class="card rise" style="--d:.65s;border-color:#ffb54766"><h3>⚠️ Bẫy hay gặp</h3><p class="small">Có <b>r</b> mà không có <b>x</b>: nhìn thấy tên đồ trong phòng nhưng <b>không bước vào được</b>. Muốn dùng thư mục thì gần như luôn cần <b>x</b>.</p></div>
+    <div class="card rise" style="--d:.8s"><h3>🔒 Trả lời câu hỏi đầu bài</h3><div class="cmdx mono small">drwx------ root root /root</div><p class="small">Người khác: <code>---</code>, không có <b>x</b> → không bước vào phòng giám đốc → <b>Permission denied</b>.</p></div>
+  </div>
+</section>
+
+<!-- ============ 13. TỰ THỬ ĐỌC QUYỀN ============ -->
+<section class="slide" data-notes="Học viên tự gõ hoặc bấm chuỗi mẫu, ĐOÁN trước rồi mới nhìn bảng. Bắt học viên nói thành câu: 'Chủ được đọc và sửa, cùng phòng chỉ đọc, người khác không được gì'.">
+  <div class="kicker">Phần B · Tự thử</div>
+  <h2>Tự thử: đọc một <em>chuỗi quyền</em></h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px">
+    <div class="card rise" style="--d:.1s">
+      <p class="small muted">Gõ chuỗi 10 ký tự, hoặc bấm một mẫu:</p>
+      <input id="rdIn" class="bigin mono" value="-rw-r-----" maxlength="10" spellcheck="false" aria-label="Chuỗi quyền">
+      <div class="ts-btns">
+        <button class="btn rd-e">-rw-r--r--</button><button class="btn rd-e">-rw-r-----</button><button class="btn rd-e">-rwx------</button>
+        <button class="btn rd-e">-rwxr-xr-x</button><button class="btn rd-e">drwxr-x---</button><button class="btn rd-e">drwx------</button>
+      </div>
+      <div class="rd-kind" id="rdKind">-</div>
+    </div>
+    <div class="card rise" style="--d:.25s">
+      <table class="pgrid sm" id="rdTab"></table>
+      <div class="rd-say" id="rdSay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. DEMO B ============ -->
+<section class="slide" data-notes="Theo KICH-BAN-DEMO.md, Demo B. Script cố tình để bảng lương -rw-r--r--: em Minh (phòng khác) ĐỌC ĐƯỢC bảng lương. Cho học viên tự phát hiện vấn đề từ chuỗi quyền trước khi chạy lệnh của Minh. Phần C sẽ sửa.">
+  <div class="kicker">🎬 Demo B · Đọc quyền</div>
+  <h2>Demo: bảng lương đang <em>bị lộ</em>?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px">
+    <div class="card rise" style="--d:.1s">
+      <h3>🖥️ Người dạy chạy</h3>
+      <div class="cmd"><span>ls -l /srv/congty</span></div>
+      <p class="small muted">Học viên đọc chuỗi quyền, đoán: ai đọc được, ai sửa được?</p>
+      <div class="cmd"><span>su - hung</span></div>
+      <div class="cmd"><span>cat /srv/congty/bang-luong.xlsx</span></div>
+      <div class="cmd"><span>echo "Hung sua" >> /srv/congty/bang-luong.xlsx</span></div>
+      <div class="cmd"><span>exit</span></div>
+      <div class="cmd"><span>su - minh</span></div>
+      <div class="cmd"><span>cat /srv/congty/bang-luong.xlsx</span></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>👀 Học viên quan sát</h3>
+      <p class="small">① <code>-rw-r--r-- lan ketoan bang-luong.xlsx</code></p>
+      <p class="small">② Hùng <b>đọc được</b> (cùng phòng: r)</p>
+      <p class="small">③ Hùng sửa: <b>Permission denied</b> (cùng phòng không có w)</p>
+      <p class="small">④ Minh (phòng khác) <b>cũng đọc được</b> bảng lương 😱</p>
+      <div class="card" style="margin-top:10px;padding:10px 14px;border-color:#ff6b6b77"><p class="small">🤔 Hỏi học viên: ô nào trong chuỗi làm Minh đọc được? Muốn chặn thì phải tắt ô nào?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PHẦN C ======================= -->
+<!-- ============ 15. CHMOD CHỮ ============ -->
+<section class="slide" data-anim="chmodw" data-notes="Công thức: ai (u g o) + bật/tắt (+ -) + ô nào (r w x). u = user = chủ, g = group = cùng phòng, o = others = người khác. Chỉ chủ file (hoặc root qua sudo) mới được chmod. Trước bước 3 hỏi: 'Để Minh không đọc được, ta tắt ô nào?'.">
+  <div class="kicker">Phần C · Sửa quyền</div>
+  <h2><em>chmod</em> = sửa tờ quy định (dạng chữ)</h2>
+  <div class="grid3 reveal" data-step="1" style="margin-top:4px">
+    <div class="card legend"><h3>Ai?</h3><p><b>u</b> 👤 chủ · <b>g</b> 👥 cùng phòng · <b>o</b> 🌍 người khác</p></div>
+    <div class="card legend"><h3>Bật hay tắt?</h3><p><b>+</b> bật ô · <b>-</b> tắt ô</p></div>
+    <div class="card legend"><h3>Ô nào?</h3><p><b>r</b> đọc · <b>w</b> sửa · <b>x</b> chạy</p></div>
+  </div>
+  <div class="cmdbig reveal" data-step="2" id="cwCmd">ls -l bang-luong.xlsx</div>
+  <div class="cells" id="cw"></div>
+  <div class="caption" style="margin-top:8px">&nbsp;</div>
+  <div class="card reveal" data-step="5" style="margin-top:6px;border-color:#2ecc9a77"><p class="small">📌 Chỉ <b>chủ file</b> (hoặc giám đốc qua <code>sudo</code>) mới sửa được tờ quy định. Em Minh gõ chmod lên file của Lan sẽ bị từ chối.</p></div>
+</section>
+
+<!-- ============ 16. CHMOD SỐ ============ -->
+<section class="slide" data-anim="chmodn" data-notes="Không bắt nhớ cách tính ngay. Chỉ cần: mỗi ô có điểm 4–2–1, cộng điểm từng nhóm. Rồi nhớ 3 số hay dùng: 644, 755, 600 (và 640 vừa làm). Người đi làm hay viết dạng số vì ngắn.">
+  <div class="kicker">Phần C · Sửa quyền</div>
+  <h2>chmod dạng số: <em>cộng điểm</em> từng nhóm</h2>
+  <div class="grid3 reveal" data-step="1" style="margin-top:4px">
+    <div class="tile"><b>r = 4</b><span>👁️ đọc</span></div>
+    <div class="tile"><b>w = 2</b><span>✏️ sửa</span></div>
+    <div class="tile"><b>x = 1</b><span>▶️ chạy</span></div>
+  </div>
+  <div class="sumrow" id="sumrow">
+    <div class="sg" id="sg1"><div class="mono sgp">rw-</div><div class="sgc">?</div><small>👤 chủ</small></div>
+    <div class="sg" id="sg2"><div class="mono sgp">r--</div><div class="sgc">?</div><small>👥 cùng phòng</small></div>
+    <div class="sg" id="sg3"><div class="mono sgp">---</div><div class="sgc">?</div><small>🌍 người khác</small></div>
+    <div class="sgres reveal" data-step="5">= <b>chmod 640</b> bang-luong.xlsx</div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+  <table class="ptab reveal" data-step="6" style="margin-top:6px">
+    <tr><th>Số</th><th>Chuỗi</th><th>Dùng khi</th></tr>
+    <tr><td class="mono"><b>644</b></td><td class="mono">rw-r--r--</td><td>File thường: chủ sửa, mọi người đọc</td></tr>
+    <tr><td class="mono"><b>755</b></td><td class="mono">rwxr-xr-x</td><td>Chương trình, thư mục: chủ sửa, mọi người chạy / vào được</td></tr>
+    <tr><td class="mono"><b>600</b></td><td class="mono">rw-------</td><td>File bí mật: chỉ chủ đọc và sửa (vd khoá SSH)</td></tr>
+  </table>
+</section>
+
+<!-- ============ 17. CHOWN + 777 ============ -->
+<section class="slide" data-notes="chown thì cần sudo, vì giao tủ cho người khác là việc của giám đốc. Phần 777 rất quan trọng khi đi làm: gặp Permission denied, người mới hay 'chmod 777 cho xong'. Đó là mở toang cửa cho cả thiên hạ. Cách đúng: hỏi AI cần làm GÌ, rồi bật đúng ô đó.">
+  <div class="kicker">Phần C · Sửa quyền</div>
+  <h2><em>chown</em> đổi chủ · đừng bao giờ <em>777</em></h2>
+  <div class="grid2" style="gap:20px">
+    <div class="card rise" style="--d:.1s">
+      <h3>🔁 chown = giao tủ cho người khác</h3>
+      <div class="cmd"><span>sudo chown hung baocao.xlsx</span></div>
+      <p class="small muted">Chủ mới của file là Hùng.</p>
+      <div class="cmd"><span>sudo chown lan:ketoan bang-luong.xlsx</span></div>
+      <p class="small muted">Chủ là Lan, phòng ban là ketoan (viết <code>chủ:nhóm</code>).</p>
+      <p class="small">Cần <b>sudo</b>: giao tủ cho ai là việc của <b>giám đốc</b>.</p>
+    </div>
+    <div class="card rise" style="--d:.3s;border-color:#ff6b6b88">
+      <h3>🚫 chmod 777 = mở toang cửa</h3>
+      <div class="cmdx mono">-rwxrwxrwx</div>
+      <p class="small">Ai cũng <b>đọc, sửa, xoá</b> được, kể cả người lạ và phần mềm độc hại.</p>
+      <p class="small" style="margin-top:8px">Gặp <b>Permission denied</b>, đừng 777 “cho xong”. Hỏi 2 câu:</p>
+      <p class="small">① <b>Ai</b> cần làm? ② Cần làm <b>gì</b> (đọc, sửa hay chạy)?</p>
+      <p class="small">→ Bật <b>đúng ô đó</b>, cho <b>đúng người đó</b>.</p>
+    </div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:16px">Kế toán mới không mở được tủ chứng từ thì <b>cấp cho người đó chìa khoá tủ đó</b>, chứ không <b>tháo khoá cả toà nhà</b>.</div>
+</section>
+
+<!-- ============ 18. TỰ THỬ CHMOD ============ -->
+<section class="slide" data-notes="Học viên bấm bật/tắt từng ô và xem số tự đổi; hoặc gõ số rồi xem ô nào sáng. Thử 777 để thấy cảnh báo. Bài tập miệng: 'Chỉ chủ đọc và sửa, người khác không gì' → bấm ra 600.">
+  <div class="kicker">Phần C · Tự thử</div>
+  <h2>Tự thử: bấm ô, xem <em>số</em> đổi theo</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px">
+    <div class="card rise" style="--d:.1s">
+      <table class="pgrid tog" id="tgTab">
+        <tr><th>Ai</th><th>👁️ r (4)</th><th>✏️ w (2)</th><th>▶️ x (1)</th><th>Điểm</th></tr>
+      </table>
+      <div class="ts-btns" style="margin-top:10px"><span class="small muted">Mẫu:</span>
+        <button class="btn tg-e">644</button><button class="btn tg-e">755</button><button class="btn tg-e">600</button><button class="btn tg-e">640</button><button class="btn tg-e">777</button></div>
+    </div>
+    <div class="card rise" style="--d:.25s">
+      <p class="small muted">Hoặc gõ 3 chữ số:</p>
+      <input id="tgIn" class="bigin mono" value="640" maxlength="3" spellcheck="false" aria-label="Quyền dạng số">
+      <div class="tg-out mono" id="tgStr">-rw-r-----</div>
+      <div class="cmd"><span id="tgCmd">chmod 640 ten-file</span></div>
+      <div class="rd-say" id="tgSay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 19. DEMO C ============ -->
+<section class="slide" data-notes="Theo KICH-BAN-DEMO.md, Demo C. Lan là chủ file nên Lan tự chmod được, không cần sudo. Sau mỗi lệnh chmod, gõ lại ls -l và đọc chuỗi mới. Cuối demo: Minh thử chmod file của Lan → bị từ chối.">
+  <div class="kicker">🎬 Demo C · Sửa quyền</div>
+  <h2>Demo: khoá <em>bảng lương</em> lại</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px">
+    <div class="card rise" style="--d:.1s">
+      <h3>🖥️ Chị Lan (chủ file) làm</h3>
+      <div class="cmd"><span>su - lan</span></div>
+      <div class="cmd"><span>cd /srv/congty</span></div>
+      <div class="cmd"><span>chmod o-r bang-luong.xlsx</span></div>
+      <div class="cmd"><span>chmod g+w bang-luong.xlsx</span></div>
+      <div class="cmd"><span>ls -l</span></div>
+      <h3 style="margin-top:10px">🧑 Em Minh thử lại</h3>
+      <div class="cmd"><span>su - minh</span></div>
+      <div class="cmd"><span>cat /srv/congty/bang-luong.xlsx</span></div>
+      <div class="cmd"><span>chmod 644 /srv/congty/bang-luong.xlsx</span></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>👀 Học viên quan sát</h3>
+      <p class="small">① Sau 2 lệnh chmod: <code>-rw-rw----</code> (= <b>660</b>)</p>
+      <p class="small">② Hùng giờ <b>sửa được</b> bảng lương (cùng phòng có w)</p>
+      <p class="small">③ Minh đọc: <b>Permission denied</b> ✅ đã kín</p>
+      <p class="small">④ Minh tự chmod: <b>Operation not permitted</b>, không phải chủ file</p>
+      <p class="small muted" style="margin-top:8px">Làm lại bằng dạng số: <code>chmod 640 bang-luong.xlsx</code> → Hùng chỉ đọc, không sửa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 20. TỔNG KẾT ============ -->
+<section class="slide" data-notes="Cho học viên kể lại bằng hình ảnh toà nhà công ty: nhân viên, phòng ban, giám đốc, tờ quy định. Thẻ nào còn mơ hồ thì quay lại trước khi Luyện tập.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>👤 User · 👥 Group</h3><p class="small">Nhân viên có thẻ, gom theo phòng ban. Xem bằng <code>whoami</code>, <code>id</code>.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>👑 root · sudo</h3><p class="small">root = giám đốc, làm được mọi thứ. <code>sudo</code> = xin ký cho <b>một lệnh</b>, hỏi mật khẩu của <b>chính mình</b>, có ghi sổ.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🔐 Đọc quyền</h3><p class="small"><code>-rw-r-----</code>: bỏ ký tự đầu, cắt <b>3–3–3</b> (chủ · phòng · khác). r đọc, w sửa, x chạy, - không.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>✏️ Sửa quyền</h3><p class="small"><code>chmod o-r</code>, <code>chmod 640</code> (r4 w2 x1). <code>sudo chown</code> đổi chủ. <b>Không 777.</b></p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>🔢 3 số hay gặp</h3>
+    <div class="grid3" style="margin-top:4px"><p class="small"><b class="mono">644</b> file thường</p><p class="small"><b class="mono">755</b> chương trình, thư mục</p><p class="small"><b class="mono">600</b> file bí mật</p></div></div>
+</section>
+
+<!-- ============ 21. LUYỆN TẬP ============ -->
+<section class="slide" data-notes="Học viên tự làm, người dạy không nhắc. Sai câu nào thì đọc giải thích rồi quay lại slide tương ứng. Đạt 7/8 là nắm được bài.">
+  <div class="kicker">Luyện tập</div>
+  <h2>Luyện tập: <em>tự trả lời</em> trước, rồi mới bấm</h2>
+  <div class="prac-top"><span class="muted">Nghĩ theo toà nhà công ty: nhân viên · phòng ban · giám đốc · tờ quy định</span><span class="prac-score">Đúng: <b id="prScore">0</b> / 8</span><button class="btn" id="prReset">↻ Làm lại</button></div>
+  <div class="prac" id="prac"></div>
+</section>
+
+<!-- ============ 22. MỞ RỘNG ============ -->
+<section class="slide" data-notes="KHÔNG BẮT BUỘC. Đọc lướt cho học viên biết 'phía sau còn những thứ này'. Sẽ gặp lại khi quản trị server thật.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <p class="rise" style="--d:.1s">Hôm nay ta cố tình bỏ qua nhiều chi tiết. Chỉ cần biết tên, <b>chưa cần hiểu</b>:</p>
+  <div class="grid3" style="margin-top:10px">
+    <div class="card rise" style="--d:.2s"><h3>👤 User</h3><p class="small">File <code>/etc/passwd</code>, <code>/etc/group</code>, <code>/etc/shadow</code> (mật khẩu đã mã hoá). Lệnh <code>usermod</code>, <code>deluser</code>, <code>passwd</code>.</p></div>
+    <div class="card rise" style="--d:.35s"><h3>👑 sudo</h3><p class="small">File quy định <code>/etc/sudoers</code> (sửa bằng <code>visudo</code>), cho phép một người chỉ chạy vài lệnh nhất định.</p></div>
+    <div class="card rise" style="--d:.5s"><h3>🔐 Quyền</h3><p class="small"><code>umask</code> (quyền mặc định khi tạo file), quyền đặc biệt (setuid, sticky bit ở <code>/tmp</code>), ACL.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Như vào công ty mới: tuần đầu chỉ cần biết <b>mình là ai, ai là sếp, tủ nào được mở</b>. Quy chế chi tiết đọc dần sau.</div>
+</section>
+
+<!-- ================= PHẦN THỰC HÀNH ================= -->
+<section class="slide divider" data-notes="Làm trong MÁY ẢO học tập. LAB 0 chép script tao-cong-ty.sh (thư mục Demo/Bài 05 - Công ty nhỏ 3 nhân viên) vào máy ảo. Học xong phần A thì làm LAB 1, phần B thì LAB 2, phần C thì LAB 3.">
+  <div class="cover-badge rise"><span class="tag t-green">Phần thực hành</span><span class="tag t-orange">Bài 05</span></div>
+  <div class="cover-title rise" style="--d:.15s">User, sudo &amp; quyền<br>LAB &amp; bài tập</div>
+  <div class="cover-sub rise" style="--d:.3s">Đóng vai 3 nhân viên, tự thấy ai được làm gì</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">🧪 LAB 0 + 3 LAB · 13 bước</div><div class="card">🏆 6 bài tập về nhà</div></div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide lab" data-notes="LAB 0 chỉ làm một lần. Người dạy gửi file tao-cong-ty.sh cho học viên (Zalo, email, USB). Script chỉ chạy trong máy ảo, mật khẩu demo hoc123.">
+  <div class="kicker">LAB 0 · Chuẩn bị</div>
+  <h2>🧪 LAB 0: Dựng “công ty nhỏ” trong máy ảo</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">1</span></span></div>
+  <div class="steps" style="grid-template-columns:1fr">
+    <div class="step" data-id="B5L0">
+      <label class="sh"><input type="checkbox"><span class="id">0.1</span> Chép script vào máy ảo rồi chạy</label>
+      <div class="cmd note" data-os="mac"><span>Trên Mac (Terminal), ở thư mục chứa file vừa tải:</span></div>
+      <div class="cmd" data-os="mac"><span>multipass transfer tao-cong-ty.sh demo-lop:</span></div>
+      <div class="cmd" data-os="mac"><span>multipass shell demo-lop</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo bash tao-cong-ty.sh</span></div>
+      <div class="expect">Thấy danh sách 👩 lan, 👨 hung, 🧑 minh và dòng <code>-rw-r--r-- 1 lan ketoan … bang-luong.xlsx</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Sau phần A (user, root, sudo). Khi gõ mật khẩu, màn hình không hiện gì: bình thường. Đổi người bằng su - ten, quay về bằng exit.">
+  <div class="kicker">LAB 1 · User &amp; sudo</div>
+  <h2>🧪 LAB 1: Tôi là ai, ai được xin ký?</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B5L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Xem thẻ nhân viên của mình</label>
+      <div class="cmd" data-os="mac linux"><span>whoami</span></div>
+      <div class="cmd" data-os="mac linux"><span>id</span></div>
+      <div class="expect">Tên user của bạn, và trong <code>groups=</code> có <code>sudo</code>: bạn được xin ký.</div>
+    </div>
+    <div class="step" data-id="B5L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Cài phần mềm: không sudo rồi có sudo</label>
+      <div class="cmd" data-os="mac linux"><span>apt install cowsay</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo apt install cowsay</span></div>
+      <div class="expect">Lần 1: <code>Permission denied … are you root?</code>. Lần 2: hỏi mật khẩu của bạn rồi cài được. Thử <code>cowsay Xin chao</code> 🐮</div>
+    </div>
+    <div class="step" data-id="B5L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Mượn quyền giám đốc cho một lệnh</label>
+      <div class="cmd" data-os="mac linux"><span>sudo whoami</span></div>
+      <div class="expect">In ra <code>root</code>: lệnh này chạy <b>dưới danh nghĩa giám đốc</b>. Gõ <code>whoami</code> lại thì vẫn là bạn.</div>
+    </div>
+    <div class="step" data-id="B5L4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Làm anh Hùng thử xin ký</label>
+      <div class="cmd" data-os="mac linux"><span>su - hung</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo apt install htop</span></div>
+      <div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="expect">Mật khẩu <code>hoc123</code>. Thấy <code>hung is not in the sudoers file.</code> Dấu nhắc đổi thành <code>hung@…$</code> rồi quay về.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Sau phần B (đọc quyền). Trước khi chạy lệnh, bắt học viên ĐỌC chuỗi quyền và đoán kết quả, rồi mới gõ để kiểm tra.">
+  <div class="kicker">LAB 2 · Đọc quyền</div>
+  <h2>🧪 LAB 2: Đọc tờ quy định, đoán rồi thử</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B5L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Đọc quyền file của công ty</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l /srv/congty</span></div>
+      <div class="expect"><code>-rw-r--r-- lan ketoan</code>: chủ đọc + sửa, cùng phòng đọc, <b>người khác cũng đọc</b>.</div>
+    </div>
+    <div class="step" data-id="B5L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Em Minh đọc bảng lương</label>
+      <div class="cmd" data-os="mac linux"><span>su - minh</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat /srv/congty/bang-luong.xlsx</span></div>
+      <div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="expect">Minh <b>đọc được</b> 😱 vì nhóm “người khác” có ô <code>r</code>. LAB 3 sẽ khoá lại.</div>
+    </div>
+    <div class="step" data-id="B5L7">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Đọc quyền của các “phòng” ở gốc</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l /</span></div>
+      <div class="expect">Tìm 2 dòng: <code>root</code> là <code>drwx------</code> (chỉ giám đốc vào) · <code>tmp</code> là <code>drwxrwxrwt</code> (ai cũng vào; chữ <code>t</code> cuối: để sau).</div>
+    </div>
+    <div class="step" data-id="B5L8">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Hai file nhạy cảm của hệ thống</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l /etc/passwd /etc/shadow</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat /etc/shadow</span></div>
+      <div class="expect"><code>passwd</code>: <code>-rw-r--r--</code> ai cũng đọc. <code>shadow</code> (mật khẩu đã mã hoá): <code>-rw-r-----</code> → bạn đọc thì <b>Permission denied</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Sau phần C (sửa quyền). Bước 3.3 cho học viên thấy ô x thật sự có tác dụng: không có x thì không chạy được.">
+  <div class="kicker">LAB 3 · Sửa quyền</div>
+  <h2>🧪 LAB 3: Khoá bảng lương, bật quyền chạy</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B5L9">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Chị Lan khoá bảng lương</label>
+      <div class="cmd" data-os="mac linux"><span>su - lan</span></div>
+      <div class="cmd" data-os="mac linux"><span>chmod 640 /srv/congty/bang-luong.xlsx</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls -l /srv/congty</span></div><div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="expect">Thành <code>-rw-r-----</code>: người khác không còn ô nào.</div>
+    </div>
+    <div class="step" data-id="B5L10">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Em Minh thử lại</label>
+      <div class="cmd" data-os="mac linux"><span>su - minh</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat /srv/congty/bang-luong.xlsx</span></div><div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="expect"><code>Permission denied</code> ✅ Bảng lương đã kín.</div>
+    </div>
+    <div class="step" data-id="B5L11">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Ô x: không có thì không chạy được</label>
+      <div class="cmd" data-os="mac linux"><span>echo 'echo Xin chao tu script' > ~/chao.sh</span></div>
+      <div class="cmd" data-os="mac linux"><span>~/chao.sh</span></div>
+      <div class="cmd" data-os="mac linux"><span>chmod u+x ~/chao.sh</span></div><div class="cmd" data-os="mac linux"><span>~/chao.sh</span></div>
+      <div class="expect">Lần 1: <code>Permission denied</code>. Sau <code>chmod u+x</code>: in ra <code>Xin chao tu script</code>.</div>
+    </div>
+    <div class="step" data-id="B5L12">
+      <label class="sh"><input type="checkbox"><span class="id">3.4</span> File bí mật: chỉ mình đọc</label>
+      <div class="cmd" data-os="mac linux"><span>echo 'mat khau wifi: 12345678' > ~/bi-mat.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>chmod 600 ~/bi-mat.txt</span></div><div class="cmd" data-os="mac linux"><span>ls -l ~/bi-mat.txt</span></div>
+      <div class="expect"><code>-rw-------</code>. Xong LAB thì dọn: <code>sudo bash tao-cong-ty.sh --don-dep</code> (gõ <code>co</code>).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. Buổi sau dành 10 phút cho học viên giải thích bài E-5 bằng hình ảnh toà nhà công ty.">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Bài 05</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Đọc 4 chuỗi quyền</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ai làm được gì? <code>-rw-r--r--</code> · <code>-rwx------</code> · <code>-rw-rw----</code> · <code>drwxr-xr-x</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ai cũng đọc, chủ sửa · chỉ chủ (đọc, sửa, chạy) · chủ và cùng phòng đọc + sửa, người khác không · thư mục: chủ toàn quyền, mọi người xem và vào được.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Chữ ↔ số</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Đổi sang chuỗi: 644 · 755 · 600. Đổi sang số: <code>rw-r-----</code> · <code>rwxr-x---</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">rw-r--r-- · rwxr-xr-x · rw------- · 640 · 750. Nhớ r4 w2 x1.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Có cần sudo?</b><span class="lv tag t-green">⭐ Dễ</span></div><p><code>mkdir ~/baocao</code> · <code>apt remove cowsay</code> · <code>vi /etc/hostname</code> · <code>cat ~/ghichu.txt</code> · <code>adduser ketoan2</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Không · Cần · Cần · Không · Cần. Bàn của mình thì không cần; việc của cả công ty thì cần.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Viết lệnh chmod</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>(a) Người khác không đọc được <code>luong.txt</code> (b) cùng phòng sửa được <code>luong.txt</code> (c) chỉ chủ đọc, sửa <code>khoa.txt</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">(a) <code>chmod o-r luong.txt</code> (b) <code>chmod g+w luong.txt</code> (c) <code>chmod 600 khoa.txt</code></div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Vì sao ls /root bị từ chối?</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Giải thích bằng hình ảnh toà nhà công ty, dùng kết quả <code>ls -l /</code> (dòng <code>root</code>).</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Dòng <code>root</code> là <code>drwx------</code>: phòng giám đốc, người khác không có ô <b>x</b> nên không bước vào được. Muốn xem thì phải mượn quyền: <code>sudo ls /root</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Phân quyền phòng kế toán</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Tạo thư mục <code>/srv/congty/ketoan</code>: chủ là lan, phòng ketoan được vào và sửa, người khác cấm vào. Viết các lệnh.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>sudo mkdir /srv/congty/ketoan</code> · <code>sudo chown lan:ketoan /srv/congty/ketoan</code> · <code>sudo chmod 770 /srv/congty/ketoan</code>. Thư mục cần <b>x</b> để bước vào.</div></details></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai05';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+
+/* ---------- Tiện ích ---------- */
+const T = sel => { const el = $(sel); return {
+  clear(){ el.innerHTML = ''; },
+  add(h, c = 'o'){ const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = h; el.appendChild(d); el.scrollTop = el.scrollHeight; } }; };
+const PRM = s => [s.slice(0,3), s.slice(3,6), s.slice(6,9)];
+
+/* ---------- Hoạt hình ---------- */
+players.big = async (P) => {
+  P.plan(4);
+  await P.step('👤 Mỗi người dùng máy là một <b>nhân viên có thẻ</b> → <b>user</b>'); P.show(1); await P.wait(500);
+  await P.step('👥 Nhân viên cùng việc gom vào <b>phòng ban</b> → <b>group</b>'); P.show(2); await P.wait(500);
+  await P.step('👑 Có một <b>giám đốc</b> làm được mọi thứ → <b>root</b>. Mượn quyền giám đốc → <b>sudo</b>'); P.show(3); await P.wait(500);
+  await P.step('🔐 Mỗi file có <b>tờ quy định</b>: ai được đọc, sửa, chạy → <b>quyền</b>'); P.show(4); await P.wait(500);
+  P.done('Hôm nay đi qua từng phần, <b>chậm thôi</b>');
+};
+
+players.user = async (P) => {
+  P.plan(5);
+  const t = T('#uTerm'); t.clear(); t.add('# Terminal của chị Lan', 'm');
+  await P.step('Mỗi người dùng máy có <b>một tài khoản</b> riêng, gọi là <b>user</b>');
+  P.show(1); for (const n of ['#uL','#uH','#uM']){ P.hl(n); await P.wait(450); P.hl(n, false); }
+  await P.step('Mỗi user có <b>chỗ làm việc riêng</b>: <b>/home/tên</b> (đã gặp ở Bài 04)'); P.show(2); await P.wait(600);
+  await P.step('Lan và Hùng cùng <b>phòng kế toán</b> → cùng nhóm <b>ketoan</b>. Minh ở nhóm khác');
+  P.show(3); P.hl('#uL'); P.hl('#uH'); await P.wait(700);
+  await P.step('Muốn biết “<b>tôi là ai</b>”: gõ <b>whoami</b>');
+  P.hl('#uH', false); t.add('<span class="p">lan@may:~$</span> whoami'); await P.wait(700); t.add('lan');
+  await P.step('Xem <b>cả thẻ nhân viên</b>, có tên các nhóm: gõ <b>id</b>');
+  t.add('<span class="p">lan@may:~$</span> id'); await P.wait(700);
+  t.add('uid=1001(lan) gid=1001(lan) groups=1001(lan),<wbr>27(<span class="k">sudo</span>),<wbr>100(users),<wbr>1002(<span class="k">ketoan</span>)');
+  P.show(5); await P.wait(400);
+  P.done('📌 <b>whoami</b> = tôi là ai · <b>id</b> = tôi ở những nhóm nào');
+};
+
+players.root = async (P) => {
+  P.plan(5);
+  await P.step('Linux luôn có một user đặc biệt tên <b>root</b>: <b>giám đốc</b>'); P.hl('#rBoss'); await P.wait(600);
+  await P.step('root có <b>chìa khoá vạn năng</b>: vào được <b>mọi phòng</b>, mở được <b>mọi tủ</b>');
+  let prev = '#rBoss';
+  for (const d of ['#rD1','#rD2','#rD3','#rD4']){ await P.move('#rKey', prev, d, {dur:1100, dy:-62, text:'🗝️', cls:'chip'}); P.hl(d, 'good'); prev = d; }
+  await P.step('Quyền lớn thì <b>nguy hiểm lớn</b>: root xoá được cả quy chế <b>/etc</b>, không ai cản');
+  P.hl('#rD3', 'bad'); P.show(3); await P.wait(600);
+  await P.step('Nhìn <b>cuối dấu nhắc</b>: <b>$</b> là nhân viên thường, <b>#</b> là đang làm giám đốc'); P.show(4); await P.wait(500);
+  await P.step('Vì thế: hằng ngày dùng <b>user thường</b>, chỉ <b>mượn quyền</b> khi cần'); P.show(5); await P.wait(400);
+  P.done('👑 root = giám đốc · ⚠️ <b>không dùng root hằng ngày</b>');
+};
+
+players.sudo = async (P) => {
+  P.plan(6);
+  const t = T('#sTerm'); t.clear(); $('#sL1').className = 'lst'; $('#sL2').className = 'lst';
+  await P.step('Lan muốn <b>cài phần mềm</b> (việc của cả công ty): gõ <b>apt install htop</b>');
+  P.hl('#sLan'); t.add('<span class="p">lan@may:~$</span> apt install htop'); await P.wait(800);
+  t.add('E: Could not open lock file … (13: <span class="k">Permission denied</span>)', 'e');
+  t.add('E: Unable to acquire the dpkg frontend lock …, <span class="k">are you root?</span>', 'e');
+  P.hl('#sLan', 'bad');
+  await P.step('Thêm <b>sudo</b> phía trước = <b>xin giám đốc ký</b> cho đúng lệnh này');
+  P.hl('#sLan'); t.add('<span class="p">lan@may:~$</span> <span class="k">sudo</span> apt install htop');
+  await P.move('#sChip', '#sLan', '#sBoss', {dur:1600, dy:-56, text:'✍️ xin ký: apt install htop', cls:'chip'});
+  await P.step('sudo hỏi mật khẩu <b>của chính Lan</b> (gõ vào không hiện chữ, bình thường)');
+  t.add('[sudo] password for <span class="k">lan</span>: <span class="m">(gõ mật khẩu, màn hình không hiện gì)</span>');
+  await P.wait(700);
+  await P.step('Lan <b>có tên</b> trong danh sách được ký (nhóm sudo) → lệnh <b>chạy được</b>');
+  $('#sL1').classList.add('good'); P.hl('#sBoss', 'good'); await P.wait(600);
+  await P.move('#sChip', '#sBoss', '#sLan', {dur:1500, dy:-56, text:'✅ đã ký', cls:'chip g'});
+  t.add('Setting up htop …', 'p'); P.hl('#sLan', 'good');
+  await P.step('Mỗi lần ký đều được <b>ghi vào sổ nhật ký</b>: ai, lúc nào, lệnh gì');
+  await P.move('#sChip', '#sBoss', '#sLog', {dur:1500, dy:-56, text:'📝 lan · 09:15 · apt install htop', cls:'chip c'});
+  P.hl('#sLog', 'good'); P.show(5);
+  await P.step('Anh <b>Hùng không có tên</b> trong danh sách → bị từ chối, và <b>cũng bị ghi sổ</b>');
+  P.hl('#sLan', false); P.hl('#sBoss', false); P.hl('#sLog', false); P.hide('#sChip');
+  t.add('<span class="p">hung@may:~$</span> sudo apt install htop'); await P.wait(600);
+  t.add('[sudo] password for hung:'); await P.wait(700);
+  t.add('hung is <span class="k">not in the sudoers file</span>.', 'e');
+  $('#sL2').classList.add('bad');
+  P.done('👑 sudo = <b>mượn quyền giám đốc cho một lệnh</b>, chỉ người có tên mới mượn được');
+};
+
+players.lsl = async (P) => {
+  P.plan(6);
+  const lp = $('#lP'); lp.classList.remove('split'); $$('#lsl > span').forEach(s => s.classList.remove('hl'));
+  const only = id => { $$('#lsl > span').forEach(s => s.classList.remove('hl')); if (id) $(id).classList.add('hl'); };
+  await P.step('Mỗi dòng là <b>tờ quy định</b> của một file. Đọc từ <b>cuối dòng</b> trước'); await P.wait(400);
+  await P.step('Cuối dòng là <b>tên file</b>: bảng lương'); only('#lN'); P.show(2); await P.wait(500);
+  await P.step('<b>lan</b> = <b>chủ</b> của file'); only('#lO'); P.show(3); await P.wait(500);
+  await P.step('<b>ketoan</b> = <b>phòng ban</b> (nhóm) của file'); only('#lG'); P.show(4); await P.wait(500);
+  await P.step('<b>Đầu dòng</b> là <b>chuỗi quyền</b>: ai được làm gì'); only('#lP'); P.show(5); await P.wait(500);
+  await P.step('Bỏ ký tự đầu, chuỗi còn lại chia <b>3 nhóm</b>: chủ · cùng phòng · người khác');
+  only(null); lp.classList.add('split'); P.show(6); await P.wait(500);
+  P.done('🔐 Chuỗi quyền = <b>3 nhóm</b>, mỗi nhóm <b>3 ô</b>');
+};
+
+players.rwx = async (P) => {
+  P.plan(6);
+  const rows = [['#pgr1','rw-','Đọc và sửa được'],['#pgr2','r--','Chỉ đọc, không sửa'],['#pgr3','r--','Chỉ đọc… <b style="color:var(--red)">⚠️ người ngoài đọc được bảng lương!</b>']];
+  rows.forEach(([id]) => { const c = $(id).children; for (let i = 2; i < 6; i++){ c[i].innerHTML = ''; c[i].className = i === 5 ? 'pm' : ''; } $(id).classList.remove('on'); });
+  await P.step('<b>r</b> = <b>đọc</b>: được mở ra xem'); P.show(1); await P.wait(400);
+  await P.step('<b>w</b> = <b>sửa</b>: được thay đổi nội dung'); P.show(2); await P.wait(400);
+  await P.step('<b>x</b> = <b>chạy</b>: dùng cho chương trình. File Excel thì không cần'); P.show(3); await P.wait(400);
+  await P.step('Dấu <b>-</b> là <b>ô trống</b> = <b>không được</b> làm việc đó'); P.show(4); await P.wait(400);
+  await P.step('Đọc bảng lương <code>-rw-r--r--</code> từng nhóm một');
+  for (const [id, s, m] of rows){
+    const c = $(id).children; $(id).classList.add('on');
+    for (let i = 0; i < 3; i++){ await P.wait(450); const ok = s[i] !== '-'; c[2+i].textContent = ok ? '✅' : '❌'; c[2+i].className = ok ? 'y' : 'n'; }
+    await P.wait(400); c[5].innerHTML = m; await P.wait(500); $(id).classList.remove('on');
+  }
+  await P.step('Vấn đề: <b>Minh ở phòng khác</b> cũng đọc được bảng lương. Phần C sẽ sửa');
+  $('#pgr3').classList.add('on'); await P.wait(400);
+  P.done('📌 <b>r</b> đọc · <b>w</b> sửa · <b>x</b> chạy · <b>-</b> không');
+};
+
+players.read3 = async (P) => {
+  P.plan(7);
+  const EX = [
+    {s:'-rw-r--r--', kind:'📄 file', res:'👤 chủ: đọc + sửa · 👥 cùng phòng: đọc · 🌍 người khác: đọc<br><b>→ Ai cũng đọc, chỉ chủ sửa</b>'},
+    {s:'-rwx------', kind:'📄 file', res:'👤 chủ: đọc + sửa + chạy · 👥 cùng phòng: không · 🌍 người khác: không<br><b>→ Chỉ chủ dùng được</b>'},
+    {s:'drwxr-x---', kind:'📁 thư mục', res:'👤 chủ: toàn quyền · 👥 cùng phòng: xem + bước vào · 🌍 người khác: cấm vào<br><b>→ Phòng ban vào xem, người ngoài không vào được</b>'}];
+  $('#rdRows').innerHTML = EX.map((e,i) => `<div class="rdr" id="rd${i}"><span class="lb">Ví dụ ${i+1}</span>
+    <span class="str"><span class="t">${e.s[0]}</span><span class="a">${e.s.slice(1,4)}</span><span class="b">${e.s.slice(4,7)}</span><span class="c">${e.s.slice(7)}</span></span>
+    <span class="res"><b class="kd"></b>${e.res}</span></div>`).join('');
+  const rc = k => [1,2,3].forEach(i => $('#q' + i).classList.toggle('on', i === k)); rc(0);
+  const one = async i => { $('#rd' + i).classList.add('show'); rc(1); await P.wait(500); $('#rd' + i + ' .t').classList.add('on'); $('#rd' + i + ' .kd').textContent = EX[i].kind + ' · '; };
+  const two = async i => { rc(2); $('#rd' + i + ' .t').classList.remove('on'); $('#rd' + i + ' .str').classList.add('split'); await P.wait(600); };
+  const three = async i => { rc(3); $('#rd' + i + ' .res').classList.add('show'); await P.wait(500); };
+  await P.step('Ví dụ 1 · ① Ký tự đầu là <b>-</b> → đây là <b>file</b>'); await one(0);
+  await P.step('② Cắt phần còn lại thành <b>3 – 3 – 3</b>'); await two(0);
+  await P.step('③ Đọc từng nhóm: <b>rw-</b> · <b>r--</b> · <b>r--</b>'); await three(0);
+  await P.step('Ví dụ 2 · <b>-rwx------</b>: file, cắt 3–3–3'); await one(1); await P.wait(500); await two(1);
+  await P.step('Đọc: chỉ <b>chủ</b> có chữ, hai nhóm kia toàn <b>-</b>'); await three(1);
+  await P.step('Ví dụ 3 · Ký tự đầu là <b>d</b> → <b>thư mục</b>. Cắt 3–3–3'); await one(2); await P.wait(500); await two(2);
+  await P.step('Đọc: với thư mục, <b>x</b> nghĩa là được <b>bước vào</b> (trang sau)'); await three(2);
+  P.done('🔐 3 bước: <b>ký tự đầu</b> → <b>cắt 3–3–3</b> → <b>đọc từng nhóm</b>');
+};
+
+/* ô quyền 3×3 dùng chung cho chmod */
+function cellsInit(box, s){
+  const W = ['👤 chủ (u)','👥 cùng phòng (g)','🌍 người khác (o)'];
+  box.innerHTML = PRM(s).map((g,gi) => `<div class="cg"><div class="cr">${[...'rwx'].map((ch,ci) => `<div class="cell${g[ci] !== '-' ? ' on' : ''}" data-g="${gi}" data-c="${ci}">${g[ci] !== '-' ? ch : '-'}</div>`).join('')}</div><span class="cl">${W[gi]}</span></div>`).join('');
+}
+function cellSet(box, gi, ci, on, bad){
+  const c = box.querySelector(`.cell[data-g="${gi}"][data-c="${ci}"]`);
+  c.classList.add('flip'); setTimeout(() => c.classList.remove('flip'), 400);
+  c.classList.toggle('on', on); c.classList.toggle('bad', !!bad); c.textContent = on ? 'rwx'[ci] : '-';
+}
+players.chmodw = async (P) => {
+  P.plan(5);
+  const box = $('#cw'); cellsInit(box, 'rw-r--r--'); $('#cwCmd').textContent = 'ls -l bang-luong.xlsx';
+  await P.step('Công thức chmod: <b>ai</b> + <b>bật/tắt</b> + <b>ô nào</b>'); P.show(1); await P.wait(500);
+  await P.step('Bảng lương đang là <b>-rw-r--r--</b>: người khác <b>đọc được</b> 😱'); P.show(2);
+  await P.wait(500); cellSet(box, 2, 0, true, true);
+  await P.step('<b>chmod o-r</b>: <b>o</b> người khác, <b>-</b> tắt, <b>r</b> ô đọc');
+  $('#cwCmd').textContent = 'chmod o-r bang-luong.xlsx'; await P.wait(900); cellSet(box, 2, 0, false);
+  await P.wait(600); P.say('Giờ là <b>-rw-r-----</b>: người khác không đọc được nữa ✅');
+  await P.step('Muốn Hùng (cùng phòng) <b>sửa được</b>: <b>chmod g+w</b>');
+  $('#cwCmd').textContent = 'chmod g+w bang-luong.xlsx'; await P.wait(900); cellSet(box, 1, 1, true);
+  await P.wait(600); P.say('Giờ là <b>-rw-rw----</b>: cùng phòng đọc và sửa được');
+  await P.step('Ai được sửa tờ quy định? Chỉ <b>chủ file</b> (hoặc giám đốc qua sudo)'); P.show(5); await P.wait(400);
+  P.done('✏️ <b>chmod</b> ai ± ô: <b>u g o</b> · <b>+ -</b> · <b>r w x</b>');
+};
+
+players.chmodn = async (P) => {
+  P.plan(6);
+  $$('#sumrow .sgc').forEach(c => c.textContent = '?'); $$('#sumrow .sg').forEach(c => c.classList.remove('on'));
+  await P.step('Mỗi ô có <b>điểm</b>: đọc <b>4</b> · sửa <b>2</b> · chạy <b>1</b>. Ô trống: 0 điểm'); P.show(1); await P.wait(500);
+  const add = async (i, txt) => { $('#sg' + i).classList.add('on'); const c = $('#sg' + i + ' .sgc'); c.textContent = ''; for (const part of txt){ await P.wait(550); c.textContent += part; } };
+  await P.step('Nhóm chủ <b>rw-</b>: 4 + 2 + 0 = <b>6</b>'); await add(1, ['4', ' + 2', ' + 0', ' = 6']);
+  await P.step('Nhóm cùng phòng <b>r--</b>: 4 + 0 + 0 = <b>4</b>'); await add(2, ['4', ' + 0', ' + 0', ' = 4']);
+  await P.step('Nhóm người khác <b>---</b>: <b>0</b>'); await add(3, ['0', ' + 0', ' + 0', ' = 0']);
+  await P.step('Ghép 3 số lại: <b>6 4 0</b> → <b>chmod 640</b> = <b>-rw-r-----</b>'); P.show(5); await P.wait(500);
+  await P.step('Không cần tính mỗi lần. Chỉ cần nhớ <b>3 số hay gặp</b>'); P.show(6); await P.wait(400);
+  P.done('🔢 r4 · w2 · x1 · nhớ <b>644 · 755 · 600</b>');
+};
+
+/* ---------- Thẻ chọn bằng nút (dùng chung) ---------- */
+function choiceCards(box, scoreEl, items, render){
+  let score = 0; scoreEl.textContent = 0;
+  box.innerHTML = items.map(render).join('');
+  box.querySelectorAll('[data-i]').forEach(card => {
+    const it = items[+card.dataset.i];
+    card.querySelectorAll('.ops .btn').forEach(b => b.onclick = () => {
+      if (card.dataset.done) return; card.dataset.done = '1';
+      const k = +b.dataset.k, ok = k === it.a;
+      card.querySelectorAll('.ops .btn').forEach((x,j) => { x.disabled = true; if (j === it.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      card.classList.add(ok ? 'ok' : 'no');
+      card.querySelector('.fbx').innerHTML = (ok ? '🎉 <b>Đúng!</b> ' : '🤔 <b>Chưa đúng.</b> ') + it.e;
+      if (ok) scoreEl.textContent = ++score;
+    });
+  });
+}
+const SU = [
+  {i:'📂', n:'Tạo thư mục trong nhà mình', c:'mkdir ~/baocao', a:0, e:'Trong bàn của mình thì tự làm, không cần sudo.'},
+  {i:'📖', n:'Đọc file của chính mình', c:'cat ~/ghichu.txt', a:0, e:'File của mình, mình là chủ → không cần sudo.'},
+  {i:'📦', n:'Cài phần mềm', c:'apt install htop', a:1, e:'Cài cho cả máy → cần sudo.'},
+  {i:'📜', n:'Sửa file cấu hình hệ thống', c:'vi /etc/hosts', a:1, e:'/etc là quy chế cả công ty → cần sudo.'},
+  {i:'👤', n:'Tạo nhân viên mới', c:'adduser ketoan2', a:1, e:'Tuyển người là việc của giám đốc → cần sudo.'},
+  {i:'🔑', n:'Đổi mật khẩu của chính mình', c:'passwd', a:0, e:'Mật khẩu của mình thì tự đổi, không cần sudo.'},
+  {i:'🗂️', n:'Xem thư mục gốc', c:'ls /', a:0, e:'Chỉ nhìn danh sách, ai cũng xem được.'},
+  {i:'🔁', n:'Khởi động lại máy', c:'reboot', a:1, e:'Ảnh hưởng mọi người đang dùng máy → cần sudo.'}];
+const suRender = (t,i) => `<div class="tuc" data-i="${i}"><span class="ti">${t.i}</span><span class="tn">${t.n}</span><span class="tc">${t.c}</span><div class="ops"><button class="btn" data-k="0">🙆 Không cần</button><button class="btn" data-k="1">👑 Cần sudo</button></div><div class="fbx"></div></div>`;
+const suInit = () => choiceCards($('#suBox'), $('#suScore'), SU, suRender);
+$('#suReset').onclick = suInit; suInit();
+
+/* ---------- Tự thử đọc chuỗi quyền ---------- */
+const WHO = ['👤 Chủ','👥 Cùng phòng','🌍 Người khác'];
+function sayGroup(g, dir){
+  const v = dir ? ['xem danh sách','tạo/xoá bên trong','bước vào'] : ['đọc','sửa','chạy'];
+  const got = [...g].map((ch,i) => ch !== '-' ? v[i] : null).filter(Boolean);
+  return got.length ? got.join(' + ') : '<span style="color:var(--red)">không được gì</span>';
+}
+function readPerm(){
+  const s = $('#rdIn').value.trim();
+  if (!/^[-d][-r][-w][-x][-r][-w][-x][-r][-w][-x]$/.test(s)){
+    $('#rdKind').textContent = '⚠️ Chuỗi chưa đúng: 10 ký tự, vd -rw-r--r--'; $('#rdTab').innerHTML = ''; $('#rdSay').innerHTML = ''; return;
+  }
+  const dir = s[0] === 'd', G = PRM(s.slice(1));
+  $('#rdKind').innerHTML = dir ? '📁 Ký tự đầu <b>d</b> → <b>thư mục</b> (x = bước vào)' : '📄 Ký tự đầu <b>-</b> → <b>file</b>';
+  const H = dir ? ['👁️ xem','📦 tạo/xoá','🚪 vào'] : ['👁️ đọc','✏️ sửa','▶️ chạy'];
+  $('#rdTab').innerHTML = `<tr><th>Ai</th><th>3 ô</th>${H.map(h => `<th>${h}</th>`).join('')}</tr>` +
+    G.map((g,i) => `<tr><td>${WHO[i]}</td><td class="mono">${g}</td>${[...g].map(ch => ch !== '-' ? '<td class="y">✅</td>' : '<td class="n">❌</td>').join('')}</tr>`).join('');
+  $('#rdSay').innerHTML = G.map((g,i) => `${WHO[i]}: ${sayGroup(g, dir)}`).join('<br>');
+  $('#rdSay').classList.toggle('warn', G[2].includes('w'));
+}
+$('#rdIn').addEventListener('input', readPerm);
+$$('.rd-e').forEach(b => b.onclick = () => { $('#rdIn').value = b.textContent; readPerm(); });
+readPerm();
+
+/* ---------- Tự thử chmod số ---------- */
+let TG = [6,4,0];
+function tgRender(){
+  const tab = $('#tgTab'); tab.querySelectorAll('tr.r').forEach(r => r.remove());
+  TG.forEach((v,gi) => {
+    const tr = document.createElement('tr'); tr.className = 'r';
+    tr.innerHTML = `<td>${WHO[gi]}</td>` + [4,2,1].map(b => `<td class="c ${v & b ? 'y' : 'n'}" data-b="${b}">${v & b ? '✅' : '❌'}</td>`).join('') + `<td class="sc">${v}</td>`;
+    tr.querySelectorAll('td.c').forEach(td => td.onclick = () => { TG[gi] ^= +td.dataset.b; tgRender(); });
+    tab.appendChild(tr);
+  });
+  const str = '-' + TG.map(v => (v & 4 ? 'r' : '-') + (v & 2 ? 'w' : '-') + (v & 1 ? 'x' : '-')).join('');
+  const num = TG.join('');
+  if (document.activeElement !== $('#tgIn')) $('#tgIn').value = num;
+  $('#tgStr').textContent = str; $('#tgCmd').textContent = `chmod ${num} ten-file`;
+  const G = PRM(str.slice(1));
+  let say = G.map((g,i) => `${WHO[i]}: ${sayGroup(g, false)}`).join('<br>');
+  const bad = TG[2] & 2;
+  if (num === '777') say = '🚫 <b>777 = mở toang cửa</b>: ai cũng đọc, sửa, xoá được. Đừng dùng!<br>' + say;
+  else if (bad) say = '⚠️ <b>Người khác sửa được</b>: rất hiếm khi cần, cẩn thận!<br>' + say;
+  $('#tgSay').innerHTML = say; $('#tgSay').classList.toggle('warn', !!bad);
+}
+$('#tgIn').addEventListener('input', () => { const v = $('#tgIn').value.trim(); if (/^[0-7]{3}$/.test(v)){ TG = [...v].map(Number); tgRender(); } });
+$$('.tg-e').forEach(b => b.onclick = () => { TG = [...b.textContent].map(Number); tgRender(); });
+tgRender();
+
+/* ---------- Luyện tập ---------- */
+const PR = [
+  {q:'Lệnh nào cho biết “tôi đang là ai” trên máy?', o:['whoami','ls','pwd'], a:0, e:'whoami = who am I. Muốn xem cả các nhóm thì dùng id.'},
+  {q:'Dấu nhắc kết thúc bằng <code>#</code> nghĩa là gì?', o:['Đang là root (giám đốc)','Đang ở thư mục gốc','Lệnh bị lỗi'], a:0, e:'$ là user thường, # là root. Thấy # thì gõ lệnh phải cẩn thận.'},
+  {q:'Gõ <code>sudo apt install htop</code>, máy hỏi mật khẩu của ai?', o:['Của root','Của chính mình','Của máy chủ Ubuntu'], a:1, e:'sudo hỏi mật khẩu của chính người đang gõ, rồi kiểm tra người đó có tên trong nhóm sudo không.'},
+  {q:'Thấy <code>hung is not in the sudoers file</code>. Nghĩa là?', o:['Hùng gõ sai mật khẩu','Hùng không có tên trong danh sách được dùng sudo','Máy hỏng'], a:1, e:'Hùng không thuộc nhóm sudo nên không được mượn quyền giám đốc. Lần thử này còn bị ghi sổ.'},
+  {q:'File có quyền <code>-rw-r-----</code>. Người ở phòng khác làm được gì?', o:['Đọc được','Đọc và sửa được','Không được gì'], a:2, e:'Cắt 3–3–3: rw- · r-- · ---. Nhóm cuối toàn dấu - → không được gì.'},
+  {q:'Trong <code>drwxr-x---</code>, ký tự đầu <b>d</b> nghĩa là?', o:['Đã bị xoá (deleted)','Thư mục (directory)','Chỉ được đọc'], a:1, e:'Ký tự đầu: - là file, d là thư mục.'},
+  {q:'Muốn người khác KHÔNG đọc được file nữa, gõ gì?', o:['chmod o-r ten-file','chmod o+r ten-file','chmod 777 ten-file'], a:0, e:'o = người khác, - = tắt, r = ô đọc. 777 thì ngược lại: mở toang.'},
+  {q:'<code>chmod 640</code> nghĩa là?', o:['rw-r-----','rwxr-xr-x','rw-rw-rw-'], a:0, e:'6 = 4+2 = rw-, 4 = r--, 0 = ---. Chủ đọc sửa, cùng phòng đọc, người khác không.'}];
+const prRender = (p,i) => `<div class="pq" data-i="${i}"><span class="qn">Câu ${i+1}</span><div class="qt">${p.q}</div><div class="ops">${p.o.map((t,k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><div class="fbx"></div></div>`;
+const prInit = () => choiceCards($('#prac'), $('#prScore'), PR, prRender);
+$('#prReset').onclick = prInit; prInit();
+
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

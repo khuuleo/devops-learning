@@ -1,0 +1,30 @@
+2026-12-26 08:02:14 INFO GET /trang-chu 200 khach=minh
+2026-12-26 08:08:26 INFO GET /san-pham/tra-sua 200 khach=hoa
+2026-12-26 08:10:04 INFO POST /gio-hang 200 them ca-phe khach=lan
+2026-12-26 08:13:08 INFO GET /san-pham/tra-sua 200 khach=lan
+2026-12-26 08:18:00 INFO POST /thanh-toan 200 don=DH1005 khach=minh
+2026-12-26 08:20:09 INFO POST /gio-hang 200 them ca-phe khach=tuan
+2026-12-26 08:23:48 INFO POST /thanh-toan 200 don=DH1006 khach=minh
+2026-12-26 08:26:09 INFO POST /gio-hang 200 them ca-phe khach=an
+2026-12-26 08:30:27 INFO GET /san-pham/banh-mi 200 khach=tuan
+2026-12-26 08:32:20 INFO GET /san-pham/banh-mi 200 khach=lan
+2026-12-26 08:35:30 INFO GET /trang-chu 200 khach=minh
+2026-12-26 08:41:35 INFO GET /san-pham/tra-sua 200 khach=tuan
+2026-12-26 08:43:10 INFO GET /san-pham/ca-phe 200 khach=minh
+2026-12-26 08:49:44 INFO GET /trang-chu 200 khach=an
+2026-12-26 08:52:28 INFO GET /trang-chu 200 khach=lan
+2026-12-26 08:57:16 INFO GET /trang-chu 200 khach=minh
+2026-12-26 09:00:40 INFO GET /trang-chu 200 khach=hoa
+2026-12-26 09:02:50 INFO POST /gio-hang 200 them tra-sua khach=tuan
+2026-12-26 09:09:43 INFO POST /gio-hang 200 them ca-phe khach=an
+2026-12-26 09:10:52 INFO POST /gio-hang 200 them tra-sua khach=tuan
+2026-12-26 09:12:09 INFO GET /san-pham/banh-mi 200 khach=lan
+2026-12-26 09:15:48 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-26 09:17:26 INFO POST /thanh-toan 200 don=DH1007 khach=tuan
+2026-12-26 09:24:26 INFO GET /san-pham/tra-sua 200 khach=minh
+2026-12-26 09:31:16 INFO POST /thanh-toan 200 don=DH1008 khach=tuan
+2026-12-26 09:35:49 INFO POST /gio-hang 200 them banh-bao khach=lan
+2026-12-26 09:42:08 INFO POST /gio-hang 200 them banh-bao khach=tuan
+2026-12-26 09:48:19 INFO GET /trang-chu 200 khach=lan
+2026-12-26 09:50:18 INFO POST /thanh-toan 200 don=DH1009 khach=hoa
+2026-12-26 09:54:36 INFO GET /san-pham/banh-bao 200 khach=an

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hệ điều hành và Linux cho người mới</title>
+<style>
+:root{--bg:#EDEDF1;--surface:#fff;--ink:#15161C;--ink2:#3A3D4A;--muted:#63667A;--line:#D3D4DE;--cpu:#C4470F;--ram:#2F4BE0;--disk:#17805F;--gpu:#8C52A8;--on:#fff;--cpuw:#FBE5DB;--ramw:#E4E8FD;--diskw:#DCF0E8;--gpuw:#EFE3F5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F16;--surface:#191B27;--ink:#EDEEF4;--ink2:#C3C6D4;--muted:#9094A8;--line:#2A2D3E;--cpu:#FF8A5C;--ram:#7B8DFF;--disk:#4ECFA2;--gpu:#C08FDA;--on:#0E0F16;--cpuw:#33201A;--ramw:#1E2447;--diskw:#0F2A24;--gpuw:#2A1E33}}
+:root[data-theme="dark"]{--bg:#0E0F16;--surface:#191B27;--ink:#EDEEF4;--ink2:#C3C6D4;--muted:#9094A8;--line:#2A2D3E;--cpu:#FF8A5C;--ram:#7B8DFF;--disk:#4ECFA2;--gpu:#C08FDA;--on:#0E0F16;--cpuw:#33201A;--ramw:#1E2447;--diskw:#0F2A24;--gpuw:#2A1E33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;display:flex}
+.slide{display:none;flex:1;overflow-y:auto;padding:28px 22px 12px}
+.slide.on{display:block}
+.in{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.slide.on .rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0}.lede{font-size:clamp(16px,2vw,19px);color:var(--ink2);max-width:60ch}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;border-top:4px solid var(--c,var(--line))}
+.card .ic{font-size:34px;display:block;margin-bottom:6px}
+.card p{color:var(--ink2);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--c);color:var(--on)}
+.eg{margin-top:10px;font-size:14px;color:var(--muted)}
+button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 14px}
+button:hover{border-color:var(--ink2)}button:focus-visible{outline:2px solid var(--ram);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+/* ram demo */
+.cells{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.cells i{height:26px;border-radius:3px;background:var(--line);transition:background .25s,transform .25s}
+.cells i.f{background:var(--ram);transform:scaleY(1.1)}.cells.full i.f{background:var(--cpu)}
+.chip{width:64px;height:64px;border-radius:10px;background:var(--cpu);display:grid;place-items:center;font-size:28px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 10px var(--cpuw)}}
+/* flow dot */
+.mv{position:relative;height:60px}
+.mv .b{position:absolute;top:8px;width:84px;text-align:center;font-weight:700;font-size:13px;padding:10px 0;border-radius:8px;color:var(--on)}
+.mv .d{position:absolute;top:22px;left:90px;width:16px;height:16px;border-radius:50%;background:var(--ink);animation:mv 2.4s ease-in-out infinite}
+@keyframes mv{0%{left:90px;opacity:0}15%{opacity:1}80%{opacity:1}100%{left:calc(100% - 190px);opacity:0}}
+/* gpu */
+.dots{display:grid;gap:4px}
+.dots i{aspect-ratio:1;border-radius:3px;background:var(--c);animation:tw 1.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{0%,100%{opacity:.18}50%{opacity:1}}
+.fan{animation:spin 1s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bolt{animation:flash 1.1s steps(2) infinite}@keyframes flash{50%{opacity:.35}}
+/* flow */
+.stations{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.st{flex:1;min-width:120px;text-align:center;padding:14px 8px;border:2px solid var(--line);border-radius:10px;background:var(--surface);transition:all .3s;opacity:.55}
+.st .ic{font-size:30px;display:block}.st b{font-size:14px}
+.st.act{opacity:1;border-color:var(--c);background:var(--cw);transform:translateY(-6px)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .6s}
+.cap{min-height:48px;font-size:17px}
+.q button{display:block;width:100%;text-align:left;margin-top:8px}
+.q button.ok{background:var(--diskw);border-color:var(--disk)}.q button.no{background:var(--cpuw);border-color:var(--cpu)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.dotsnav{display:flex;gap:7px}.dotsnav b{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}.dotsnav b.on{background:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.layer{display:block;width:100%;text-align:center;padding:16px;font-size:16px;color:var(--on);background:var(--c);border:0;margin-bottom:6px}
+.out{min-height:56px;font-size:17px;color:var(--ink2);padding-top:6px}
+.pick.on{outline:2px solid var(--ink)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.term{background:#15161C;color:#D9DBE6;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:14px;min-height:150px;white-space:pre-wrap}
+.term .p{color:#4ECFA2}
+.pm button[aria-pressed=true]{background:var(--ram);color:var(--on);border-color:var(--ram)}
+.big{font:700 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<section class="slide on"><div class="in" style="min-height:70vh;justify-content:center">
+<div class="eyebrow rise">DevOps từ con số 0 · Bài 1</div>
+<h1 class="rise" style="--i:1">Hệ điều hành<br>và thế giới Linux</h1>
+<p class="lede rise" style="--i:2">Trước khi học DevOps, mình cần biết phần mềm “nền” mà mọi thứ chạy trên đó. Rồi mình sẽ đào sâu vào Linux, vì DevOps làm việc với nó hằng ngày.</p>
+<div class="row rise" style="--i:3;font-size:44px"><span>🪟</span><span>🍎</span><span>🐧</span></div>
+<div class="rise" style="--i:4"><button class="pri" data-go="1">Bắt đầu →</button></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Hệ điều hành là gì?</div>
+<h2 class="rise" style="--i:1">Người quản lý trung gian giữa bạn và máy</h2>
+<p class="lede rise" style="--i:2">Bấm vào từng tầng để xem nó làm gì.</p>
+<div class="panel rise" style="--i:3">
+<div>
+<button class="layer pick" style="--c:var(--ram)" data-for="lyr" data-msg="Ứng dụng là thứ bạn dùng trực tiếp: trình duyệt, Word, game. Ứng dụng không tự làm việc với phần cứng.">Ứng dụng (Chrome, Word, game)</button>
+<button class="layer pick" style="--c:var(--disk)" data-for="lyr" data-msg="Hệ điều hành điều phối: chia RAM, chia thời gian CPU, quản lý file, cho các ứng dụng “xin” phần cứng một cách trật tự.">Hệ điều hành (Windows, macOS, Linux)</button>
+<button class="layer pick" style="--c:var(--cpu)" data-for="lyr" data-msg="Phần cứng là CPU, RAM, ổ lưu trữ... những thứ bạn đã học ở bài trước.">Phần cứng (CPU, RAM, ổ lưu trữ)</button>
+</div>
+<p class="out" id="lyr">Hệ điều hành như quản lý nhà hàng: khách (ứng dụng) không vào bếp, mà gọi qua quản lý.</p>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Ba cái tên phổ biến</div>
+<h2 class="rise" style="--i:1">Windows, macOS và Linux</h2>
+<div class="grid">
+<div class="card rise" style="--i:2;--c:var(--ram)"><span class="ic">🪟</span><h3>Windows</h3><p>Của Microsoft. Phổ biến nhất trên máy văn phòng và máy chơi game. Có bản quyền, thường đi kèm máy.</p></div>
+<div class="card rise" style="--i:3;--c:var(--gpu)"><span class="ic">🍎</span><h3>macOS</h3><p>Của Apple, chỉ chạy trên máy Mac. Đẹp và mượt. Bên trong cùng họ với Linux nên dùng lệnh giống nhau đến 90%.</p></div>
+<div class="card rise" style="--i:4;--c:var(--disk)"><span class="ic">🐧</span><h3>Linux ★ trọng tâm</h3><p>Miễn phí, mở cho mọi người xem và sửa. Chạy phần lớn máy chủ phía sau website và ứng dụng bạn dùng hằng ngày.</p></div>
+</div>
+<p class="eg rise" style="--i:5">Điện thoại cũng có hệ điều hành: iPhone dùng iOS, còn Android được xây trên nền Linux.</p>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Linux là gì?</div>
+<h2 class="rise" style="--i:1">Một “động cơ” và nhiều “hãng xe”</h2>
+<p class="lede rise" style="--i:2"><b>Linux</b> thật ra chỉ là phần lõi (kernel), như động cơ. Các nhóm khác đóng gói động cơ đó cùng phần mềm đi kèm thành bản hoàn chỉnh, gọi là <b>distro</b> (bản phân phối).</p>
+<div class="panel rise" style="--i:3">
+<div class="row pm">
+<button class="pick" data-for="dis" data-msg="Ubuntu: dễ dùng nhất cho người mới, tài liệu nhiều. Rất hay gặp trên máy chủ. Mình sẽ dùng bản này để học.">Ubuntu</button>
+<button class="pick" data-for="dis" data-msg="Debian: nổi tiếng ổn định, là nền tảng mà Ubuntu được xây lên từ đó.">Debian</button>
+<button class="pick" data-for="dis" data-msg="Rocky / AlmaLinux: kiểu “doanh nghiệp”, ổn định lâu dài, hay gặp ở công ty lớn.">Rocky</button>
+<button class="pick" data-for="dis" data-msg="Alpine: cực nhẹ, vài MB. Rất hay dùng bên trong container (bài sau sẽ học).">Alpine</button>
+</div>
+<p class="out" id="dis">Bấm một tên để xem nó dành cho ai. Người mới chỉ cần chọn Ubuntu.</p>
+</div>
+<div class="grid rise" style="--i:4"><div class="card" style="--c:var(--disk)"><h3>Vì sao DevOps chọn Linux?</h3><p>Miễn phí, ổn định, điều khiển hoàn toàn bằng lệnh nên dễ tự động hóa, và phần lớn máy chủ đã chạy sẵn nó.</p></div></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Cấu trúc thư mục</div>
+<h2 class="rise" style="--i:1">Một tòa nhà có từng tầng, từng phòng</h2>
+<p class="lede rise" style="--i:2">Linux xếp mọi thứ thành cây thư mục, bắt đầu từ một gốc duy nhất là <span class="mono">/</span>. Bấm để khám phá.</p>
+<div class="panel rise" style="--i:3">
+<div class="row pm mono">
+<button class="pick" data-for="fol" data-msg="/home: phòng riêng của mỗi người dùng. File cá nhân của bạn nằm ở đây.">/home</button>
+<button class="pick" data-for="fol" data-msg="/etc: nơi để file cấu hình, như bảng nội quy của tòa nhà. DevOps vào đây rất thường xuyên.">/etc</button>
+<button class="pick" data-for="fol" data-msg="/var: dữ liệu hay thay đổi, đặc biệt là log, cuốn nhật ký ghi lại chuyện gì đã xảy ra.">/var</button>
+<button class="pick" data-for="fol" data-msg="/usr: các chương trình đã cài đặt trên máy.">/usr</button>
+<button class="pick" data-for="fol" data-msg="/tmp: thùng chứa tạm. Dọn đi cũng không sao.">/tmp</button>
+</div>
+<p class="out" id="fol">Gốc <span class="mono">/</span> là cổng chính. Mọi thư mục khác đều nằm bên trong nó.</p>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Terminal</div>
+<h2 class="rise" style="--i:1">Nói chuyện với máy bằng chữ</h2>
+<p class="lede rise" style="--i:2">Trên máy chủ thường không có cửa sổ, chuột. Bạn gõ lệnh, máy trả lời. Thử bấm các lệnh dưới đây.</p>
+<div class="term rise" style="--i:3" id="term"><span class="p">ban@may-chu:~$</span> _</div>
+<div class="row rise pm mono" style="--i:4">
+<button data-cmd="pwd">pwd</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button><button data-cmd="mkdir">mkdir du-an</button><button data-cmd="cat">cat note.txt</button>
+</div>
+<p class="out" id="tx">Bấm một lệnh để xem máy trả lời gì.</p>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Người dùng và quyền</div>
+<h2 class="rise" style="--i:1">Ai được làm gì với một file?</h2>
+<div class="panel rise" style="--i:2">
+<p class="lede" style="font-size:16px">Mỗi file có ba quyền. Bấm để bật hoặc tắt.</p>
+<div class="row pm"><button data-p="0" aria-pressed="false">r · đọc</button><button data-p="1" aria-pressed="false">w · sửa</button><button data-p="2" aria-pressed="false">x · chạy</button></div>
+<div class="big" id="pm">---</div>
+<p class="out" id="pt">Chưa có quyền gì: file bị khóa.</p>
+</div>
+<div class="grid">
+<div class="card rise" style="--i:3;--c:var(--cpu)"><h3>root</h3><p>Chủ tòa nhà: mở được mọi cửa, sửa được mọi thứ. Rất mạnh nên dễ gây họa.</p></div>
+<div class="card rise" style="--i:4;--c:var(--disk)"><h3>sudo</h3><p>“Mượn chìa khóa chủ nhà” cho đúng một lệnh. An toàn hơn là luôn làm root.</p></div>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Thử sức</div>
+<h2 class="rise" style="--i:1">Ôn lại một chút</h2>
+<div class="grid" id="quiz"></div>
+<p class="lede rise" style="--i:3">Bài sau: các lệnh cơ bản đầu tiên, tự tay gõ trên một máy Linux thật.</p>
+</div></section>
+
+</div>
+<div class="nav"><button id="prev">← Trước</button><div class="dotsnav" id="dn"></div><button id="next" class="pri">Sau →</button></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),n=0,dn=document.getElementById('dn');
+S.forEach(function(_,i){var b=document.createElement('b');b.onclick=function(){go(i)};dn.appendChild(b)});
+function go(i){n=Math.max(0,Math.min(S.length-1,i));S.forEach(function(s,k){s.classList.toggle('on',k===n);dn.children[k].classList.toggle('on',k===n)});S[n].scrollTop=0}
+document.getElementById('prev').onclick=function(){go(n-1)};
+document.getElementById('next').onclick=function(){go(n+1)};
+document.querySelector('[data-go]').onclick=function(){go(1)};
+document.onkeydown=function(e){if(e.key==='ArrowRight')go(n+1);if(e.key==='ArrowLeft')go(n-1)};
+var x0=null;document.ontouchstart=function(e){x0=e.touches[0].clientX};
+document.ontouchend=function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>70)go(n+(d<0?1:-1));x0=null};
+go(0);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-for]');if(!b)return;
+[].forEach.call(b.parentNode.children,function(x){x.classList.remove('on')});b.classList.add('on');
+document.getElementById(b.getAttribute('data-for')).textContent=b.getAttribute('data-msg')});
+/* terminal */
+var C={pwd:['/home/ban','Cho biết bạn đang đứng ở thư mục nào.'],ls:['Documents  Downloads  note.txt','Liệt kê những gì có trong thư mục này.'],whoami:['ban','Cho biết bạn đang đăng nhập là ai.'],mkdir:['','Tạo thư mục mới tên du-an. Linux im lặng nghĩa là thành công!'],cat:['Xin chào Linux!','In nội dung của file ra màn hình.']};
+var T={pwd:'pwd',ls:'ls',whoami:'whoami',mkdir:'mkdir du-an',cat:'cat note.txt'},term=document.getElementById('term'),log='';
+document.addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-cmd');if(!k)return;
+log+='<span class="p">ban@may-chu:~$</span> '+T[k]+'\n'+(C[k][0]?C[k][0]+'\n':'');
+term.innerHTML=log+'<span class="p">ban@may-chu:~$</span> _';document.getElementById('tx').textContent=C[k][1]});
+/* permissions */
+var P=[0,0,0],L=['r','w','x'],D=['đọc','sửa','chạy'];
+document.addEventListener('click',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-p');if(i===null||i===undefined)return;
+P[i]=P[i]?0:1;e.target.setAttribute('aria-pressed',P[i]?'true':'false');
+document.getElementById('pm').textContent=P.map(function(v,j){return v?L[j]:'-'}).join('');
+var ok=D.filter(function(_,j){return P[j]});
+document.getElementById('pt').textContent=ok.length?'Người này được phép: '+ok.join(', ')+'.':'Chưa có quyền gì: file bị khóa.'});
+/* quiz */
+var Q=[['Ubuntu và Debian được gọi chung là gì?',['Distro','Ổ cứng','Trình duyệt'],0,'Đúng: mỗi cái là một bản Linux hoàn chỉnh.'],
+['Thư mục nào chứa file cấu hình?',['/tmp','/etc','/home'],1,'/etc là nơi cất các file cấu hình.'],
+['Lệnh nào cho biết bạn đang ở thư mục nào?',['whoami','ls','pwd'],2,'pwd = hiển thị thư mục hiện tại.']];
+var qz=document.getElementById('quiz');
+Q.forEach(function(q){var c=document.createElement('div');c.className='card q';c.innerHTML='<h3>'+q[0]+'</h3>';
+q[1].forEach(function(o,k){var b=document.createElement('button');b.textContent=o;b.onclick=function(){
+[].forEach.call(c.querySelectorAll('button'),function(x){x.className=''});b.className=k===q[2]?'ok':'no';
+var r=c.querySelector('.eg');if(!r){r=document.createElement('p');r.className='eg';c.appendChild(r)}
+r.textContent=(k===q[2]?'Đúng rồi! ':'Chưa đúng. ')+q[3]};c.appendChild(b)});qz.appendChild(c)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Nhập môn 2 — Máy tính hoạt động như thế nào | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:6px 0}
+.node.reveal{transform:translateY(14px)}.node.reveal.shown{transform:none}
+.node .ico{font-size:30px}
+.tpk{margin-top:4px;font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--orange);background:#ffb5471a;border:1px solid #ffb54766;border-radius:8px;padding:0 7px}
+.zone{position:absolute;border:1.5px dashed #3a4a80;border-radius:16px}
+.zone b{position:absolute;top:-12px;left:14px;background:var(--bg,#0b1022);padding:0 8px;font-size:13px;color:var(--muted)}
+.tu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tuc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:170px}
+.tuc .ti{font-size:28px}.tuc .tn{font-size:15px;font-weight:700;line-height:1.35}
+.tuc .ops{display:flex;gap:6px;flex-wrap:wrap}
+.tuc .ops .btn{padding:5px 9px;font-size:13px}
+.tuc .fbx{font-size:13px;color:var(--muted);line-height:1.45}
+.tuc.ok{border-color:#2ecc9a88}.tuc.no{border-color:#ff6b6b88}
+.btn.right{background:#2ecc9a33;border-color:var(--green);color:#fff}.btn.wrong{background:#ff6b6b2a;border-color:var(--red)}
+.prac-top{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.prac-score{margin-left:auto;font-weight:700}
+.codebox{font-family:var(--mono);font-size:16px;line-height:1.75;background:#050816;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.codebox .ln{display:block;border-radius:6px;padding:0 8px;transition:.4s}
+.codebox .ln.on{background:#ffb54733;outline:2px solid var(--orange)}
+.codebox .c{color:var(--muted)}
+.mini{font-size:14px;color:var(--muted)}
+
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<section class="slide" id="s-cover" data-notes="Cả bài dùng MỘT hình ảnh: máy tính là một nhà bếp. Hỏi trước: 'Máy anh hay bị chậm lúc nào?'. Câu trả lời đó dùng lại ở phần Tự thử.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Nhập môn 2 · Tuần 01</span></div>
+  <div class="cover-title rise" style="--d:.15s">Máy tính<br>hoạt động thế nào?</div>
+  <div class="cover-sub rise" style="--d:.3s">Không cần biết gì về IT: coi máy tính như một nhà bếp</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">⏱️ ~60 phút</div><div class="card">🍳 Một hình ảnh: nhà bếp</div><div class="card">🎬 Demo: Activity Monitor</div><div class="card">🧩 8 câu · 2 LAB</div></div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> / <span class="kbd">→</span>: bước tiếp hoặc trang tiếp · <span class="kbd">←</span> trang trước · <span class="kbd">R</span> chạy lại hoạt hình · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Nối với Nhập môn 1: server mà DevOps chăm sóc chính là một chiếc máy tính.">
+  <div class="kicker">Mở đầu</div>
+  <h2>Hôm nay học gì?</h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🤔 Bạn đã biết</h3><ul class="ul"><li>Máy tính có <b>màn hình, bàn phím, chuột</b></li><li>Mở nhiều thứ cùng lúc thì máy <b>chậm</b></li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn nói được</h3><ul class="ul"><li>🧑‍🍳 <b>CPU</b>, 🍽️ <b>RAM</b>, 🗄️ <b>ổ lưu trữ</b>, 🎨 <b>GPU</b> là gì</li><li>🖱️ Bấm mở một file thì bên trong chuyện gì xảy ra</li><li>🐢 Máy chậm thì nghi bộ phận nào trước</li></ul></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">DevOps làm việc với <b>server</b>: cũng là máy tính, chỉ to hơn và chạy suốt ngày đêm. Hiểu máy tính là bước đầu tiên.</div>
+</section>
+
+<section class="slide" data-anim="bep" data-notes="Mỗi bước hỏi: 'Trong bếp, ai/cái gì làm việc này?'. Không cần nhớ thông số, chỉ cần nhớ vai trò.">
+  <div class="kicker">Phần 1 · Toàn cảnh</div>
+  <h2>Máy tính = <em>một nhà bếp</em></h2>
+  <div class="stage" style="height:200px;margin-top:20px">
+    <div class="node reveal" data-step="1" id="b1" style="left:0;top:0;width:270px;height:180px"><span class="ico">🧑‍🍳</span>Đầu bếp<span class="sub">đọc công thức, nấu từng bước</span><span class="tpk">CPU</span></div>
+    <div class="node reveal" data-step="2" id="b2" style="left:296px;top:0;width:270px;height:180px"><span class="ico">🍽️</span>Mặt bàn bếp<span class="sub">để đồ đang dùng, nhanh nhưng nhỏ</span><span class="tpk">RAM</span></div>
+    <div class="node reveal" data-step="3" id="b3" style="left:592px;top:0;width:270px;height:180px"><span class="ico">🗄️</span>Tủ kho<span class="sub">cất lâu dài, tắt máy vẫn còn</span><span class="tpk">Ổ lưu trữ (SSD)</span></div>
+    <div class="node reveal" data-step="4" id="b4" style="left:888px;top:0;width:270px;height:180px"><span class="ico">🎨</span>Phụ bếp bày món<span class="sub">vẽ hình ảnh lên màn hình</span><span class="tpk">GPU</span></div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="analogy reveal" data-step="5" style="margin-top:14px"><b>Mặt bàn</b> rộng thì làm được nhiều món cùng lúc. <b>Tủ kho</b> to thì cất được nhiều đồ. Hai cái này khác nhau!</div>
+</section>
+
+<section class="slide" data-anim="mo" data-notes="Đi theo MỘT việc: mở file Excel. Trước mỗi bước hỏi: 'Tiếp theo đồ được mang đi đâu?'.">
+  <div class="kicker">Phần 2 · Ghép lại</div>
+  <h2>Bạn mở file <em>bao-cao.xlsx</em>: chuyện gì xảy ra?</h2>
+  <div class="stage" style="height:190px;margin-top:20px">
+    <div class="wire" style="left:150px;right:150px;top:60px"></div>
+    <div class="node" id="m1" style="left:0;top:0;width:160px;height:120px"><span class="ico">🗄️</span>Tủ kho<span class="tpk">Ổ lưu trữ</span></div>
+    <div class="node" id="m2" style="left:333px;top:0;width:160px;height:120px"><span class="ico">🍽️</span>Mặt bàn<span class="tpk">RAM</span></div>
+    <div class="node" id="m3" style="left:666px;top:0;width:160px;height:120px"><span class="ico">🧑‍🍳</span>Đầu bếp<span class="tpk">CPU</span></div>
+    <div class="node" id="m4" style="left:1000px;top:0;width:160px;height:120px"><span class="ico">🖥️</span>Màn hình<span class="tpk">GPU vẽ ra</span></div>
+    <div class="mover chip" id="mChip">📄</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card reveal" data-step="2"><p class="small">⏳ Bước lấy từ <b>tủ kho</b> là chậm nhất: lúc mở file bạn phải chờ.</p></div>
+    <div class="card reveal" data-step="3"><p class="small">⚡ Đã lên <b>mặt bàn</b> rồi thì làm rất nhanh.</p></div>
+    <div class="card reveal" data-step="5"><p class="small">💾 Bấm <b>Lưu</b> = cất bản mới vào tủ kho. Tắt máy mà chưa lưu: mặt bàn bị dọn sạch, mất bài!</p></div>
+  </div>
+</section>
+
+<section class="slide" data-anim="cham" data-notes="Trước mỗi bước hỏi: máy anh từng bị thế này chưa?">
+  <div class="kicker">Phần 3 · Máy chậm</div>
+  <h2>Máy chậm: nghi bộ phận nào?</h2>
+  <div class="grid3" style="margin-top:14px"><div class="card reveal" data-step="1"><h3>🍽️ Mở quá nhiều thứ</h3><p class="small">Mặt bàn (<b>RAM</b>) đầy, đầu bếp phải chạy ra tủ kho cất bớt rồi lấy lại → chậm.</p></div><div class="card reveal" data-step="2"><h3>🧑‍🍳 Việc quá nặng</h3><p class="small">Đầu bếp (<b>CPU</b>) phải nấu một món rất khó → quạt kêu to, máy nóng.</p></div><div class="card reveal" data-step="3"><h3>🗄️ Ổ đầy</h3><p class="small">Tủ kho (<b>ổ lưu trữ</b>) hết chỗ → không lưu được file mới.</p></div></div>
+  <div class="caption" style="margin-top:14px">&nbsp;</div>
+  <div class="analogy reveal" data-step="4" style="margin-top:16px">Server cũng y như vậy. Khi web chậm, việc đầu tiên DevOps làm là nhìn xem <b>CPU, RAM, ổ đĩa</b> cái nào đang đầy.</div>
+</section>
+
+<section class="slide" data-notes="Học viên tự bấm. Câu nào sai thì quay lại hình nhà bếp.">
+  <div class="kicker">Phần 4 · Tự thử</div>
+  <h2>Tự thử: bộ phận nào chịu trách nhiệm?</h2>
+  <div class="prac-top"><span class="muted">Đọc tình huống, chọn bộ phận.</span><span class="prac-score">Đúng: <b id="bpScore">0</b> / 8</span><button class="btn" id="bpReset">↻ Làm lại</button></div>
+  <div class="tu" id="bpBox"></div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Nhập môn 2 - Nhìn vào bên trong máy/KICH-BAN-DEMO.md. Chạy trên máy Mac người dạy, phóng to cửa sổ. Linux: mở System Monitor.">
+  <div class="kicker">🎬 Demo · Nhìn vào bên trong máy</div>
+  <h2>Demo: xem máy đang bận gì</h2>
+  <div class="grid2" style="gap:18px">
+    <div class="card rise" style="--d:.1s"><h3>🖥️ Người dạy làm</h3><ol class="ul"><li>Mở <b>Activity Monitor</b> (⌘ + Space → gõ “Activity Monitor”).</li><li>Bấm tab <b>CPU</b>, rồi tab <b>Memory</b>.</li><li>Mở thêm 10 tab trình duyệt.</li><li>Đóng bớt các tab.</li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>👀 Học viên nhìn</h3><ol class="ul"><li>Danh sách các chương trình đang chạy.</li><li>Cột <b>% CPU</b> = đầu bếp bận cỡ nào. <b>Memory</b> = mặt bàn đã dùng bao nhiêu.</li><li>Ô <b>Memory Used</b> tăng lên: mặt bàn chật dần.</li><li>Memory giảm xuống: mặt bàn được dọn.</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:16px">DevOps nhìn server bằng những con số y hệt: <b>CPU bao nhiêu %, RAM còn bao nhiêu</b>.</div>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại từng ô.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ trong 1 trang</h2>
+  <div class="grid3"><div class="card rise" style="--d:0.10s"><h3>🧑‍🍳 CPU</h3><p class="small">Đầu bếp: <b>làm</b> mọi phép tính.</p></div><div class="card rise" style="--d:0.25s"><h3>🍽️ RAM</h3><p class="small">Mặt bàn: chỗ để đồ <b>đang dùng</b>. Tắt máy là mất.</p></div><div class="card rise" style="--d:0.40s"><h3>🗄️ Ổ lưu trữ</h3><p class="small">Tủ kho: <b>cất lâu dài</b>. Tắt máy vẫn còn.</p></div><div class="card rise" style="--d:0.55s"><h3>🎨 GPU</h3><p class="small">Phụ bếp: <b>vẽ hình</b> lên màn hình.</p></div><div class="card rise" style="--d:0.70s"><h3>🖱️ Mở file</h3><p class="small">Tủ kho → mặt bàn → đầu bếp → màn hình.</p></div><div class="card rise" style="--d:0.85s"><h3>🐢 Máy chậm</h3><p class="small">Nhìn <b>CPU, RAM, ổ đĩa</b>: cái nào đầy?</p></div></div>
+  
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ để học sau</h2>
+  <div class="grid2"><div class="card rise" style="--d:0.10s"><h3>🔌 Bộ phận thầm lặng</h3><p class="small">Bo mạch chủ (nối mọi thứ), nguồn điện, quạt tản nhiệt.</p></div><div class="card rise" style="--d:0.25s"><h3>🔢 Con số thông số</h3><p class="small">GHz, số nhân CPU, GB RAM, SSD và HDD khác nhau thế nào.</p></div><div class="card rise" style="--d:0.40s"><h3>🖥️ Server</h3><p class="small">Máy tính không màn hình, đặt trong phòng máy, chạy 24/7.</p></div><div class="card rise" style="--d:0.55s"><h3>☁️ Máy ảo</h3><p class="small">Một máy thật chia ra thành nhiều máy nhỏ (học ở Bài 03).</p></div></div>
+  <div class="analogy rise" style="--d:0.80s;margin-top:16px">Biết 4 nhân vật chính trong bếp là đủ cho tuần đầu.</div>
+</section>
+
+<section class="slide divider" data-notes="Làm trắc nghiệm trước, rồi LAB trên máy học viên.">
+  <div class="cover-badge rise"><span class="tag t-green">Phần thực hành</span><span class="tag t-orange">Nhập môn 2</span></div>
+  <div class="cover-title rise" style="--d:.15s">Nhà bếp của máy<br>Trắc nghiệm &amp; LAB</div>
+  <div class="cover-sub rise" style="--d:.3s">Tự tay làm trên máy và điện thoại của mình: chưa cần giỏi, chỉ cần quen</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">🧩 8 câu trắc nghiệm</div><div class="card">🧪 2 LAB · 8 bước</div><div class="card">🖱️ Chỉ bấm chuột</div><div class="card">🏆 6 bài tập</div></div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Làm cùng nhau, đọc to từng câu. Sai thì đọc giải thích rồi làm lại.">
+  <div class="kicker">Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm: 8 câu</h2>
+  <div id="quizMain"></div>
+</section>
+
+<section class="slide" data-notes="Người dạy đi quanh, hỏi: con số này là đầu bếp hay mặt bàn?">
+  <div class="kicker">LAB 1 · Thông số</div>
+  <h2>🧪 LAB 1: Xem “nhà bếp” của máy bạn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Không cần gõ lệnh, chỉ bấm chuột</span></div>
+  <div class="steps">
+    <div class="step" data-id="L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Máy có đầu bếp và mặt bàn cỡ nào?</label>
+      <div class="cmd note" data-os="mac"><span>Bấm 🍎 góc trái → About This Mac</span></div>
+      <div class="cmd note" data-os="linux"><span>Mở Settings → About</span></div>
+      <div class="expect">Dòng <b>Chip / Processor</b> = CPU. Dòng <b>Memory</b> = RAM (ví dụ 8 GB, 16 GB).</div>
+    </div>
+    <div class="step" data-id="L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Tủ kho còn trống bao nhiêu?</label>
+      <div class="cmd note" data-os="mac"><span>🍎 → System Settings → General → Storage</span></div>
+      <div class="cmd note" data-os="linux"><span>Mở Disks hoặc Files → Other Locations</span></div>
+      <div class="expect">Thanh màu cho thấy đã dùng bao nhiêu, còn trống bao nhiêu GB.</div>
+    </div>
+    <div class="step" data-id="L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Ai đang làm đầu bếp bận nhất?</label>
+      <div class="cmd note" data-os="mac"><span>Mở Activity Monitor → tab CPU</span></div>
+      <div class="cmd note" data-os="linux"><span>Mở System Monitor → tab Processes</span></div>
+      <div class="expect">Bấm vào tiêu đề cột <b>% CPU</b> để xếp từ cao xuống thấp. Dòng trên cùng là chương trình đang bận nhất.</div>
+    </div>
+    <div class="step" data-id="L4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Làm đầy mặt bàn rồi dọn</label>
+      <div class="cmd note" data-os="mac linux"><span>Mở 10 tab trình duyệt, nhìn ô Memory. Rồi đóng hết</span></div>
+      <div class="expect">Memory Used <b>tăng</b> khi mở, <b>giảm</b> khi đóng. Đó chính là RAM.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Bước 2.3: nhấn mạnh vì sao phải bấm Lưu thường xuyên.">
+  <div class="kicker">LAB 2 · Thí nghiệm</div>
+  <h2>🧪 LAB 2: Ba thí nghiệm trong bếp</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Không cần gõ lệnh</span></div>
+  <div class="steps">
+    <div class="step" data-id="L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Xem video, đầu bếp có bận không?</label>
+      <div class="cmd note" data-os="mac linux"><span>Mở một video YouTube, nhìn % CPU của trình duyệt trong Activity Monitor</span></div>
+      <div class="expect">% CPU tăng lên khi video chạy, giảm khi bấm dừng.</div>
+    </div>
+    <div class="step" data-id="L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Phụ bếp vẽ hình</label>
+      <div class="cmd note" data-os="mac"><span>Activity Monitor → menu Window → GPU History</span></div>
+      <div class="cmd note" data-os="linux"><span>System Monitor → tab Resources (nếu có mục GPU)</span></div>
+      <div class="expect">Biểu đồ GPU nhảy lên khi video chạy hoặc khi kéo cửa sổ qua lại.</div>
+    </div>
+    <div class="step" data-id="L7">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Chưa lưu thì mất</label>
+      <div class="cmd note" data-os="mac"><span>Mở TextEdit, gõ một câu → ⌘Q → chọn Delete (không lưu) → mở lại TextEdit</span></div>
+      <div class="cmd note" data-os="linux"><span>Mở Text Editor, gõ một câu → đóng → chọn Close without Saving</span></div>
+      <div class="expect">Câu vừa gõ <b>mất</b>: nó mới nằm trên mặt bàn (RAM), chưa cất vào tủ kho.</div>
+    </div>
+    <div class="step" data-id="L8">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Lưu rồi thì còn</label>
+      <div class="cmd note" data-os="mac linux"><span>Làm lại, lần này lưu file tên thu-nghiem.txt trên Desktop, đóng rồi mở lại</span></div>
+      <div class="expect">Chữ vẫn còn: file đã nằm trong <b>tủ kho</b> (ổ lưu trữ).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà.">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Nhập môn 2</h2>
+  <div class="grid3"><div class="ex"><div class="eh"><span class="no">E-1</span><b>Thông số máy tôi</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghi lại CPU, RAM, dung lượng ổ của máy bạn (LAB 1.1, 1.2).</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ví dụ: Apple M1 · 8 GB · 256 GB, còn trống 80 GB.</div></details></div><div class="ex"><div class="eh"><span class="no">E-2</span><b>Điện thoại cũng là máy tính</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Tìm RAM và bộ nhớ trong của điện thoại bạn.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">iPhone: Cài đặt → Cài đặt chung → Dung lượng. Android: Cài đặt → Thông tin điện thoại.</div></details></div><div class="ex"><div class="eh"><span class="no">E-3</span><b>Ghép đôi</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghép: CPU, RAM, ổ lưu trữ, GPU với: tủ kho, phụ bếp, đầu bếp, mặt bàn.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">CPU–đầu bếp · RAM–mặt bàn · ổ lưu trữ–tủ kho · GPU–phụ bếp.</div></details></div><div class="ex"><div class="eh"><span class="no">E-4</span><b>Vì sao chậm?</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Lần tới máy chậm, mở Activity Monitor xem chương trình nào đứng đầu cột CPU hoặc Memory.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ghi tên chương trình và con số. Mang lên lớp kể lại.</div></details></div><div class="ex"><div class="eh"><span class="no">E-5</span><b>Đi mua máy</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Người nhà muốn mua laptop để mở nhiều file Excel cùng lúc. Nên ưu tiên RAM hay ổ lưu trữ?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">RAM (mặt bàn rộng) để làm nhiều việc cùng lúc. Ổ lưu trữ chỉ cần đủ chỗ cất.</div></details></div><div class="ex"><div class="eh"><span class="no">E-6</span><b>Giải thích cho người nhà</b><span class="lv tag t-red">⭐⭐⭐ Dự án</span></div><p>Viết 4 câu giải thích RAM khác ổ lưu trữ thế nào, dùng hình ảnh nhà bếp.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Mặt bàn nhỏ, nhanh, tắt máy là dọn sạch. Tủ kho to, chậm hơn, cất lâu dài.</div></details></div></div>
+</section>
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'nhapmon2';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+
+function choiceCards(box, scoreEl, items, labels){
+  let score = 0; scoreEl.textContent = 0;
+  box.innerHTML = items.map((t,i) => `<div class="tuc" data-i="${i}"><span class="ti">${t.i}</span><span class="tn">${t.n}</span><div class="ops">${labels.map((l,k)=>`<button class="btn" data-k="${k}">${l}</button>`).join('')}</div><div class="fbx"></div></div>`).join('');
+  box.querySelectorAll('[data-i]').forEach(card => {
+    const it = items[+card.dataset.i];
+    card.querySelectorAll('.ops .btn').forEach(b => b.onclick = () => {
+      if (card.dataset.done) return; card.dataset.done = '1';
+      const k = +b.dataset.k, ok = k === it.a;
+      card.querySelectorAll('.ops .btn').forEach((x,j) => { x.disabled = true; if (j === it.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      card.classList.add(ok ? 'ok' : 'no');
+      card.querySelector('.fbx').innerHTML = (ok ? '🎉 <b>Đúng!</b> ' : '🤔 <b>Chưa đúng.</b> ') + it.e;
+      if (ok) scoreEl.textContent = ++score;
+    });
+  });
+}
+function spread(Q){ return Q.map((x,i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+
+players.bep = async (P) => {
+  P.plan(5);
+  const c = ['🧑‍🍳 <b>CPU</b> = đầu bếp: đọc công thức, làm từng bước, cực nhanh',
+   '🍽️ <b>RAM</b> = mặt bàn bếp: để những thứ <b>đang dùng</b>',
+   '🗄️ <b>Ổ lưu trữ</b> = tủ kho: cất mọi thứ <b>lâu dài</b>, tắt máy vẫn còn',
+   '🎨 <b>GPU</b> = phụ bếp bày món: vẽ hình ảnh lên màn hình',
+   'Mặt bàn ≠ tủ kho: một cái để <b>làm</b>, một cái để <b>cất</b>'];
+  for (let i = 0; i < 4; i++){ await P.step(c[i]); P.show(i + 1); P.hl('#b' + (i + 1)); if (i) P.hl('#b' + i, false); await P.wait(500); }
+  await P.step(c[4]); P.hl('#b4', false); P.hl('#b2'); P.hl('#b3'); P.show(5); await P.wait(400);
+  P.done('4 nhân vật trong bếp: <b>CPU · RAM · ổ lưu trữ · GPU</b>');
+};
+players.mo = async (P) => {
+  P.plan(5);
+  await P.step('File <b>bao-cao.xlsx</b> đang cất trong <b>tủ kho</b>'); P.hl('#m1'); await P.wait(500);
+  await P.step('Bạn bấm mở: file được mang ra <b>mặt bàn</b> (RAM). Bước này hơi lâu');
+  P.show(2); await P.move('#mChip', '#m1', '#m2', {dur:2000, dy:-48, text:'📄 bao-cao.xlsx', cls:'chip'}); P.hl('#m2', 'good');
+  await P.step('<b>Đầu bếp</b> (CPU) đọc và tính các con số, rất nhanh');
+  P.show(3); await P.move('#mChip', '#m2', '#m3', {dur:1300, dy:-48, text:'🧮 tính tổng', cls:'chip'}); P.hl('#m3', 'good');
+  await P.step('<b>GPU</b> vẽ bảng tính lên <b>màn hình</b> cho bạn nhìn');
+  await P.move('#mChip', '#m3', '#m4', {dur:1300, dy:-48, text:'🖼️ vẽ bảng', cls:'chip'}); P.hl('#m4', 'good');
+  await P.step('Bấm <b>Lưu</b>: bản mới được <b>cất lại vào tủ kho</b>');
+  P.show(5); await P.move('#mChip', '#m2', '#m1', {dur:1800, dy:46, text:'💾 lưu bản mới', cls:'chip g'}); P.hl('#m1', 'good');
+  P.done('Tủ kho → mặt bàn → đầu bếp → màn hình. <b>Lưu</b> = cất lại vào tủ');
+};
+const BP = [{"i": "📑", "n": "Mở 40 tab trình duyệt, máy bắt đầu ì ạch", "a": 1, "e": "Mặt bàn (RAM) chật quá."}, {"i": "💾", "n": "Không lưu được file mới vì “hết dung lượng”", "a": 2, "e": "Tủ kho (ổ lưu trữ) đầy."}, {"i": "🎮", "n": "Chơi game 3D, hình bị giật", "a": 3, "e": "Vẽ hình là việc của GPU."}, {"i": "🧮", "n": "Tính một bảng Excel 1 triệu dòng, quạt kêu to", "a": 0, "e": "Đầu bếp (CPU) đang làm phép tính nặng."}, {"i": "🔌", "n": "Mất điện khi chưa bấm Lưu, bài viết dở mất sạch", "a": 1, "e": "Bài đang nằm trên mặt bàn (RAM), mất điện là bị dọn sạch."}, {"i": "📸", "n": "Ảnh cưới cất từ năm ngoái vẫn còn", "a": 2, "e": "Cất lâu dài trong tủ kho (ổ lưu trữ)."}, {"i": "🎬", "n": "Xuất video, máy chạy 100% suốt 10 phút", "a": 0, "e": "Đầu bếp (CPU) làm việc nặng liên tục."}, {"i": "🖥️", "n": "Cắm thêm màn hình thứ hai, hình hiện mượt", "a": 3, "e": "GPU lo phần vẽ lên màn hình."}];
+const bpInit = () => choiceCards($('#bpBox'), $('#bpScore'), BP, ["🧑‍🍳 CPU", "🍽️ RAM", "🗄️ Ổ lưu trữ", "🎨 GPU"]);
+$('#bpReset').onclick = bpInit; bpInit();
+makeQuiz($('#quizMain'), spread([
+  {q:"Trong hình ảnh nhà bếp, <b>CPU</b> là ai?", o:["Đầu bếp", "Mặt bàn", "Tủ kho", "Phụ bếp bày món"], a:0, e:"CPU làm mọi phép tính, như đầu bếp nấu từng bước."},
+  {q:"<b>RAM</b> giống cái gì trong bếp?", o:["Tủ kho", "Mặt bàn bếp", "Bếp ga", "Thực đơn"], a:1, e:"RAM là chỗ để những thứ đang dùng: nhanh nhưng nhỏ, tắt máy là dọn sạch."},
+  {q:"Tắt máy rồi bật lại, file nào <b>còn</b>?", o:["File đang mở chưa lưu", "Mọi thứ trên RAM", "File đã lưu vào ổ lưu trữ", "Không còn gì"], a:2, e:"Ổ lưu trữ (tủ kho) giữ dữ liệu cả khi tắt máy."},
+  {q:"Mở file thì file đi theo thứ tự nào?", o:["Màn hình → CPU → ổ", "RAM → ổ → màn hình", "CPU → GPU → ổ", "Ổ lưu trữ → RAM → CPU → màn hình"], a:3, e:"Lấy từ tủ kho ra mặt bàn, đầu bếp xử lý, phụ bếp vẽ lên màn hình."},
+  {q:"Mở 50 tab, máy chậm hẳn. Nghi bộ phận nào nhất?", o:["RAM đầy", "GPU hỏng", "Bàn phím", "Màn hình"], a:0, e:"Mỗi tab chiếm một chỗ trên mặt bàn. Bàn đầy thì máy chậm."},
+  {q:"Bộ phận nào chuyên <b>vẽ hình</b> lên màn hình?", o:["CPU", "GPU", "RAM", "Ổ lưu trữ"], a:1, e:"GPU như phụ bếp bày món: nhiều người làm việc đơn giản cùng lúc."},
+  {q:"Mất điện khi chưa lưu bài, bài mất. Vì sao?", o:["Ổ lưu trữ bị xoá", "CPU quên", "Bài đang nằm trên RAM, mất điện là bị dọn sạch", "Màn hình tắt"], a:2, e:"Chưa lưu = bài còn trên mặt bàn (RAM), chưa cất vào tủ kho."},
+  {q:"Web chạy chậm. DevOps nhìn gì đầu tiên trên server?", o:["Màu giao diện", "Tên miền", "Số người làm", "CPU, RAM, ổ đĩa đang dùng bao nhiêu"], a:3, e:"Server cũng là máy tính. Xem cái nào đang đầy là bước đầu tiên."}
+]), { label:'Câu', last:false, pass:6 });
+players.cham = async (P) => {
+  P.plan(4);
+  const C = ["🍽️ Mở quá nhiều thứ → <b>mặt bàn (RAM) đầy</b>", "🧑‍🍳 Việc quá nặng → <b>đầu bếp (CPU) quá tải</b>", "🗄️ Hết chỗ cất → <b>tủ kho (ổ lưu trữ) đầy</b>", "Server cũng vậy: DevOps nhìn <b>CPU, RAM, ổ đĩa</b> trước tiên"];
+  for (let i = 0; i < C.length; i++){ await P.step(C[i]); P.show(i + 1); await P.wait(500); }
+  P.done("3 nghi phạm: <b>RAM · CPU · ổ lưu trữ</b>");
+};
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

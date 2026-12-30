@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Tuần 06 · Bài 04 — Lab: Trắc nghiệm &amp; LAB | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.tok{padding:2px 6px;border-radius:10px;transition:background .3s,outline-color .3s,color .3s;color:#e9edf8;outline:2px solid transparent}
+.tok.hl{background:#ffb54726;outline-color:var(--orange)}
+.ipbox.empty{border-color:var(--orange)!important}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="B16 → Phần 1, B17 → Phần 2, B18 → Phần 3. Quiz ≥ 70% rồi mới làm LAB. Mọi lệnh gõ TRONG máy Ubuntu của học viên.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Tuần 06 · Bài 04 · Lab</span></div>
+  <div class="cover-title rise" style="--d:.15s">Thư mục &amp; file<br>Trắc nghiệm &amp; LAB</div>
+  <div class="cover-sub rise" style="--d:.3s">Tham quan · truy tìm kho báu · dọn thư mục kế toán lộn xộn</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">🧩 3 bộ trắc nghiệm · 27 câu</div><div class="card">🧪 9 LAB · 36 bước</div><div class="card">🗺️ Trò chơi kho báu</div><div class="card">🏆 6 bài tập về nhà</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🪟 🐧) cho bước chuẩn bị · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<!-- ============ CHUẨN BỊ ============ -->
+<section class="slide lab" data-notes="Người dạy gửi 2 file script (tao-kho-bau.sh, tao-thu-muc-ke-toan.sh) cho học viên trước buổi B17. Đây cũng là dịp thấy đường dẫn thật: /mnt/c trên WSL là ổ C của Windows.">
+  <div class="kicker">Khởi động</div>
+  <h2>🧰 Chuẩn bị: đưa 2 file trò chơi vào máy Ubuntu</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">2</span></span><span class="small muted">· Người dạy gửi 2 file: <code>tao-kho-bau.sh</code>, <code>tao-thu-muc-ke-toan.sh</code> (lưu vào thư mục Tải về / Downloads)</span></div>
+  <div class="steps">
+    <div class="step" data-id="0A1">
+      <label class="sh"><input type="checkbox"><span class="id">0.1</span> Chép 2 file vào nhà của bạn trong Ubuntu</label>
+      <div class="cmd note" data-os="mac"><span>Gõ trong Terminal của máy Mac (KHÔNG phải trong Ubuntu):</span></div>
+      <div class="cmd" data-os="mac"><span>cd ~/Downloads</span></div>
+      <div class="cmd" data-os="mac"><span>multipass transfer tao-kho-bau.sh tao-thu-muc-ke-toan.sh ubuntu-cua-toi:</span></div>
+      <div class="cmd note" data-os="win"><span>Gõ trong Ubuntu (WSL). Thay TEN bằng tên đăng nhập Windows của bạn:</span></div>
+      <div class="cmd" data-os="win"><span>cp /mnt/c/Users/TEN/Downloads/tao-*.sh ~/</span></div>
+      <div class="cmd" data-os="linux"><span>cp ~/Downloads/tao-*.sh ~/</span></div>
+      <div class="expect" data-os="mac">Không báo lỗi gì là xong. 2 file được chép vào <code>/home/ubuntu</code> trong máy ảo.</div>
+      <div class="expect" data-os="win">Không báo lỗi là xong. <code>/mnt/c</code> chính là <b>ổ C của Windows</b>, nhìn từ bên trong Linux. Không nhớ tên? <code>ls /mnt/c/Users</code>.</div>
+      <div class="expect" data-os="linux">Không báo lỗi là xong.</div>
+    </div>
+    <div class="step" data-id="0A2">
+      <label class="sh"><input type="checkbox"><span class="id">0.2</span> Kiểm tra trong Ubuntu</label>
+      <div class="cmd note" data-os="mac"><span>Vào Ubuntu:  multipass shell ubuntu-cua-toi</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd ~</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls</span></div>
+      <div class="expect">Thấy <code>tao-kho-bau.sh</code> và <code>tao-thu-muc-ke-toan.sh</code>. Hai file này chỉ tạo file trong thư mục của bài học, không đụng tới gì khác.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 1 ================= -->
+<section class="slide" data-notes="Đạt 7/10.">
+  <div class="kicker">Phần 1 · Trắc nghiệm</div>
+  <h2>🧩 Cây thư mục: “nằm ở đâu?” (10 câu)</h2>
+  <div class="quiz" id="quiz1"></div>
+</section>
+
+<section class="slide lab" data-notes="Mỗi bước: học viên đối chiếu với slide cây thư mục trong file Lý thuyết. Ghi vào sổ tay: thư mục · chứa gì · ví dụ file.">
+  <div class="kicker">Phần 1 · LAB 1A</div>
+  <h2>🧪 LAB 1A: Tham quan các “phòng”</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="1A1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Đứng ở gốc, nhìn toàn toà nhà</label>
+      <div class="cmd" data-os="mac linux win"><span>cd /</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls</span></div>
+      <div class="expect">Thấy <code>bin etc home opt proc root tmp usr var</code>… Dấu nhắc đổi thành <code>…:/$</code> (bạn đang ở gốc).</div>
+    </div>
+    <div class="step" data-id="1A2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Phòng cấu hình <code>/etc</code></label>
+      <div class="cmd" data-os="mac linux win"><span>cat /etc/hostname</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls /etc</span></div>
+      <div class="expect"><code>/etc/hostname</code> chứa đúng <b>tên máy</b> trong dấu nhắc của bạn. <code>ls /etc</code>: rất nhiều file cấu hình.</div>
+    </div>
+    <div class="step" data-id="1A3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Phòng nhật ký <code>/var/log</code></label>
+      <div class="cmd" data-os="mac linux win"><span>ls /var/log</span></div>
+      <div class="cmd" data-os="mac linux win"><span>tail -n 3 /var/log/dpkg.log</span></div>
+      <div class="expect">Nhiều file log. 3 dòng cuối của <code>dpkg.log</code> ghi ngày giờ các phần mềm vừa được cài/cập nhật. (Máy không có <code>dpkg.log</code>? Chọn một file khác trong danh sách <code>ls /var/log</code>.)</div>
+    </div>
+    <div class="step" data-id="1A4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> “Đồng hồ đo” <code>/proc</code></label>
+      <div class="cmd" data-os="mac linux win"><span>head -n 5 /proc/cpuinfo</span></div>
+      <div class="cmd" data-os="mac linux win"><span>head -n 3 /proc/meminfo</span></div>
+      <div class="expect">Thông tin CPU (dòng <code>model name</code>) và RAM (<code>MemTotal</code>). Các file này không nằm trên ổ đĩa: Linux tạo ra khi bạn đọc.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Hai lỗi Permission denied ở bước 1.6 và 1.7 là cố ý: dẫn dắt sang Bài 05. Chỉ cần học viên đọc được lỗi, chưa cần giải thích quyền.">
+  <div class="kicker">Phần 1 · LAB 1B</div>
+  <h2>🧪 LAB 1B: Phòng nào vào được, phòng nào khoá?</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="1B1">
+      <label class="sh"><input type="checkbox"><span class="id">1.5</span> Khu nhà của các user</label>
+      <div class="cmd" data-os="mac linux win"><span>ls /home</span></div>
+      <div class="cmd" data-os="mac linux win"><span>echo ~</span></div>
+      <div class="expect"><code>ls /home</code> thấy thư mục mang tên bạn. <code>echo ~</code> in ra đường dẫn đầy đủ của <code>~</code>, vd <code>/home/ubuntu</code>.</div>
+    </div>
+    <div class="step" data-id="1B2">
+      <label class="sh"><input type="checkbox"><span class="id">1.6</span> Phòng giám đốc <code>/root</code></label>
+      <div class="cmd" data-os="mac linux win"><span>ls /root</span></div>
+      <div class="expect"><code>Permission denied</code>: user thường không được vào nhà của root. Ghi lại lỗi này, Bài 05 sẽ giải thích.</div>
+    </div>
+    <div class="step" data-id="1B3">
+      <label class="sh"><input type="checkbox"><span class="id">1.7</span> Bàn nháp chung <code>/tmp</code> vs kho <code>/opt</code></label>
+      <div class="cmd" data-os="mac linux win"><span>touch /tmp/nhap-cua-toi.txt</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls /tmp</span></div>
+      <div class="cmd" data-os="mac linux win"><span>touch /opt/thu.txt</span></div>
+      <div class="expect"><code>/tmp</code>: tạo được, ai cũng ghi được. <code>/opt</code>: <code>Permission denied</code>, phải có quyền quản trị mới cài phần mềm vào đây.</div>
+    </div>
+    <div class="step" data-id="1B4">
+      <label class="sh"><input type="checkbox"><span class="id">1.8</span> Các lệnh nằm ở đâu?</label>
+      <div class="cmd" data-os="mac linux win"><span>which ls</span></div>
+      <div class="cmd" data-os="mac linux win"><span>which cat nano</span></div>
+      <div class="expect"><code>/usr/bin/ls</code>, <code>/usr/bin/cat</code>…: mỗi lệnh là một chương trình nằm trong “kho dụng cụ” <code>/usr/bin</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 2 ================= -->
+<section class="slide" data-notes="Đạt 6/8.">
+  <div class="kicker">Phần 2 · Trắc nghiệm</div>
+  <h2>🧩 Đi lại &amp; xem file: 8 câu</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<section class="slide lab" data-notes="Trước mỗi lệnh cd, bắt học viên ĐOÁN pwd sẽ in ra gì, rồi mới gõ pwd để kiểm tra.">
+  <div class="kicker">Phần 2 · LAB 2A</div>
+  <h2>🧪 LAB 2A: Đoán trước, rồi kiểm tra bằng <em>pwd</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Đoán xong mới gõ <code>pwd</code></span></div>
+  <div class="steps">
+    <div class="step" data-id="2A1">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Đi bằng đường dẫn tuyệt đối</label>
+      <div class="cmd" data-os="mac linux win"><span>cd /var/log</span></div>
+      <div class="cmd" data-os="mac linux win"><span>pwd</span></div>
+      <div class="expect"><code>/var/log</code>. Bắt đầu bằng <code>/</code> nên đứng ở đâu gõ cũng tới đúng chỗ.</div>
+    </div>
+    <div class="step" data-id="2A2">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Lên một cấp, rồi xuống lại bằng đường tương đối</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ..</span></div>
+      <div class="cmd" data-os="mac linux win"><span>pwd</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd log</span></div>
+      <div class="expect">Sau <code>cd ..</code>: <code>/var</code>. <code>cd log</code> (tương đối, không có <code>/</code>) đưa bạn về <code>/var/log</code>.</div>
+    </div>
+    <div class="step" data-id="2A3">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Lên 2 cấp một lúc · về nhà · quay lại</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ../..</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd ~</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd -</span></div>
+      <div class="expect"><code>cd ../..</code> → <code>/</code> (gốc). <code>cd ~</code> → nhà của bạn. <code>cd -</code> → quay lại chỗ vừa đứng trước đó (in ra đường dẫn).</div>
+    </div>
+    <div class="step" data-id="2A4">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Cố tình đi sai đường</label>
+      <div class="cmd" data-os="mac linux win"><span>cd /var/logs</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd log</span></div>
+      <div class="expect">Lệnh 1: <code>No such file or directory</code> (thừa chữ s). Lệnh 2 (lúc này bạn đang ở <code>/</code> sau bước 2.3): cũng lỗi, vì <code>log</code> là đường <b>tương đối</b>, mà ngay tại chỗ đang đứng không có thư mục <code>log</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Mỗi học viên có mật mã ngẫu nhiên khác nhau. Ai báo đúng mật mã của máy mình trước là thắng. Nếu bí: gợi ý nằm ngay trong từng manh mối.">
+  <div class="kicker">Phần 2 · LAB 2B</div>
+  <h2>🗺️ LAB 2B: Truy tìm két sắt của công ty</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Cố tự làm theo manh mối trước khi nhìn lệnh gợi ý</span></div>
+  <div class="steps">
+    <div class="step" data-id="2B1">
+      <label class="sh"><input type="checkbox"><span class="id">2.5</span> Giấu kho báu &amp; đọc bản đồ</label>
+      <div class="cmd" data-os="mac linux win"><span>bash ~/tao-kho-bau.sh</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cat ~/kho-bau/bat-dau.txt</span></div>
+      <div class="expect">“✅ Đã giấu kho báu!”, rồi manh mối 1. Chơi lại từ đầu: <code>bash ~/tao-kho-bau.sh --lam-lai</code>.</div>
+    </div>
+    <div class="step" data-id="2B2">
+      <label class="sh"><input type="checkbox"><span class="id">2.6</span> Manh mối 1: phòng kế toán</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ~/kho-bau</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd toa-nha/tang-2/phong-ke-toan</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cat thu-1.txt</span></div>
+      <div class="expect">Thư số 1 nói manh mối 2 là một <b>file ẩn</b> ở phòng bên cạnh.</div>
+    </div>
+    <div class="step" data-id="2B3">
+      <label class="sh"><input type="checkbox"><span class="id">2.7</span> Manh mối 2: file ẩn</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ../phong-nhan-su</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -a</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cat .thu-2.txt</span></div>
+      <div class="expect"><code>ls</code> không thấy gì, <code>ls -a</code> mới thấy <code>.thu-2.txt</code>. Thư chỉ đường xuống kho ở tầng 1.</div>
+    </div>
+    <div class="step" data-id="2B4">
+      <label class="sh"><input type="checkbox"><span class="id">2.8</span> Manh mối 3 → két sắt</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ../../tang-1/kho</span></div>
+      <div class="cmd" data-os="mac linux win"><span>tail -n 1 so-kho.txt</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd /tmp/ket-sat-$USER</span></div>
+      <div class="cmd" data-os="mac linux win"><span>grep "KET SAT" *</span></div>
+      <div class="expect">Dòng cuối sổ kho chỉ tới <code>/tmp/ket-sat-…</code> (đường tuyệt đối). <code>grep</code> lọc ra đúng 1 phiếu có <b>mật mã 4 số</b>: báo cho người dạy! 🏆</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.9: trong less, gõ /https rồi Enter để tìm, n để tìm tiếp, q để thoát. /etc/services là danh sách tên các port: nối lại Bài 02.">
+  <div class="kicker">Phần 2 · LAB 2C</div>
+  <h2>🧪 LAB 2C: 5 cách đọc file</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="2C1">
+      <label class="sh"><input type="checkbox"><span class="id">2.9</span> File dài: đọc từng trang bằng <code>less</code></label>
+      <div class="cmd" data-os="mac linux win"><span>less /etc/services</span></div>
+      <div class="cmd note" data-os="mac linux win"><span>Trong less: gõ /https rồi Enter để tìm · Space sang trang · q để thoát</span></div>
+      <div class="expect">Danh sách tên các port: tìm thấy dòng <code>https 443/tcp</code>, đúng như Bài 02!</div>
+    </div>
+    <div class="step" data-id="2C2">
+      <label class="sh"><input type="checkbox"><span class="id">2.10</span> Xem vài dòng đầu</label>
+      <div class="cmd" data-os="mac linux win"><span>head -n 3 /etc/passwd</span></div>
+      <div class="expect">3 dòng đầu của danh sách user, dòng 1 bắt đầu bằng <code>root:x:0:0</code>. (File này không chứa mật khẩu, chỉ liệt kê user.)</div>
+    </div>
+    <div class="step" data-id="2C3">
+      <label class="sh"><input type="checkbox"><span class="id">2.11</span> Xem vài dòng cuối (đọc log)</label>
+      <div class="cmd" data-os="mac linux win"><span>tail -n 5 /var/log/dpkg.log</span></div>
+      <div class="expect">5 dòng ghi gần nhất. Đọc log luôn bắt đầu từ <b>cuối</b> file vì chuyện mới nhất nằm ở đó. (Không có file này thì thay bằng file khác trong <code>/var/log</code>.)</div>
+    </div>
+    <div class="step" data-id="2C4">
+      <label class="sh"><input type="checkbox"><span class="id">2.12</span> Đếm số dòng</label>
+      <div class="cmd" data-os="mac linux win"><span>wc -l /etc/passwd</span></div>
+      <div class="cmd" data-os="mac linux win"><span>wc -l ~/kho-bau/toa-nha/tang-1/kho/so-kho.txt</span></div>
+      <div class="expect">Số dòng = số user trên máy (vài chục). Sổ kho của trò chơi có đúng <b>200</b> dòng.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 3 ================= -->
+<section class="slide" data-notes="Đạt 7/9.">
+  <div class="kicker">Phần 3 · Trắc nghiệm</div>
+  <h2>🧩 Tạo · chép · chuyển · xoá · tìm: 9 câu</h2>
+  <div class="quiz" id="quiz3"></div>
+</section>
+
+<section class="slide lab" data-notes="Bước 3.3 là lần đầu dùng nano: đi bên cạnh học viên. Nhớ: Ctrl+O, Enter để lưu; Ctrl+X để thoát.">
+  <div class="kicker">Phần 3 · LAB 3A</div>
+  <h2>🧪 LAB 3A: Tạo sổ tay của riêng bạn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="3A1">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Tạo nhiều tầng thư mục một lúc</label>
+      <div class="cmd" data-os="mac linux win"><span>mkdir -p ~/so-tay/2026/thang-01</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -R ~/so-tay</span></div>
+      <div class="expect"><code>ls -R</code> liệt kê cả thư mục con: <code>2026</code> → <code>thang-01</code>. Thử bỏ <code>-p</code> với một đường dài khác xem lỗi gì!</div>
+    </div>
+    <div class="step" data-id="3A2">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Tạo file rỗng</label>
+      <div class="cmd" data-os="mac linux win"><span>cd ~/so-tay</span></div>
+      <div class="cmd" data-os="mac linux win"><span>touch ghi-chu.txt</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -l</span></div>
+      <div class="expect">Dòng <code>ghi-chu.txt</code> có kích thước <b>0</b> (file rỗng); dòng <code>2026</code> bắt đầu bằng <code>d</code> (thư mục).</div>
+    </div>
+    <div class="step" data-id="3A3">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Viết vào file bằng <code>nano</code></label>
+      <div class="cmd" data-os="mac linux win"><span>nano ghi-chu.txt</span></div>
+      <div class="cmd note" data-os="mac linux win"><span>Gõ 3 dòng: /etc là gì, /var/log là gì, tail làm gì → Ctrl+O, Enter (lưu) → Ctrl+X (thoát)</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cat ghi-chu.txt</span></div>
+      <div class="expect"><code>cat</code> in ra đúng 3 dòng bạn vừa gõ. Kích thước file (<code>ls -l</code>) không còn là 0.</div>
+    </div>
+    <div class="step" data-id="3A4">
+      <label class="sh"><input type="checkbox"><span class="id">3.4</span> Sao lưu &amp; cất vào thư mục tháng</label>
+      <div class="cmd" data-os="mac linux win"><span>cp ghi-chu.txt ghi-chu.bak</span></div>
+      <div class="cmd" data-os="mac linux win"><span>mv ghi-chu.bak 2026/thang-01/</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -R</span></div>
+      <div class="expect"><code>ghi-chu.txt</code> vẫn ở <code>~/so-tay</code>, bản sao <code>ghi-chu.bak</code> nằm trong <code>2026/thang-01</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Nhấn mạnh thói quen: ls trước khi rm. Bước 3.8 cố ý gây lỗi 'Is a directory'.">
+  <div class="kicker">Phần 3 · LAB 3B</div>
+  <h2>🧪 LAB 3B: Đổi tên, chép thư mục, xoá an toàn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Đang ở <code>~/so-tay</code></span></div>
+  <div class="steps">
+    <div class="step" data-id="3B1">
+      <label class="sh"><input type="checkbox"><span class="id">3.5</span> Đổi tên bằng <code>mv</code></label>
+      <div class="cmd" data-os="mac linux win"><span>mv ghi-chu.txt nhat-ky-hoc.txt</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls</span></div>
+      <div class="expect">Không còn <code>ghi-chu.txt</code>, chỉ có <code>nhat-ky-hoc.txt</code>, nội dung giữ nguyên. Cùng một lệnh <code>mv</code>: chuyển chỗ <b>hoặc</b> đổi tên.</div>
+    </div>
+    <div class="step" data-id="3B2">
+      <label class="sh"><input type="checkbox"><span class="id">3.6</span> Chép cả một thư mục</label>
+      <div class="cmd" data-os="mac linux win"><span>cp -r 2026 2026-ban-sao</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -R</span></div>
+      <div class="expect"><code>2026-ban-sao</code> có đủ <code>thang-01/ghi-chu.bak</code> bên trong. Thiếu <code>-r</code> thì cp từ chối chép thư mục.</div>
+    </div>
+    <div class="step" data-id="3B3">
+      <label class="sh"><input type="checkbox"><span class="id">3.7</span> Xoá có hỏi lại</label>
+      <div class="cmd" data-os="mac linux win"><span>rm -i nhat-ky-hoc.txt</span></div>
+      <div class="expect">Máy hỏi <code>remove regular file 'nhat-ky-hoc.txt'?</code> → gõ <b>n</b> rồi Enter để <b>giữ lại</b>. Kiểm tra bằng <code>ls</code>: file vẫn còn.</div>
+    </div>
+    <div class="step" data-id="3B4">
+      <label class="sh"><input type="checkbox"><span class="id">3.8</span> Xoá thư mục</label>
+      <div class="cmd" data-os="mac linux win"><span>rm 2026-ban-sao</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls 2026-ban-sao</span></div>
+      <div class="cmd" data-os="mac linux win"><span>rm -r 2026-ban-sao</span></div>
+      <div class="expect">Lệnh 1 lỗi <code>Is a directory</code>. Nhìn lại bên trong (lệnh 2) cho chắc, rồi <code>rm -r</code> mới xoá được. Chạy <code>ls</code>: chỉ còn <code>2026</code> và <code>nhat-ky-hoc.txt</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Đây là LAB 'giống việc thật' nhất. Nhắc: luôn ls với cùng mẫu * trước khi mv hay rm. Sau khi xong, ls -R phải còn đúng 3 thư mục tháng + 1 file ghi chú.">
+  <div class="kicker">Phần 3 · LAB 3C</div>
+  <h2>🧪 LAB 3C: Dọn “thư mục kế toán lộn xộn”</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· <code>*</code> = “mọi tên khớp mẫu”</span></div>
+  <div class="steps">
+    <div class="step" data-id="3C1">
+      <label class="sh"><input type="checkbox"><span class="id">3.9</span> Nhận một thư mục bừa bộn</label>
+      <div class="cmd" data-os="mac linux win"><span>bash ~/tao-thu-muc-ke-toan.sh</span></div>
+      <div class="cmd" data-os="mac linux win"><span>cd ~/ke-toan-lon-xon</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls</span></div>
+      <div class="expect">21 file trộn lẫn: báo cáo, bảng lương, hoá đơn của 3 tháng (T01–T03), file tạm <code>.tmp</code>, một bản sao…</div>
+    </div>
+    <div class="step" data-id="3C2">
+      <label class="sh"><input type="checkbox"><span class="id">3.10</span> Tạo 3 thư mục tháng &amp; nhìn trước</label>
+      <div class="cmd" data-os="mac linux win"><span>mkdir thang-01 thang-02 thang-03</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls *T01*</span></div>
+      <div class="expect">Một lệnh tạo 3 thư mục. <code>ls *T01*</code> liệt kê 5 file của tháng 01: đây là những file <b>sẽ bị chuyển</b> ở bước sau.</div>
+    </div>
+    <div class="step" data-id="3C3">
+      <label class="sh"><input type="checkbox"><span class="id">3.11</span> Chuyển hàng loạt</label>
+      <div class="cmd" data-os="mac linux win"><span>mv *T01* thang-01/</span></div>
+      <div class="cmd" data-os="mac linux win"><span>mv *T02* thang-02/</span></div>
+      <div class="cmd" data-os="mac linux win"><span>mv *T03* thang-03/</span></div>
+      <div class="expect">Hồ sơ mỗi tháng vào đúng thư mục của tháng đó. <code>ls</code>: chỉ còn 3 thư mục, 4 file <code>.tmp</code> và <code>ghi-chu-linh-tinh.txt</code>.</div>
+    </div>
+    <div class="step" data-id="3C4">
+      <label class="sh"><input type="checkbox"><span class="id">3.12</span> Dọn file tạm</label>
+      <div class="cmd" data-os="mac linux win"><span>ls *.tmp</span></div>
+      <div class="cmd" data-os="mac linux win"><span>rm *.tmp</span></div>
+      <div class="cmd" data-os="mac linux win"><span>ls -R</span></div>
+      <div class="expect">Nhìn trước 4 file <code>.tmp</code>, rồi mới xoá. Kết quả: <b>3 thư mục tháng gọn gàng</b> + 1 file ghi chú. 🎉</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="find tìm theo TÊN, grep tìm theo NỘI DUNG. Hỏi học viên: muốn tìm 'hoá đơn tháng 2' dùng gì? Muốn tìm 'hoá đơn của Công ty ABC' dùng gì?">
+  <div class="kicker">Phần 3 · LAB 3D</div>
+  <h2>🧪 LAB 3D: Tìm hồ sơ bằng <em>find</em> &amp; <em>grep</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Dùng thư mục kế toán vừa dọn</span></div>
+  <div class="steps">
+    <div class="step" data-id="3D1">
+      <label class="sh"><input type="checkbox"><span class="id">3.13</span> Tìm theo tên: mọi hoá đơn</label>
+      <div class="cmd" data-os="mac linux win"><span>find ~/ke-toan-lon-xon -name "*.pdf"</span></div>
+      <div class="expect">9 dòng, mỗi dòng là đường dẫn tới một hoá đơn, dù nó nằm trong thư mục tháng nào.</div>
+    </div>
+    <div class="step" data-id="3D2">
+      <label class="sh"><input type="checkbox"><span class="id">3.14</span> Tìm theo tên: mọi file tháng 02</label>
+      <div class="cmd" data-os="mac linux win"><span>find ~ -name "*T02*"</span></div>
+      <div class="expect">6 file của tháng 02 (kể cả bản sao báo cáo). <code>~</code> = tìm trong toàn bộ nhà của bạn.</div>
+    </div>
+    <div class="step" data-id="3D3">
+      <label class="sh"><input type="checkbox"><span class="id">3.15</span> Tìm theo nội dung: khách hàng ABC</label>
+      <div class="cmd" data-os="mac linux win"><span>grep -r "ABC" ~/ke-toan-lon-xon</span></div>
+      <div class="expect">Các dòng <code>…/hoa-don-T0x-x.pdf:Khach hang: Cong ty ABC</code>: biết ngay những hoá đơn nào của Công ty ABC.</div>
+    </div>
+    <div class="step" data-id="3D4">
+      <label class="sh"><input type="checkbox"><span class="id">3.16</span> Không phân biệt hoa/thường</label>
+      <div class="cmd" data-os="mac linux win"><span>grep -r "minh long" ~/ke-toan-lon-xon</span></div>
+      <div class="cmd" data-os="mac linux win"><span>grep -ri "minh long" ~/ke-toan-lon-xon</span></div>
+      <div class="expect">Lệnh 1 không ra gì (trong file viết “Minh Long”). Thêm <code>-i</code> thì tìm thấy: <code>-i</code> = bỏ qua hoa/thường.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BÀI TẬP ============ -->
+<section class="slide" data-notes="Giao về nhà. Buổi sau (Bài 05) dành 10 phút cho học viên trình bày bài E-1 (cây thư mục vẽ tay).">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Bài 04</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Vẽ “toà nhà Linux”</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Vẽ tay cây thư mục từ <code>/</code> với 8 thư mục chính. Mỗi thư mục ghi: chứa gì + nó giống “phòng” nào trong công ty bạn.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">/home khu bàn làm việc · /root phòng giám đốc · /etc phòng quy chế · /var/log phòng sổ nhật ký · /tmp bàn nháp chung · /opt kho thiết bị thuê ngoài · /usr/bin kho dụng cụ · /dev, /proc bảng điện & đồng hồ đo.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Đoán pwd</b><span class="lv tag t-green">⭐ Dễ</span></div><p>(a) Đang ở <code>/var/log</code>, gõ <code>cd ../..</code> (b) ở <code>~</code>, gõ <code>cd kho-bau/toa-nha</code> (c) ở <code>/etc</code>, gõ <code>cd</code> (d) ở <code>/tmp</code>, gõ <code>cd ../home</code>. Đoán xong thì thử trên máy.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">(a) <code>/</code> (b) <code>/home/ten/kho-bau/toa-nha</code> (c) <code>/home/ten</code>: <code>cd</code> không đối số = về nhà (d) <code>/home</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Sổ tay bằng nano</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Trong <code>~/so-tay</code>, dùng <code>nano</code> tạo <code>bai-03.txt</code> và <code>bai-04.txt</code>, mỗi file ≥ 10 lệnh kèm ý nghĩa. Sau đó dùng <code>grep</code> tìm lại xem lệnh <code>tail</code> được ghi ở file nào.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>grep -r "tail" ~/so-tay</code>. Từ giờ sổ tay của bạn tra được bằng lệnh!</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Thám tử /etc</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Tìm: (a) file chứa tên máy, (b) máy có bao nhiêu user (số dòng <code>/etc/passwd</code>), (c) dòng của chính bạn trong <code>/etc/passwd</code>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">(a) <code>cat /etc/hostname</code> (b) <code>wc -l /etc/passwd</code> (c) <code>grep "$USER" /etc/passwd</code>: dòng có tên bạn và <code>/home/ten</code> là thư mục nhà.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Sắp xếp kiểu khác</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Chạy <code>bash ~/tao-thu-muc-ke-toan.sh --lam-lai</code>, rồi lần này sắp theo <b>loại</b>: <code>bao-cao/</code>, <code>hoa-don/</code>, <code>bang-luong/</code> thay vì theo tháng. Xoá file tạm. Nhớ <code>ls</code> trước mỗi lần mv/rm.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>mkdir bao-cao hoa-don bang-luong</code> · <code>mv baocao-* ban-sao-baocao-* bao-cao/</code> · <code>mv hoa-don-* hoa-don/</code> · <code>mv bang-luong-* bang-luong/</code> · <code>ls *.tmp</code> rồi <code>rm *.tmp</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Tự làm kho báu</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Dùng <code>mkdir -p</code> và <code>nano</code> tự tạo một trò truy tìm 3 manh mối trong <code>~/kho-bau-cua-toi</code>: có ít nhất 1 file ẩn và 1 manh mối phải đọc bằng <code>tail</code>. Đưa cho người dạy chơi thử.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Đặt tên file ẩn bắt đầu bằng dấu chấm (<code>.manh-moi-2.txt</code>). Muốn manh mối ở dòng cuối: viết nhiều dòng “nhiễu” trước, dòng cuối mới là manh mối.</div></details></div>
+  </div>
+</section>
+
+<!-- ============ TỔNG KẾT ============ -->
+<section class="slide" data-notes="Xem tiến độ. Giữ lại ~/so-tay để dùng tiếp ở Bài 05 (phân quyền).">
+  <div class="kicker">Tổng kết</div>
+  <h2>✅ Bạn đã tự tay làm được</h2>
+  <div class="grid3">
+    <div class="card pop" style="--d:.05s;border-color:#38d5f066"><h3>🗂️ Phần 1</h3><p class="small">ls / · /etc · /var/log · /proc · /home · /root (bị khoá) · /tmp vs /opt · which</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="1" style="color:var(--green)">0</b>/8</p></div>
+    <div class="card pop" style="--d:.15s;border-color:#ffb54766"><h3>🧭 Phần 2</h3><p class="small">cd tuyệt đối/tương đối · .. · ~ · cd - · kho báu · less · head · tail · wc -l</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="2" style="color:var(--green)">0</b>/12</p></div>
+    <div class="card pop" style="--d:.25s;border-color:#a78bfa66"><h3>✂️ Phần 3</h3><p class="small">mkdir -p · touch · nano · cp/-r · mv · rm -i/-r · * · find · grep -r/-i</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="3" style="color:var(--green)">0</b>/16</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card rise" style="--d:.4s;border-color:var(--red)"><h3>🛡️ Thói quen giữ mãi</h3><p class="small"><code>pwd</code> khi lạc · <code>ls</code> với cùng mẫu trước khi <code>mv</code>/<code>rm</code> · <code>cp file file.bak</code> trước khi sửa · <code>rm</code> không có thùng rác.</p></div>
+    <div class="card rise" style="--d:.6s"><h3>🔜 Tuần sau: Bài 05</h3><p class="small"><b>User, sudo &amp; phân quyền</b>: vì sao <code>ls /root</code> và <code>touch /opt/thu.txt</code> bị từ chối? Đọc chuỗi <code>-rw-r--r--</code>, dùng <code>sudo</code> đúng cách.</p></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20M%E1%BB%A5c%20l%E1%BB%A5c.html" title="Mục lục series">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="win">🪟</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai04-lab';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS(store.get('devops-os', /Win/i.test(navigator.platform) ? 'win' : /Mac/i.test(navigator.platform) ? 'mac' : 'linux'));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+function refreshProg(){
+  $$('.prog').forEach(el => { el.textContent = $$('.step').filter(s => s.dataset.id.startsWith(el.dataset.pre) && labDone[s.dataset.id]).length; });
+}
+$$('.step input[type=checkbox]').forEach(cb => cb.addEventListener('change', refreshProg));
+refreshProg();
+
+makeQuiz($('#quiz1'), [
+  { q:'File <b>cấu hình</b> của hệ thống và phần mềm thường nằm ở đâu?', o:['/tmp','/etc','/home','/proc'], a:1, e:'/etc = phòng quy chế: muốn đổi cách hệ thống/phần mềm vận hành thì tìm file trong /etc.' },
+  { q:'Khi có sự cố, DevOps vào thư mục nào để đọc <b>nhật ký</b>?', o:['/var/log','/usr/bin','/opt','/root'], a:0, e:'Log của hệ thống và nhiều phần mềm nằm trong /var/log.' },
+  { q:'Thư mục nhà của user <b>lan</b> là?', o:['/root/lan','/lan','/home/lan','/usr/lan'], a:2, e:'Mỗi user có một thư mục nhà trong /home. Viết tắt là ~.' },
+  { q:'Thư mục nhà của <b>root</b> là?', o:['/home/root','/root','/','/etc/root'], a:1, e:'root có “phòng riêng” /root, tách khỏi /home. User thường không vào được.' },
+  { q:'Muốn để một file <b>tạm</b>, không cần giữ lâu, nên để ở đâu?', o:['/etc','/tmp','/usr/bin','/var/log'], a:1, e:'/tmp = bàn nháp chung, ai cũng ghi được, thường bị dọn khi khởi động lại.' },
+  { q:'Phần mềm cài thêm từ bên ngoài (không qua apt) thường đặt ở?', o:['/opt','/tmp','/proc','/home'], a:0, e:'/opt = kho thiết bị thuê ngoài. Cần quyền quản trị mới ghi vào được.' },
+  { q:'Lệnh <code>which ls</code> trả về <code>/usr/bin/ls</code>. Điều này cho biết?', o:['ls là một file cấu hình','ls là một chương trình nằm trong /usr/bin','ls bị lỗi','ls nằm trong thư mục nhà'], a:1, e:'Mỗi lệnh là một chương trình; phần lớn nằm trong /usr/bin.' },
+  { q:'<code>/proc/cpuinfo</code> là gì?', o:['Một file bạn tự tạo','“File ảo” do Linux tạo ra để mô tả CPU của máy','Bản sao lưu','Một virus'], a:1, e:'/proc không nằm trên ổ đĩa: Linux tạo ra khi bạn đọc. “Mọi thứ là file”.' },
+  { q:'Linux có “ổ C”, “ổ D” như Windows không?', o:['Có, giống hệt','Không: chỉ có một gốc / , ổ đĩa khác được gắn vào thành một thư mục','Chỉ có ổ C','Có ổ A và B'], a:1, e:'Mọi thứ nằm dưới một cây duy nhất bắt đầu từ /.' },
+  { q:'Trên Linux, <code>BaoCao.txt</code> và <code>baocao.txt</code> là?', o:['Cùng một file','Hai file khác nhau','Lỗi, không đặt tên được','File ẩn'], a:1, e:'Linux phân biệt chữ hoa và chữ thường, cả tên lệnh lẫn tên file.' }
+]);
+
+makeQuiz($('#quiz2'), [
+  { q:'Lệnh <code>pwd</code> dùng để làm gì?', o:['Đổi mật khẩu','In ra thư mục bạn đang đứng','Xoá thư mục','Liệt kê file'], a:1, e:'pwd = print working directory. Lạc đường thì gõ pwd.' },
+  { q:'Đang ở <code>/home/lan/baocao</code>, gõ <code>cd ..</code>. Bây giờ bạn ở đâu?', o:['/home','/home/lan','/','/home/lan/baocao/..'], a:1, e:'.. = thư mục cha, lên đúng một cấp.' },
+  { q:'Đường dẫn nào là <b>tuyệt đối</b>?', o:['log','../etc','/var/log','baocao/thang-01'], a:2, e:'Đường dẫn tuyệt đối luôn bắt đầu bằng / (tính từ gốc). Các đường còn lại tính từ chỗ đang đứng.' },
+  { q:'Gõ <code>cd ~</code> (hoặc chỉ <code>cd</code>) thì đi đâu?', o:['Về gốc /','Về thư mục nhà của bạn','Lên một cấp','Không làm gì'], a:1, e:'~ = /home/ten-cua-ban. Đứng ở đâu cũng về nhà được ngay.' },
+  { q:'<code>ls -a</code> hiện thêm những gì so với <code>ls</code>?', o:['File lớn','File ẩn (tên bắt đầu bằng dấu chấm)','File bị xoá','File của root'], a:1, e:'Trong kho báu, manh mối 2 là file ẩn .thu-2.txt, chỉ ls -a mới thấy.' },
+  { q:'Muốn xem <b>5 dòng mới nhất</b> của một file log, dùng?', o:['head -n 5 file','tail -n 5 file','cat -5 file','wc -l file'], a:1, e:'Log ghi nối tiếp nên chuyện mới nhất nằm cuối file: dùng tail.' },
+  { q:'Muốn biết một file có <b>bao nhiêu dòng</b>?', o:['wc -l file','less file','pwd file','head file'], a:0, e:'wc -l đếm số dòng (wc = word count, -l = lines).' },
+  { q:'Đang đọc file bằng <code>less</code>, muốn thoát thì gõ?', o:['exit','Ctrl+X','q','Esc'], a:2, e:'Giống man: gõ q để thoát. Trong less còn có /chữ để tìm.' }
+]);
+
+makeQuiz($('#quiz3'), [
+  { q:'Tạo <code>2026/thang-01</code> một lần, kể cả khi <code>2026</code> chưa có?', o:['mkdir 2026/thang-01','mkdir -p 2026/thang-01','touch 2026/thang-01','cd 2026/thang-01'], a:1, e:'-p tạo luôn các thư mục cha còn thiếu.' },
+  { q:'<code>cp</code> và <code>mv</code> khác nhau thế nào?', o:['Giống nhau','cp tạo bản sao (bản gốc còn); mv chuyển đi hoặc đổi tên (bản gốc không còn ở chỗ cũ)','cp xoá file','mv chỉ dùng cho thư mục'], a:1, e:'cp = photo, mv = chuyển chỗ/đổi tên.' },
+  { q:'Đổi tên <code>baocao.txt</code> thành <code>baocao-cu.txt</code>?', o:['cp baocao.txt baocao-cu.txt','rename baocao.txt','mv baocao.txt baocao-cu.txt','rm baocao.txt'], a:2, e:'Linux không có lệnh đổi tên riêng: mv “chuyển” file sang tên mới.' },
+  { q:'Lỡ <code>rm</code> nhầm một file. Lấy lại ở đâu?', o:['Thùng rác','Ctrl+Z','Không lấy lại được (trừ khi có bản sao lưu)','Thư mục /tmp'], a:2, e:'rm không có thùng rác. Vì vậy: nhìn trước khi xoá, sao lưu trước khi sửa.' },
+  { q:'<code>rm thu-muc</code> báo <code>Is a directory</code>. Vì sao?', o:['Thư mục bị hỏng','Muốn xoá thư mục phải thêm -r','Phải dùng sudo','Tên sai'], a:1, e:'rm -r xoá thư mục và mọi thứ bên trong, nên xem kỹ bằng ls trước.' },
+  { q:'Trong <code>nano</code>, <b>lưu</b> file bằng cách nào?', o:['Ctrl+S','Ctrl+O rồi Enter',':wq','Ctrl+X ngay'], a:1, e:'Ctrl+O (Write Out) rồi Enter để xác nhận tên file. Ctrl+X để thoát.' },
+  { q:'Tìm mọi file <b>.pdf</b> trong thư mục nhà?', o:['grep pdf ~','find ~ -name "*.pdf"','ls /pdf','cat *.pdf'], a:1, e:'find tìm theo TÊN: find nơi-tìm -name "mẫu".' },
+  { q:'Tìm hoá đơn có chữ <b>“Cong ty ABC”</b> bên trong?', o:['find -name ABC','grep -r "Cong ty ABC" ~/ke-toan-lon-xon','ls ABC','mv ABC'], a:1, e:'grep tìm theo NỘI DUNG trong file; -r để tìm trong cả thư mục.' },
+  { q:'Trước khi gõ <code>rm *.tmp</code>, nên làm gì?', o:['Không cần gì','Gõ ls *.tmp để xem trước những file sẽ bị xoá','Khởi động lại máy','Gõ sudo'], a:1, e:'Cùng một mẫu * : ls trước để chắc chắn, rồi mới rm.' }
+]);
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

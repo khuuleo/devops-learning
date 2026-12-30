@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code là gì — và người ta quản lý nó thế nào</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  img, svg { max-width: 100%; }
+</style>
+</head>
+<body>
+
+<style>
+  :root {
+    --bg: #EDEDF1;
+    --bg-2: #E3E4EB;
+    --surface: #FFFFFF;
+    --surface-2: #F6F6F9;
+    --ink: #15161C;
+    --ink-2: #3A3D4A;
+    --muted: #63667A;
+    --line: #D3D4DE;
+    --line-strong: #B9BBC9;
+    --accent: #2F4BE0;
+    --accent-wash: #E4E8FD;
+    --go: #17805F;
+    --go-wash: #DCF0E8;
+    --warn: #A96F06;
+    --warn-wash: #FBEDD2;
+    --stop: #C2392C;
+    --stop-wash: #FBE2DF;
+    --term-bg: #15161C;
+    --term-ink: #D9DBE6;
+
+    --l-html: #B85C28;
+    --l-css: #2F4BE0;
+    --l-js: #B07A0B;
+    --l-py: #17805F;
+    --l-sql: #8C52A8;
+    --l-sh: #0C6E78;
+    --l-yml: #C0566F;
+
+    --f-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --f-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --maxw: 1180px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E0F16; --bg-2: #14151F; --surface: #191B27; --surface-2: #20222F;
+      --ink: #EDEEF4; --ink-2: #C3C6D4; --muted: #9094A8;
+      --line: #2A2D3E; --line-strong: #3C4057;
+      --accent: #7B8DFF; --accent-wash: #1E2447;
+      --go: #4ECFA2; --go-wash: #0F2A24;
+      --warn: #E8B45A; --warn-wash: #2E2413;
+      --stop: #FF8273; --stop-wash: #331A18;
+      --term-bg: #07080D; --term-ink: #CDD0DE;
+      --l-html: #E89060; --l-css: #7B8DFF; --l-js: #E8B45A; --l-py: #4ECFA2;
+      --l-sql: #C08FDA; --l-sh: #4FC9D4; --l-yml: #F08DA3;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #EDEDF1; --bg-2: #E3E4EB; --surface: #FFFFFF; --surface-2: #F6F6F9;
+    --ink: #15161C; --ink-2: #3A3D4A; --muted: #63667A;
+    --line: #D3D4DE; --line-strong: #B9BBC9;
+    --accent: #2F4BE0; --accent-wash: #E4E8FD;
+    --go: #17805F; --go-wash: #DCF0E8;
+    --warn: #A96F06; --warn-wash: #FBEDD2;
+    --stop: #C2392C; --stop-wash: #FBE2DF;
+    --term-bg: #15161C; --term-ink: #D9DBE6;
+    --l-html: #B85C28; --l-css: #2F4BE0; --l-js: #B07A0B; --l-py: #17805F;
+    --l-sql: #8C52A8; --l-sh: #0C6E78; --l-yml: #C0566F;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0E0F16; --bg-2: #14151F; --surface: #191B27; --surface-2: #20222F;
+    --ink: #EDEEF4; --ink-2: #C3C6D4; --muted: #9094A8;
+    --line: #2A2D3E; --line-strong: #3C4057;
+    --accent: #7B8DFF; --accent-wash: #1E2447;
+    --go: #4ECFA2; --go-wash: #0F2A24;
+    --warn: #E8B45A; --warn-wash: #2E2413;
+    --stop: #FF8273; --stop-wash: #331A18;
+    --term-bg: #07080D; --term-ink: #CDD0DE;
+    --l-html: #E89060; --l-css: #7B8DFF; --l-js: #E8B45A; --l-py: #4ECFA2;
+    --l-sql: #C08FDA; --l-sh: #4FC9D4; --l-yml: #F08DA3;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--f-sans); font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- shell ---------- */
+
+  .deck { position: relative; min-height: 100dvh; display: flex; flex-direction: column; }
+  .stage { flex: 1; display: flex; min-height: 0; }
+
+  .slide {
+    display: none; flex: 1; min-height: 0; flex-direction: column;
+    overflow-y: auto; padding: 28px 24px 16px;
+  }
+  .slide.is-active { display: flex; }
+
+  .slide-inner {
+    width: 100%; max-width: var(--maxw); margin: 0 auto;
+    display: flex; flex-direction: column; gap: 22px; flex: 1; min-height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide.is-active .slide-inner { animation: rise .34s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  h1 { font-size: clamp(34px, 6.4vw, 66px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(25px, 4.2vw, 41px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 800; margin: 0; text-wrap: balance; }
+  h3 { font-size: 15px; font-weight: 700; margin: 0; }
+  .lede { font-size: clamp(16px, 2vw, 19px); line-height: 1.55; color: var(--ink-2); max-width: 64ch; margin: 0; }
+  p { margin: 0; }
+  .label { font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+  .num { font-family: var(--f-mono); font-size: 11px; font-weight: 700; color: var(--muted); }
+  .mono { font-family: var(--f-mono); font-size: 12.5px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: 26px; align-items: start; flex: 1; min-height: 0; }
+  @media (max-width: 920px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  .col-text { display: flex; flex-direction: column; gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 11px;
+  }
+
+  .facts { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .fact {
+    display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2);
+  }
+  .fact > span:first-child {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); padding-top: 3px;
+  }
+  @media (max-width: 480px) { .fact { grid-template-columns: 1fr; gap: 3px; } }
+
+  .note { border-left: 3px solid var(--role, var(--accent)); padding: 2px 0 2px 13px; font-size: 14.5px; color: var(--ink-2); }
+  .note b { color: var(--ink); }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 3px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--ink); padding: 8px 13px;
+    font-size: 13.5px; font-weight: 600; transition: background .14s, border-color .14s, transform .08s;
+  }
+  button:hover { border-color: var(--role, var(--accent)); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--role, var(--accent)); border-color: var(--role, var(--accent)); color: #fff; }
+  :root[data-theme="dark"] .btn-primary { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #0E0F16; } }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 7px 12px; font-size: 12.5px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--role, var(--accent)); color: #fff; }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { color: #0E0F16; } }
+
+  input[type="range"] { accent-color: var(--role, var(--accent)); width: 100%; }
+  select, input[type="text"] {
+    font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line-strong);
+    border-radius: 3px; background: var(--surface-2); color: var(--ink); width: 100%;
+  }
+  .ctrl-grid { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px 14px; align-items: center; font-size: 13px; }
+  .ctrl-grid > span { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+  .term {
+    background: var(--term-bg); color: var(--term-ink); border-radius: 3px; padding: 12px 13px;
+    font-family: var(--f-mono); font-size: 12px; line-height: 1.75;
+    overflow: auto; white-space: pre; min-height: 110px;
+  }
+  .term .ok { color: #5FD6A6; } .term .bad { color: #FF8273; }
+  .term .warn { color: #E8B45A; } .term .dim { color: #70748A; }
+
+  .code {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px;
+    padding: 11px 12px; font-family: var(--f-mono); font-size: 12px; line-height: 1.7;
+    overflow-x: auto; white-space: pre; color: var(--ink-2);
+  }
+
+  .verdict { border-radius: 3px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+  .verdict.ok { border-color: var(--go); background: var(--go-wash); color: var(--go); }
+  .verdict.bad { border-color: var(--stop); background: var(--stop-wash); color: var(--stop); }
+  .verdict.warn { border-color: var(--warn); background: var(--warn-wash); color: var(--warn); }
+
+  /* ---------- rail ---------- */
+
+  .rail {
+    border-top: 1px solid var(--line); background: var(--bg-2); padding: 9px 16px;
+    display: flex; align-items: center; gap: 14px; justify-content: space-between;
+    position: sticky; bottom: 0;
+  }
+  .rail-steps { display: flex; gap: 3px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .rail-steps::-webkit-scrollbar { display: none; }
+  .rail-step {
+    border: 0; background: transparent; padding: 5px 9px; border-radius: 2px;
+    font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .rail-step:hover { color: var(--ink); background: var(--surface); }
+  .rail-step[aria-current="true"] { color: var(--ink); border-bottom-color: var(--rc, var(--accent)); }
+  .rail-nav { display: flex; align-items: center; gap: 8px; }
+  .rail-nav .count { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rail-nav button { padding: 5px 11px; font-size: 13px; }
+
+  .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 20px 0 10px; }
+  .hint { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 3px; padding: 1px 6px; background: var(--surface); }
+
+  /* ---------- runner (slide 2) ---------- */
+
+  .prog { display: flex; flex-direction: column; gap: 0; font-family: var(--f-mono); font-size: 12.5px; }
+  .pline {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px;
+    padding: 3px 7px; border-radius: 2px; color: var(--ink-2); white-space: pre;
+  }
+  .pline > span:first-child { color: var(--muted); font-size: 10.5px; text-align: right; padding-top: 2px; }
+  .pline.on { background: var(--accent-wash); color: var(--ink); font-weight: 700; }
+  .pline.done { color: var(--muted); }
+
+  .vars { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .vbox { background: var(--surface-2); padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
+  .vbox .vn { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); }
+  .vbox .vv { font-family: var(--f-mono); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .vbox.hit .vv { color: var(--accent); }
+
+  /* ---------- language map (slide 4) ---------- */
+
+  .lang-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  @media (max-width: 860px) { .lang-grid { grid-template-columns: repeat(2, 1fr); } }
+  .lang-btn {
+    text-align: left; border: 1px solid var(--line); border-top: 3px solid var(--lc);
+    background: var(--surface-2); border-radius: 3px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .lang-btn .ln { font-family: var(--f-mono); font-size: 12.5px; font-weight: 700; color: var(--lc); }
+  .lang-btn .lk { font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.3; }
+  .lang-btn[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--lc); }
+
+  .reader { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .rd {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0;
+    background: var(--surface);
+  }
+  .rd > code {
+    font-family: var(--f-mono); font-size: 12px; line-height: 1.6; padding: 7px 11px;
+    white-space: pre; overflow-x: auto; color: var(--ink); border-right: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .rd > span { font-size: 13px; padding: 7px 11px; color: var(--ink-2); line-height: 1.45; }
+  @media (max-width: 620px) {
+    .rd { grid-template-columns: 1fr; }
+    .rd > code { border-right: 0; border-bottom: 1px dashed var(--line); }
+  }
+
+  /* ---------- layers (slide 5) ---------- */
+
+  .layer-toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ltog {
+    text-align: left; padding: 9px 11px; border-radius: 3px;
+    border: 1px solid var(--line); border-left: 3px solid var(--lc);
+    background: var(--surface-2); display: flex; flex-direction: column; gap: 2px;
+  }
+  .ltog b { font-size: 12.5px; font-family: var(--f-mono); color: var(--lc); }
+  .ltog span { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .ltog[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--lc); }
+  .ltog[aria-pressed="false"] { opacity: .5; }
+  @media (max-width: 560px) { .layer-toggles { grid-template-columns: 1fr; } }
+
+  .lv-stage { border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); padding: 16px; min-height: 212px; }
+  .lv-raw { font-family: Times, "Times New Roman", serif; }
+  .lv-raw h4 { font-size: 17px; margin: 0 0 3px; }
+  .lv-raw p { font-size: 16px; margin: 0 0 3px; }
+  .lv-raw button { font-family: inherit; font-size: 16px; background: #ddd; color: #000; border: 1px solid #888; border-radius: 0; padding: 2px 6px; font-weight: 400; }
+  .lv-card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 11px; }
+  .lv-card .t { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .lv-card .pr { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .lv-card .ds { font-size: 13px; color: var(--muted); }
+
+  /* ---------- backend fn (slide 6) ---------- */
+
+  .fnline {
+    font-family: var(--f-mono); font-size: 12.5px; padding: 3px 8px; border-radius: 2px;
+    white-space: pre; color: var(--ink-2); border-left: 3px solid transparent;
+  }
+  .fnline.taken { background: var(--go-wash); border-left-color: var(--go); color: var(--ink); font-weight: 700; }
+  .fnline.skipped { opacity: .34; }
+
+  .io { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 8px; align-items: center; }
+  .iobox { border: 1px solid var(--line-strong); border-radius: 3px; padding: 10px 12px; background: var(--surface-2); }
+  .iobox .label { margin-bottom: 3px; }
+  .iobox .val { font-family: var(--f-mono); font-size: 14px; font-weight: 700; }
+  .io .ar { text-align: center; color: var(--muted); font-size: 17px; }
+  @media (max-width: 560px) { .io { grid-template-columns: 1fr; } .io .ar { transform: rotate(90deg); } }
+
+  /* ---------- messy files (slide 8) ---------- */
+
+  .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  @media (max-width: 640px) { .files { grid-template-columns: repeat(2, 1fr); } }
+  .fitem {
+    border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2);
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .fitem .fn { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .fitem .fd { font-size: 10.5px; color: var(--muted); }
+  .fitem.q { border-color: var(--stop); background: var(--stop-wash); }
+
+  .qlist { display: flex; flex-direction: column; gap: 6px; }
+  .qrow { display: grid; grid-template-columns: 18px 1fr; gap: 9px; font-size: 13.5px; color: var(--ink-2); }
+  .qrow i { font-style: normal; font-weight: 800; color: var(--stop); }
+
+  /* ---------- git history (slide 9) ---------- */
+
+  .commits { display: flex; flex-direction: column; gap: 0; }
+  .cmt {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 11px;
+    text-align: left; border: 0; background: transparent; padding: 0; position: relative;
+  }
+  .cmt .dot { position: relative; display: flex; justify-content: center; }
+  .cmt .dot::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--line-strong);
+  }
+  .cmt:first-child .dot::before { top: 11px; }
+  .cmt:last-child .dot::before { bottom: calc(100% - 11px); }
+  .cmt .dot::after {
+    content: ""; position: relative; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--line-strong); margin-top: 7px;
+  }
+  .cmt .body { padding: 5px 9px 9px 0; }
+  .cmt .msg { font-size: 13.5px; font-weight: 600; }
+  .cmt .meta { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .cmt[aria-pressed="true"] .dot::after { background: var(--accent); border-color: var(--accent); }
+  .cmt[aria-pressed="true"] .msg { color: var(--accent); }
+  .cmt:hover .msg { text-decoration: underline; }
+  .cmt.head .body::after {
+    content: "BẢN ĐANG DÙNG"; display: inline-block; margin-left: 8px;
+    font-size: 9px; font-weight: 800; letter-spacing: .08em;
+    color: var(--go); border: 1px solid var(--go); border-radius: 2px; padding: 1px 5px;
+    vertical-align: 1px;
+  }
+
+  .diff { font-family: var(--f-mono); font-size: 12px; line-height: 1.7; white-space: pre; overflow-x: auto; }
+  .diff .add { color: var(--go); }
+  .diff .del { color: var(--stop); }
+
+  .filebox {
+    border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2);
+    font-family: var(--f-mono); font-size: 12.5px; line-height: 1.85; padding: 11px 13px;
+    white-space: pre; overflow-x: auto;
+  }
+
+  /* ---------- branches (slide 10) ---------- */
+
+  .branchsvg { width: 100%; height: auto; display: block; }
+  .bstep-log { display: flex; flex-direction: column; gap: 5px; }
+  .bstep {
+    display: grid; grid-template-columns: 20px 1fr; gap: 9px; font-size: 13px;
+    color: var(--muted); opacity: .45;
+  }
+  .bstep i { font-style: normal; font-family: var(--f-mono); font-size: 10px; }
+  .bstep.on { opacity: 1; color: var(--ink); font-weight: 600; }
+  .bstep.past { opacity: 1; color: var(--ink-2); }
+  .bstep.past i, .bstep.on i { color: var(--go); }
+  .bstep.bad.on, .bstep.bad.past { color: var(--stop); }
+  .bstep.bad i { color: var(--stop); }
+
+  /* ---------- running program (slide 11) ---------- */
+
+  .ladder { display: flex; flex-direction: column; gap: 5px; }
+  .rung {
+    display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 11px;
+    border: 1px solid var(--line); border-left: 3px solid var(--line-strong);
+    border-radius: 3px; background: var(--surface-2); padding: 9px 11px; align-items: center;
+    opacity: .4;
+  }
+  .rung .k { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); }
+  .rung b { font-size: 13.5px; display: block; }
+  .rung span { font-size: 12px; color: var(--muted); }
+  .rung .form { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px 7px; white-space: nowrap; }
+  .rung.on { opacity: 1; border-left-color: var(--accent); background: var(--surface); }
+  .rung.past { opacity: 1; border-left-color: var(--go); }
+
+  /* ---------- log game (slide 12) ---------- */
+
+  .loglines { display: flex; flex-direction: column; gap: 0; font-family: var(--f-mono); font-size: 11.5px; max-height: 300px; overflow-y: auto; }
+  .lg {
+    display: block; width: 100%; text-align: left; border: 0; border-radius: 2px;
+    background: transparent; color: var(--term-ink); padding: 2px 8px;
+    font-family: var(--f-mono); font-size: 11.5px; font-weight: 400; white-space: pre;
+    overflow-x: auto;
+  }
+  .lg:hover { background: rgba(127,127,127,.18); }
+  .lg .lv-i { color: #70748A; }
+  .lg .lv-w { color: #E8B45A; }
+  .lg .lv-e { color: #FF8273; font-weight: 700; }
+  .lg.found { background: rgba(255,130,115,.18); box-shadow: inset 2px 0 0 #FF8273; }
+  .logwrap { background: var(--term-bg); border-radius: 3px; padding: 9px 4px; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 13px 14px; display: flex; flex-direction: column; gap: 3px; }
+  .stat b { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .final-list { display: flex; flex-direction: column; gap: 10px; }
+  .final-item {
+    display: grid; grid-template-columns: 30px 1fr; gap: 14px; padding: 13px 15px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    border-left: 3px solid var(--accent);
+  }
+  .final-item .k { font-family: var(--f-mono); font-weight: 800; font-size: 15px; color: var(--accent); }
+  .final-item b { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  .final-item span { font-size: 13px; color: var(--ink-2); }
+
+  .hero-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .hero-role { background: var(--surface); padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 5px; border-top: 3px solid var(--lc); }
+  .hero-role b { font-size: 14px; }
+  .hero-role span { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+</style>
+
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- ============ 1 ============ -->
+    <section class="slide is-active" data-rail="Mở đầu" data-color="--accent">
+      <div class="slide-inner">
+        <div class="hero">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="eyebrow">Phần 1 · Đọc cái này trước</div>
+            <h1>Code không phải<br>phép thuật.</h1>
+            <p class="lede">
+              Nó là một tập hợp các câu ra lệnh, viết bằng tiếng Anh gãy gọn, lưu trong file chữ thường.
+              Deck này đi từ con số không: code là gì, có mấy loại, người ta cất giữ và phối hợp
+              với nhau ra sao, và khi nó đã chạy rồi thì ai trông coi.
+            </p>
+          </div>
+
+          <div class="hero-roles">
+            <div class="hero-role" style="--lc: var(--accent)"><b>Code là gì</b><span>Ba thứ tạo nên mọi chương trình trên đời</span></div>
+            <div class="hero-role" style="--lc: var(--l-html)"><b>Các loại code</b><span>Đọc thử 7 loại, có phụ đề tiếng Việt</span></div>
+            <div class="hero-role" style="--lc: var(--l-sql)"><b>Git</b><span>Cách hàng chục người sửa chung một thứ mà không loạn</span></div>
+            <div class="hero-role" style="--lc: var(--l-sh)"><b>Vận hành</b><span>Code chạy rồi thì chuyện gì xảy ra tiếp</span></div>
+          </div>
+
+          <div class="hint"><kbd>→</kbd> để sang slide · mọi demo đều bấm thử được</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2 ============ -->
+    <section class="slide" data-rail="Code là gì" data-color="--accent">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">02</span> Nền tảng</div>
+            <h2>Mọi chương trình đều ghép từ đúng ba thứ</h2>
+            <p class="lede">
+              Dù là Facebook hay cái máy giặt, code bên trong chỉ gồm: làm lần lượt,
+              nếu thế này thì làm thế kia, và lặp lại nhiều lần. Hết.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Tuần tự</span><div>Máy đọc từ trên xuống, làm đúng thứ tự, không bỏ dòng nào</div></div>
+              <div class="fact"><span>Điều kiện</span><div>"Nếu … thì … ngược lại thì …" — đây là chỗ chương trình biết quyết định</div></div>
+              <div class="fact"><span>Lặp</span><div>Làm đi làm lại một việc cho tới khi đủ số lần hoặc đủ điều kiện</div></div>
+              <div class="fact"><span>Biến</span><div>Những ô nhớ có tên, dùng để cất tạm con số hay dòng chữ</div></div>
+            </div>
+            <div class="note">Đoạn code bên cạnh viết bằng tiếng Việt cho dễ. Code thật dùng tiếng Anh, nhưng ý nghĩa y hệt.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · chạy từng dòng một, xem máy nghĩ gì</h3>
+              <span class="label">Máy pha cà phê</span>
+            </div>
+
+            <div class="ctrl-grid">
+              <span>Khách gọi</span>
+              <input type="range" id="rnN" min="1" max="4" value="3" aria-label="Số ly cà phê">
+            </div>
+
+            <div class="prog" id="rnProg"></div>
+
+            <div class="vars" id="rnVars"></div>
+
+            <div class="btn-row">
+              <button class="btn-primary" id="rnRun" type="button">▸ Chạy</button>
+              <button type="button" id="rnStep">Chạy từng bước</button>
+              <button type="button" id="rnReset">Đặt lại</button>
+            </div>
+
+            <div class="verdict" id="rnOut">Kéo thanh trượt để đổi số ly, rồi bấm Chạy. Để ý dòng 6: số ly khác nhau thì máy đi vào nhánh khác nhau.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3 ============ -->
+    <section class="slide" data-rail="File chữ" data-color="--accent">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">03</span> Hiểu lầm phổ biến</div>
+            <h2>Code chỉ là file chữ, mở bằng Notepad cũng được</h2>
+            <p class="lede">
+              Không có gì bí ẩn trong đó. Một file code mở ra là chữ, y như file Word
+              nhưng không có định dạng. Điều đặc biệt duy nhất: có một chương trình khác
+              đọc file đó và làm theo.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Đuôi file</span><div><span class="mono">.js .py .html .sql .sh</span> — chỉ là quy ước để biết file viết bằng ngôn ngữ nào</div></div>
+              <div class="fact"><span>Dung lượng</span><div>Cả một web lớn thường chỉ vài megabyte chữ, nhẹ hơn một tấm ảnh chụp</div></div>
+              <div class="fact"><span>Ngôn ngữ</span><div>Khác nhau ở cách viết, giống nhau ở thứ muốn nói. Giống tiếng Việt với tiếng Anh.</div></div>
+            </div>
+            <div class="note">Biết một ngôn ngữ cho tử tế thì học ngôn ngữ thứ hai nhanh hơn nhiều — vì ba thứ ở slide trước không đổi.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · cùng một việc, ba ngôn ngữ</h3>
+              <div class="seg" role="group" aria-label="Chọn ngôn ngữ">
+                <button type="button" class="l3" data-k="0" aria-pressed="true">JavaScript</button>
+                <button type="button" class="l3" data-k="1" aria-pressed="false">Python</button>
+                <button type="button" class="l3" data-k="2" aria-pressed="false">Shell</button>
+              </div>
+            </div>
+            <p style="font-size:13.5px;color:var(--ink-2);margin:0">
+              Việc cần làm: <b>có danh sách giá, in ra những món dưới 25.000đ.</b>
+            </p>
+            <div class="code" id="l3Code"></div>
+            <div>
+              <div class="label" style="margin-bottom:6px">Máy chạy ra</div>
+              <div class="term" id="l3Out" style="min-height:74px"></div>
+            </div>
+            <div class="verdict" id="l3Note"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4 ============ -->
+    <section class="slide" data-rail="Các loại code" data-color="--l-html">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">04</span> Bản đồ</div>
+          <h2>Bảy loại code anh sẽ nghe người ta nhắc tới</h2>
+          <p class="lede">Bấm vào từng loại để đọc code thật, có phụ đề tiếng Việt từng dòng bên phải.</p>
+        </div>
+
+        <div class="lang-grid" id="langGrid"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 id="langTitle">HTML</h3>
+            <span class="label" id="langRole">Đánh dấu nội dung</span>
+          </div>
+          <div class="reader" id="langReader"></div>
+          <div class="verdict" id="langNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5 ============ -->
+    <section class="slide" data-rail="Frontend" data-color="--l-css">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">05</span> Code phía người dùng</div>
+            <h2>Frontend là ba lớp chồng lên nhau</h2>
+            <p class="lede">
+              Một trang web không viết bằng một thứ, mà bằng ba thứ làm ba việc khác hẳn nhau.
+              Tắt bật từng lớp bên cạnh để thấy mỗi lớp đóng góp gì.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>HTML</span><div>Bộ khung: cái này là tiêu đề, cái kia là ảnh, chỗ nọ là nút</div></div>
+              <div class="fact"><span>CSS</span><div>Lớp áo: màu gì, to nhỏ ra sao, nằm ở đâu, cách nhau bao nhiêu</div></div>
+              <div class="fact"><span>JavaScript</span><div>Phần hành động: bấm vào thì xảy ra chuyện gì</div></div>
+            </div>
+            <div class="note">Bỏ CSS thì trang vẫn đọc được, chỉ xấu. Bỏ HTML thì không còn gì để tô. Bỏ JavaScript thì trang thành tờ giấy — nhìn được, bấm không ăn.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · bật tắt từng lớp</h3>
+              <span class="label" id="lvState">Chỉ HTML</span>
+            </div>
+            <div class="layer-toggles">
+              <button type="button" class="ltog" id="togH" style="--lc: var(--l-html)" aria-pressed="true"><b>HTML</b><span>nội dung</span></button>
+              <button type="button" class="ltog" id="togC" style="--lc: var(--l-css)" aria-pressed="false"><b>CSS</b><span>hình thức</span></button>
+              <button type="button" class="ltog" id="togJ" style="--lc: var(--l-js)" aria-pressed="false"><b>JavaScript</b><span>hành động</span></button>
+            </div>
+            <div class="lv-stage" id="lvStage"></div>
+            <div class="verdict" id="lvNote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6 ============ -->
+    <section class="slide" data-rail="Backend" data-color="--l-py">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">06</span> Code phía máy chủ</div>
+            <h2>Backend phần lớn là những cái hàm</h2>
+            <p class="lede">
+              <b>Hàm</b> là một đoạn code có tên, nhận vào vài thông tin, xử lý, rồi trả ra kết quả.
+              Giống cái máy xay: bỏ trái cây vào, ra nước ép. Cả hệ thống lớn chỉ là rất nhiều
+              máy xay như thế gọi lẫn nhau.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Đầu vào</span><div>Thông tin truyền vào — ở đây là giá đơn hàng và nơi giao</div></div>
+              <div class="fact"><span>Xử lý</span><div>Những câu "nếu … thì …" quyết định đi nhánh nào</div></div>
+              <div class="fact"><span>Đầu ra</span><div>Một kết quả trả về cho nơi đã gọi nó</div></div>
+            </div>
+            <div class="note">Đổi hai thanh trượt bên cạnh: code không đổi một chữ, nhưng nhánh được chạy thì đổi. Đó là lý do một đoạn code phục vụ được hàng triệu trường hợp.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · hàm tính phí giao hàng</h3>
+              <span class="label">Python</span>
+            </div>
+
+            <div class="ctrl-grid">
+              <span>Giá đơn hàng</span>
+              <input type="range" id="fnPrice" min="50000" max="800000" step="10000" value="250000" aria-label="Giá đơn hàng">
+              <span>Giao tới</span>
+              <select id="fnZone" aria-label="Khu vực giao">
+                <option value="noi">Nội thành</option>
+                <option value="ngoai">Ngoại thành</option>
+                <option value="xa">Tỉnh khác</option>
+              </select>
+            </div>
+
+            <div class="io">
+              <div class="iobox"><div class="label">Đầu vào</div><div class="val" id="fnIn">—</div></div>
+              <div class="ar">→</div>
+              <div class="iobox"><div class="label">Đầu ra</div><div class="val" id="fnOut" style="color:var(--go)">—</div></div>
+            </div>
+
+            <div id="fnCode" style="display:flex;flex-direction:column;gap:1px"></div>
+            <div class="verdict" id="fnNote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7 ============ -->
+    <section class="slide" data-rail="Shell script" data-color="--l-sh">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">07</span> Code để sai việc máy</div>
+            <h2>Shell script: gói mấy câu lệnh vào một file</h2>
+            <p class="lede">
+              Loại code này không làm ra sản phẩm cho khách. Nó làm việc vặt —
+              những việc một người sẽ phải gõ tay lặp đi lặp lại mỗi ngày.
+              Đây là loại code dân DevOps viết nhiều nhất.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Là gì</span><div>Một file chữ chứa sẵn các câu lệnh, chạy một phát là nó làm hết</div></div>
+              <div class="fact"><span>Được gì</span><div>Không quên bước nào, lần nào cũng y hệt, và cắm được vào hẹn giờ</div></div>
+              <div class="fact"><span>Hẹn giờ</span><div><span class="mono">cron</span> — bảo máy "2 giờ sáng mỗi ngày chạy file này". Không ai phải thức.</div></div>
+            </div>
+            <div class="note"><b>Quy tắc trong nghề:</b> làm tay một việc lần thứ ba thì dừng lại viết script. Lần thứ tư trở đi là máy làm.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · sao lưu dữ liệu mỗi đêm</h3>
+              <span class="label mono">backup.sh</span>
+            </div>
+            <div class="code" id="shCode"></div>
+            <div class="btn-row">
+              <button class="btn-primary" id="shRun" type="button" style="--role: var(--l-sh)">▸ ./backup.sh</button>
+              <button type="button" id="shReset">Đặt lại</button>
+            </div>
+            <div class="term" id="shTerm" style="min-height:152px"></div>
+            <div class="verdict" id="shNote">Sáu dòng chữ trong một file. Bấm chạy để xem máy làm gì với chúng.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8 ============ -->
+    <section class="slide" data-rail="Vì sao cần Git" data-color="--l-sql">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">08</span> Quản lý code · vấn đề</div>
+          <h2>Ai cũng từng có một thư mục như thế này</h2>
+          <p class="lede">Đây là cách loài người quản lý file trước khi biết tới Git. Bấm vào từng file xem nó hỏng ở đâu.</p>
+        </div>
+
+        <div class="files" id="filesGrid"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Những câu không ai trả lời được</h3><span class="label">Cách cũ</span></div>
+            <div class="qlist">
+              <div class="qrow"><i>?</i><div>Bản nào mới nhất — <span class="mono">FINAL</span> hay <span class="mono">FINAL_that</span>?</div></div>
+              <div class="qrow"><i>?</i><div>Giữa hai bản đó đã đổi những gì?</div></div>
+              <div class="qrow"><i>?</i><div>Ai sửa dòng này, và sửa để làm gì?</div></div>
+              <div class="qrow"><i>?</i><div>Hôm qua còn chạy được, giờ hỏng — quay lại kiểu gì?</div></div>
+              <div class="qrow"><i>?</i><div>Hai người cùng mở một file rồi cùng lưu thì sao?</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Git trả lời hết, bằng một ý tưởng</h3><span class="label">Cách mới</span></div>
+            <p style="font-size:14.5px;color:var(--ink-2);margin:0">
+              Thay vì lưu nhiều bản copy, Git lưu <b>từng lần thay đổi</b>, kèm ghi chú
+              ai làm, lúc nào, và vì sao.
+            </p>
+            <p style="font-size:14.5px;color:var(--ink-2);margin:0">
+              Thư mục của anh lúc nào cũng chỉ có <b>một</b> file <span class="mono">bang-gia.txt</span>.
+              Toàn bộ lịch sử nằm gọn trong một thư mục ẩn, và lục lại được bất cứ lúc nào.
+            </p>
+            <div class="note" style="--role: var(--l-sql)">
+              <b>Một câu để nhớ:</b> Git là cái máy ảnh chụp lại thư mục code sau mỗi lần sửa,
+              và không bao giờ xoá tấm nào.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9 ============ -->
+    <section class="slide" data-rail="Git · lịch sử" data-color="--l-sql">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">09</span> Quản lý code · demo</div>
+          <h2>Mỗi lần lưu là một tấm ảnh, bấm vào xem lại được</h2>
+          <p class="lede">
+            Lần lưu đó gọi là <b>commit</b>. Bên dưới là lịch sử thật của một file bảng giá — bấm vào
+            từng mốc để xem file lúc đó trông ra sao và dòng nào đã đổi.
+          </p>
+        </div>
+
+        <div class="cols">
+          <div class="panel">
+            <div class="panel-head"><h3>Lịch sử · <span class="mono">bang-gia.txt</span></h3><span class="label">5 commit</span></div>
+            <div class="commits" id="cmtList"></div>
+            <div class="btn-row">
+              <button type="button" id="cmtRevert" style="--role: var(--l-sql)">↺ Quay cả dự án về bản đang chọn</button>
+            </div>
+            <div class="verdict" id="cmtVerdict">Bấm vào một commit bên trên.</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="panel">
+              <div class="panel-head"><h3 id="cmtWho">Nội dung file tại thời điểm này</h3><span class="label mono" id="cmtHash">—</span></div>
+              <div class="filebox" id="cmtFile"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Commit này đã đổi gì</h3><span class="label">diff</span></div>
+              <div class="diff" id="cmtDiff"></div>
+              <p style="font-size:12.5px;color:var(--muted);margin:0">
+                Dòng <span style="color:var(--stop)">đỏ có dấu −</span> là bị bỏ đi,
+                <span style="color:var(--go)">xanh có dấu +</span> là thêm vào. Dân lập trình nhìn diff cả ngày.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10 ============ -->
+    <section class="slide" data-rail="Git · làm nhóm" data-color="--l-sql">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">10</span> Quản lý code · làm việc nhóm</div>
+          <h2>Hai người sửa cùng một file mà không giẫm chân nhau</h2>
+          <p class="lede">Đây là phần làm nên giá trị thật của Git. Bấm "Bước tiếp" để đi qua một tình huống có thật.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Nam làm trang thanh toán · Mai làm nút giảm giá</h3>
+            <span class="label" id="brStage">Bước 0 / 6</span>
+          </div>
+
+          <svg class="branchsvg" id="brSvg" viewBox="0 0 560 170" role="img" aria-label="Sơ đồ nhánh Git"></svg>
+
+          <div class="bstep-log" id="brLog"></div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="brNext" type="button" style="--role: var(--l-sql)">Bước tiếp →</button>
+            <button type="button" id="brReset">Về đầu</button>
+          </div>
+
+          <div class="verdict" id="brNote">Cả hai đang đứng trên nhánh chính (main), code giống hệt nhau.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11 ============ -->
+    <section class="slide" data-rail="Chạy ra sao" data-color="--l-sh">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">11</span> Vận hành · phần 1</div>
+            <h2>Từ file chữ tới thứ đang chạy ngoài kia</h2>
+            <p class="lede">
+              Đây là chỗ nhiều người mới bị hụt: file code <b>không phải</b> là chương trình đang chạy.
+              Phải đi qua vài bước biến đổi nữa.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Khác nhau</span><div>File code nằm im trên ổ cứng. Chương trình đang chạy chiếm bộ nhớ và CPU.</div></div>
+              <div class="fact"><span>Tiến trình</span><div>Bản đang chạy gọi là <b>process</b>. Nó chết thì web sập, dù file code vẫn còn nguyên.</div></div>
+              <div class="fact"><span>Cổng</span><div>Process ngồi nghe ở một cửa đánh số, ví dụ 443. Tên miền chỉ là biển chỉ đường tới đó.</div></div>
+            </div>
+            <div class="note" style="--role: var(--l-sh)">Vì vậy "web sập" thường không phải code sai, mà là cái process ấy chết hoặc nghẽn. Dựng nó dậy là việc của vận hành.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · sáu chặng biến hoá</h3>
+              <span class="label" id="ldState">Chặng 0 / 6</span>
+            </div>
+            <div class="ladder" id="ldList"></div>
+            <div class="btn-row">
+              <button class="btn-primary" id="ldNext" type="button" style="--role: var(--l-sh)">Chặng tiếp →</button>
+              <button type="button" id="ldReset">Về đầu</button>
+            </div>
+            <div class="verdict" id="ldNote">Bắt đầu từ một file chữ trên laptop.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12 ============ -->
+    <section class="slide" data-rail="Đọc log" data-color="--l-sh">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">12</span> Vận hành · phần 2</div>
+          <h2>Hệ thống nói chuyện bằng log. Nghề của mình là đọc nó.</h2>
+          <p class="lede">
+            <b>Log</b> là nhật ký máy tự ghi: mỗi việc nó làm, mỗi lỗi nó gặp.
+            Dưới đây là 60 giây log thật của một web bán hàng. <b>Có 3 dòng nghiêm trọng — bấm tìm xem.</b>
+          </p>
+        </div>
+
+        <div class="cols">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Log · <span class="mono">shop-api</span></h3>
+              <span class="label" id="lgScore">Tìm được 0 / 3</span>
+            </div>
+            <div class="logwrap"><div class="loglines" id="lgList"></div></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="verdict" id="lgNote">Bấm vào dòng nào anh thấy đáng ngại. Màu chữ là gợi ý: xám bình thường, vàng cảnh báo, đỏ là lỗi.</div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>Vận hành thật ra làm gì</h3><span class="label">Hằng ngày</span></div>
+              <div class="facts">
+                <div class="fact"><span>Giám sát</span><div>Dựng bảng theo dõi CPU, bộ nhớ, tốc độ phản hồi, số lỗi mỗi phút</div></div>
+                <div class="fact"><span>Cảnh báo</span><div>Đặt ngưỡng: quá mức này thì bắn tin nhắn về điện thoại, kể cả nửa đêm</div></div>
+                <div class="fact"><span>Khôi phục</span><div>Dựng lại tiến trình chết, chuyển khách sang server lành, hoặc lùi về bản cũ</div></div>
+                <div class="fact"><span>Phòng xa</span><div>Sao lưu, vá lỗ hổng bảo mật, và tập diễn tình huống sập</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 13 ============ -->
+    <section class="slide" data-rail="Tóm lại" data-color="--accent">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">13</span> Kết</div>
+          <h2>Nếu chỉ nhớ bốn điều</h2>
+        </div>
+
+        <div class="final-list">
+          <div class="final-item">
+            <div class="k">1</div>
+            <div><b>Code là lời ra lệnh, viết trong file chữ</b>
+              <span>Ghép từ ba thứ: làm tuần tự, nếu-thì, và lặp lại. Mọi phần mềm trên đời đều dựng từ đó.</span></div>
+          </div>
+          <div class="final-item">
+            <div class="k">2</div>
+            <div><b>Mỗi loại code một việc</b>
+              <span>HTML dựng khung, CSS tô, JavaScript cho bấm được, Python/Node xử lý phía sau, SQL hỏi dữ liệu, shell script sai vặt cho máy, YAML khai báo cấu hình.</span></div>
+          </div>
+          <div class="final-item">
+            <div class="k">3</div>
+            <div><b>Git là bộ nhớ của cả đội</b>
+              <span>Mỗi commit ghi lại ai sửa, lúc nào, sửa gì, vì sao. Nhánh cho phép nhiều người làm song song, rồi gộp lại — và lúc gộp mà đụng nhau thì Git dừng hỏi chứ không ghi đè bừa.</span></div>
+          </div>
+          <div class="final-item">
+            <div class="k">4</div>
+            <div><b>Viết xong mới là nửa chặng</b>
+              <span>File code phải được build, đóng gói, chạy thành tiến trình trên server, rồi có người trông coi nó ngày đêm. Nửa sau đó chính là DevOps.</span></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Đọc tiếp:</b> deck thứ hai — <i>"Ai làm gì trong một đội phần mềm"</i> — đi qua sáu vai trò
+          trong đội, environment, deploy và pipeline. Giờ anh đã có đủ từ vựng để hiểu hết slide đó.
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="rail" aria-label="Điều hướng slide">
+    <div class="rail-steps" id="railSteps"></div>
+    <div class="rail-nav">
+      <span class="count" id="railCount">1 / 13</span>
+      <button type="button" id="navPrev" aria-label="Slide trước">←</button>
+      <button type="button" id="navNext" aria-label="Slide sau">Tiếp →</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var current = 0;
+
+  /* ---------------- nav ---------------- */
+
+  var railSteps = document.getElementById("railSteps");
+  var railCount = document.getElementById("railCount");
+
+  slides.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rail-step";
+    b.textContent = s.dataset.rail;
+    b.style.setProperty("--rc", "var(" + s.dataset.color + ")");
+    b.addEventListener("click", function () { go(i); });
+    railSteps.appendChild(b);
+  });
+  var railBtns = Array.prototype.slice.call(railSteps.children);
+
+  function go(i) {
+    if (i < 0 || i >= slides.length || i === current) return;
+    slides[current].classList.remove("is-active");
+    slides[i].classList.add("is-active");
+    slides[i].scrollTop = 0;
+    current = i;
+    sync();
+  }
+  function sync() {
+    railBtns.forEach(function (b, i) { b.setAttribute("aria-current", i === current ? "true" : "false"); });
+    railCount.textContent = (current + 1) + " / " + slides.length;
+    document.getElementById("navPrev").disabled = current === 0;
+    document.getElementById("navNext").disabled = current === slides.length - 1;
+    var b = railBtns[current];
+    if (b) b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+  }
+  document.getElementById("navPrev").addEventListener("click", function () { go(current - 1); });
+  document.getElementById("navNext").addEventListener("click", function () { go(current + 1); });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") go(current + 1);
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") go(current - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+  });
+  var tx = 0, ty = 0;
+  document.addEventListener("touchstart", function (e) {
+    tx = e.changedTouches[0].clientX; ty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) go(dx < 0 ? current + 1 : current - 1);
+  }, { passive: true });
+  sync();
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 50) : ms); }); }
+  function vnd(n) { return n.toLocaleString("vi-VN") + "đ"; }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------------- 2 · runner ---------------- */
+
+  var RN_SRC = [
+    "số_ly = ?",
+    "tổng_tiền = 0",
+    "lặp số_ly lần:",
+    "    pha một ly cà phê",
+    "    tổng_tiền = tổng_tiền + 25000",
+    "nếu tổng_tiền > 60000:",
+    "    giảm_giá = 5000",
+    "ngược lại:",
+    "    giảm_giá = 0",
+    "in ra: tổng_tiền - giảm_giá"
+  ];
+
+  var rnProg = document.getElementById("rnProg");
+  var rnVars = document.getElementById("rnVars");
+  var rnOut = document.getElementById("rnOut");
+  var rnN = document.getElementById("rnN");
+  var rnTrace = [], rnPos = -1, rnBusy = false;
+
+  function rnDrawProg(n) {
+    rnProg.innerHTML = "";
+    RN_SRC.forEach(function (ln, i) {
+      var d = document.createElement("div");
+      d.className = "pline";
+      d.innerHTML = '<span>' + (i + 1) + '</span><span>' + esc(ln.replace("?", n)) + '</span>';
+      rnProg.appendChild(d);
+    });
+  }
+
+  function rnDrawVars(st) {
+    var defs = [["số_ly", st.n], ["đã pha", st.made], ["tổng_tiền", st.total], ["giảm_giá", st.disc]];
+    rnVars.innerHTML = "";
+    defs.forEach(function (d) {
+      var b = document.createElement("div");
+      b.className = "vbox" + (st.hit === d[0] ? " hit" : "");
+      b.innerHTML = '<span class="vn">' + d[0] + '</span><span class="vv">' +
+        (d[1] === null ? "—" : d[1]) + "</span>";
+      rnVars.appendChild(b);
+    });
+  }
+
+  function rnBuild(n) {
+    var tr = [], total = 0, made = 0, disc = null;
+    function snap(line, hit, msg) {
+      tr.push({ line: line, n: n, made: made, total: total, disc: disc, hit: hit, msg: msg });
+    }
+    snap(0, "số_ly", "Cất số 3 vào ô nhớ tên số_ly.".replace("3", n));
+    snap(1, "tổng_tiền", "Tạo ô nhớ tổng_tiền, bắt đầu từ 0.");
+    for (var i = 0; i < n; i++) {
+      snap(2, null, "Vòng lặp lần " + (i + 1) + " / " + n + ".");
+      made++;
+      snap(3, "đã pha", "Pha xong ly thứ " + made + ".");
+      total += 25000;
+      snap(4, "tổng_tiền", "Cộng 25.000đ vào tổng. Giờ tổng là " + vnd(total) + ".");
+    }
+    var cond = total > 60000;
+    snap(5, "tổng_tiền", "Kiểm tra: " + vnd(total) + " có lớn hơn 60.000đ không? → " + (cond ? "CÓ" : "KHÔNG"));
+    if (cond) { disc = 5000; snap(6, "giảm_giá", "Vì đúng, đi vào nhánh này: giảm 5.000đ."); }
+    else { disc = 0; snap(8, "giảm_giá", "Vì sai, nhảy xuống nhánh ngược lại: không giảm."); }
+    snap(9, null, "In kết quả: " + vnd(total) + " − " + vnd(disc) + " = " + vnd(total - disc));
+    return tr;
+  }
+
+  function rnShow(k) {
+    var st = rnTrace[k];
+    Array.prototype.forEach.call(rnProg.children, function (el, i) {
+      el.classList.toggle("on", i === st.line);
+      el.classList.toggle("done", i < st.line);
+    });
+    rnDrawVars(st);
+    rnOut.className = "verdict" + (k === rnTrace.length - 1 ? " ok" : "");
+    rnOut.textContent = "Dòng " + (st.line + 1) + " · " + st.msg;
+  }
+
+  function rnReset() {
+    var n = +rnN.value;
+    rnDrawProg(n);
+    rnTrace = rnBuild(n);
+    rnPos = -1;
+    rnDrawVars({ n: n, made: 0, total: 0, disc: null, hit: null });
+    rnOut.className = "verdict";
+    rnOut.textContent = "Kéo thanh trượt để đổi số ly, rồi bấm Chạy. Để ý dòng 6: số ly khác nhau thì máy đi vào nhánh khác nhau.";
+  }
+
+  rnN.addEventListener("input", function () { if (!rnBusy) rnReset(); });
+
+  document.getElementById("rnStep").addEventListener("click", function () {
+    if (rnBusy) return;
+    if (rnPos >= rnTrace.length - 1) { rnReset(); return; }
+    rnPos++;
+    rnShow(rnPos);
+  });
+
+  document.getElementById("rnRun").addEventListener("click", async function () {
+    if (rnBusy) return;
+    rnBusy = true;
+    rnReset();
+    for (var k = 0; k < rnTrace.length; k++) {
+      rnPos = k;
+      rnShow(k);
+      await wait(620);
+    }
+    rnBusy = false;
+  });
+
+  document.getElementById("rnReset").addEventListener("click", function () { if (!rnBusy) rnReset(); });
+  rnReset();
+
+  /* ---------------- 3 · three languages ---------------- */
+
+  var L3 = [
+    {
+      code:
+        'const menu = [\n' +
+        '  { ten: "Cà phê đen", gia: 22000 },\n' +
+        '  { ten: "Cà phê sữa", gia: 25000 },\n' +
+        '  { ten: "Bạc xỉu",    gia: 32000 }\n' +
+        '];\n\n' +
+        'for (const m of menu) {\n' +
+        '  if (m.gia < 25000) {\n' +
+        '    console.log(m.ten + " — " + m.gia);\n' +
+        '  }\n' +
+        '}',
+      note: "JavaScript chạy được cả trong trình duyệt lẫn trên server. Dấu ngoặc nhọn { } dùng để gom nhóm các dòng."
+    },
+    {
+      code:
+        'menu = [\n' +
+        '    ("Cà phê đen", 22000),\n' +
+        '    ("Cà phê sữa", 25000),\n' +
+        '    ("Bạc xỉu",    32000),\n' +
+        ']\n\n' +
+        'for ten, gia in menu:\n' +
+        '    if gia < 25000:\n' +
+        '        print(ten, "—", gia)',
+      note: "Python không dùng ngoặc nhọn — nó dựa vào khoảng thụt đầu dòng. Thụt sai là chạy sai. Đổi lại, code đọc gần như tiếng Anh."
+    },
+    {
+      code:
+        '#!/bin/bash\n' +
+        'menu="Cà phê đen:22000\n' +
+        'Cà phê sữa:25000\n' +
+        'Bạc xỉu:32000"\n\n' +
+        'echo "$menu" | while IFS=: read ten gia; do\n' +
+        '  if [ "$gia" -lt 25000 ]; then\n' +
+        '    echo "$ten — $gia"\n' +
+        '  fi\n' +
+        'done',
+      note: "Shell xấu nhất trong ba cái, và cố ý như vậy: nó sinh ra để nối các lệnh có sẵn lại với nhau, không phải để viết chương trình dài."
+    }
+  ];
+
+  var l3Code = document.getElementById("l3Code");
+  var l3Out = document.getElementById("l3Out");
+  var l3Note = document.getElementById("l3Note");
+
+  function l3Show(k) {
+    l3Code.textContent = L3[k].code;
+    l3Out.innerHTML = "";
+    var s1 = document.createElement("span");
+    s1.className = "ok";
+    s1.textContent = "Cà phê đen — 22000\n";
+    l3Out.appendChild(s1);
+    var s2 = document.createElement("span");
+    s2.className = "dim";
+    s2.textContent = "(hai món kia từ 25.000đ trở lên nên bị bỏ qua)";
+    l3Out.appendChild(s2);
+    l3Note.textContent = L3[k].note;
+    Array.prototype.forEach.call(document.querySelectorAll(".l3"), function (b) {
+      b.setAttribute("aria-pressed", +b.dataset.k === k ? "true" : "false");
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".l3"), function (b) {
+    b.addEventListener("click", function () { l3Show(+b.dataset.k); });
+  });
+  l3Show(0);
+
+  /* ---------------- 4 · language map ---------------- */
+
+  var LANGS = [
+    {
+      n: "HTML", k: "Đánh dấu nội dung", c: "var(--l-html)",
+      rows: [
+        ["<h1>Cà phê sữa đá</h1>", "Dòng này là tiêu đề lớn nhất của trang"],
+        ["<p>Giá: 25.000đ</p>", "Đây là một đoạn văn bản thường"],
+        ['<img src="caphe.jpg">', "Chèn tấm ảnh tên caphe.jpg vào chỗ này"],
+        ["<button>Thêm vào giỏ</button>", 'Vẽ một cái nút, chữ trên nút là "Thêm vào giỏ"']
+      ],
+      note: "HTML không phải ngôn ngữ lập trình — nó không tính toán, không quyết định gì. Nó chỉ dán nhãn cho nội dung: cái này là tiêu đề, cái kia là ảnh."
+    },
+    {
+      n: "CSS", k: "Mô tả hình thức", c: "var(--l-css)",
+      rows: [
+        ["button {", "Áp dụng cho mọi cái nút trong trang:"],
+        ["  background: #2F4BE0;", "nền màu xanh dương"],
+        ["  color: white;", "chữ màu trắng"],
+        ["  padding: 12px 24px;", "chừa 12px trên dưới, 24px hai bên"],
+        ["  border-radius: 4px;", "bo tròn bốn góc 4px"],
+        ["}", "hết phần mô tả cho nút"]
+      ],
+      note: "Cũng không phải ngôn ngữ lập trình. CSS chỉ trả lời một câu: thứ này trông phải như thế nào."
+    },
+    {
+      n: "JavaScript", k: "Hành động trên trình duyệt", c: "var(--l-js)",
+      rows: [
+        ["let soLy = 0;", "Tạo ô nhớ tên soLy, ban đầu bằng 0"],
+        ["nut.onclick = function () {", "Khi người dùng bấm vào nút thì làm mấy việc sau:"],
+        ["  soLy = soLy + 1;", "cộng thêm 1 vào ô nhớ đó"],
+        ['  hien("Đã thêm " + soLy + " ly");', "hiện dòng chữ lên màn hình cho khách thấy"],
+        ["};", "hết phần việc khi bấm nút"]
+      ],
+      note: "Đây mới là ngôn ngữ lập trình thật: có ô nhớ, có điều kiện, có phản ứng với người dùng. JavaScript chạy ngay trong trình duyệt của khách."
+    },
+    {
+      n: "Python", k: "Xử lý phía máy chủ", c: "var(--l-py)",
+      rows: [
+        ['@app.post("/dat-hang")', "Khi có yêu cầu gửi tới địa chỉ /dat-hang"],
+        ["def dat_hang(don):", "thì chạy đoạn này, với dữ liệu đơn hàng nhận được"],
+        ["    if don.tong < 0:", "nếu tổng tiền âm (dữ liệu bẩn hoặc ai đó phá)"],
+        ['        return loi("Đơn sai")', "thì trả về lỗi ngay, không làm gì thêm"],
+        ["    luu_database(don)", "còn hợp lệ thì lưu đơn vào kho dữ liệu"],
+        ['    return {"ma_don": don.id}', "và trả mã đơn về cho trình duyệt"]
+      ],
+      note: "Code này chạy trên máy chủ của công ty, khách không xem được. Mọi thứ liên quan tới tiền và quyền đều phải kiểm ở đây."
+    },
+    {
+      n: "SQL", k: "Hỏi dữ liệu", c: "var(--l-sql)",
+      rows: [
+        ["SELECT ten, tong_tien", "Lấy ra cột tên và cột tổng tiền"],
+        ["FROM don_hang", "từ bảng đơn hàng"],
+        ["WHERE tinh = 'Đà Nẵng'", "chỉ lấy những đơn ở Đà Nẵng"],
+        ["  AND tong_tien > 500000", "và có tổng trên 500 nghìn"],
+        ["ORDER BY tong_tien DESC", "sắp xếp từ đơn to nhất xuống"],
+        ["LIMIT 10;", "chỉ lấy 10 dòng đầu thôi"]
+      ],
+      note: "SQL đặc biệt ở chỗ: nó không nói LÀM THẾ NÀO, chỉ nói TÔI MUỐN GÌ. Database tự nghĩ cách lấy cho nhanh."
+    },
+    {
+      n: "Bash", k: "Sai việc cho máy tính", c: "var(--l-sh)",
+      rows: [
+        ["#!/bin/bash", "Báo cho máy: chạy file này bằng bash"],
+        ["cd /var/www/shop", "Đi vào thư mục chứa web"],
+        ["tar -czf anh.tar.gz uploads/", "Nén cả thư mục ảnh lại thành một file"],
+        ["aws s3 cp anh.tar.gz s3://backup/", "Chép file nén đó lên kho lưu trữ trên mây"],
+        ["rm anh.tar.gz", "Xoá file nén ở server cho đỡ chật ổ cứng"],
+        ['echo "Xong lúc $(date)"', "In ra một dòng ghi lại thời điểm chạy xong"]
+      ],
+      note: "Mỗi dòng là một lệnh anh có thể gõ tay. Gom vào file thì thành script — chạy một phát là xong hết, không sót bước nào."
+    },
+    {
+      n: "YAML", k: "Khai báo cấu hình", c: "var(--l-yml)",
+      rows: [
+        ["services:", "Phần khai báo các dịch vụ cần chạy"],
+        ["  web:", "dịch vụ thứ nhất, đặt tên là web"],
+        ["    image: shop-api:2.4", "dùng bản đóng gói sẵn shop-api phiên bản 2.4"],
+        ['    ports: ["443:3000"]', "ai gõ vào cửa 443 thì dẫn vào cửa 3000 bên trong"],
+        ["    replicas: 3", "chạy 3 bản giống hệt nhau cho chắc ăn"],
+        ["    memory: 512M", "mỗi bản được dùng tối đa 512 megabyte bộ nhớ"]
+      ],
+      note: "Không có câu lệnh nào ở đây, không có if, không có vòng lặp. Đây là một tờ khai: tôi muốn hệ thống trông như thế này. Phần mềm khác đọc tờ khai rồi tự dựng cho đúng."
+    }
+  ];
+
+  var langGrid = document.getElementById("langGrid");
+  var langReader = document.getElementById("langReader");
+  var langTitle = document.getElementById("langTitle");
+  var langRole = document.getElementById("langRole");
+  var langNote = document.getElementById("langNote");
+
+  LANGS.forEach(function (L, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "lang-btn";
+    b.style.setProperty("--lc", L.c);
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.innerHTML = '<span class="ln">' + L.n + '</span><span class="lk">' + L.k + "</span>";
+    b.addEventListener("click", function () { langShow(i); });
+    langGrid.appendChild(b);
+  });
+
+  function langShow(i) {
+    var L = LANGS[i];
+    Array.prototype.forEach.call(langGrid.children, function (b, k) {
+      b.setAttribute("aria-pressed", k === i ? "true" : "false");
+    });
+    langTitle.textContent = L.n;
+    langTitle.style.color = L.c;
+    langRole.textContent = L.k;
+    langReader.innerHTML = "";
+    L.rows.forEach(function (r) {
+      var d = document.createElement("div");
+      d.className = "rd";
+      d.innerHTML = "<code>" + esc(r[0]) + "</code><span>" + r[1] + "</span>";
+      langReader.appendChild(d);
+    });
+    langNote.textContent = L.note;
+  }
+  langShow(0);
+
+  /* ---------------- 5 · frontend layers ---------------- */
+
+  var lvStage = document.getElementById("lvStage");
+  var lvNote = document.getElementById("lvNote");
+  var lvState = document.getElementById("lvState");
+  var togH = document.getElementById("togH");
+  var togC = document.getElementById("togC");
+  var togJ = document.getElementById("togJ");
+  var lvOn = { h: true, c: false, j: false };
+  var lvCount = 0;
+
+  function lvRender() {
+    togH.setAttribute("aria-pressed", String(lvOn.h));
+    togC.setAttribute("aria-pressed", String(lvOn.c));
+    togJ.setAttribute("aria-pressed", String(lvOn.j));
+
+    if (!lvOn.h) {
+      lvStage.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0">Tắt HTML thì không còn nội dung nào để hiển thị — trang trắng trơn. CSS và JavaScript không tự sinh ra nội dung.</p>';
+      lvState.textContent = "Trang trắng";
+      lvNote.className = "verdict warn";
+      lvNote.textContent = "HTML là lớp duy nhất bắt buộc phải có.";
+      return;
+    }
+
+    if (!lvOn.c) {
+      lvStage.innerHTML =
+        '<div class="lv-raw">' +
+        "<h4>Cà phê sữa đá</h4>" +
+        "<p>25.000đ</p>" +
+        "<p>Pha phin truyền thống, sữa đặc Ông Thọ, đá viên.</p>" +
+        '<p><button type="button" id="lvBtn">Thêm vào giỏ</button></p>' +
+        '<p id="lvMsg"></p>' +
+        "</div>";
+      lvState.textContent = lvOn.j ? "HTML + JavaScript" : "Chỉ HTML";
+      lvNote.className = "verdict";
+      lvNote.textContent = lvOn.j
+        ? "Bấm nút thử — nó chạy đấy. Chứng tỏ cái làm nút hoạt động là JavaScript, không phải CSS. Xấu mà dùng được."
+        : "Đây là HTML trần, đúng thứ trình duyệt hiện ra khi không có lớp trang trí nào. Mọi thông tin đều còn đủ, chỉ là nhìn không ra cái gì quan trọng.";
+    } else {
+      lvStage.innerHTML =
+        '<div class="lv-card">' +
+        '<div><div class="t">Cà phê sữa đá</div>' +
+        '<div class="ds">Pha phin truyền thống, sữa đặc Ông Thọ, đá viên.</div></div>' +
+        '<div class="pr">25.000đ</div>' +
+        '<button type="button" class="btn-primary" id="lvBtn" style="--role: var(--l-css)">Thêm vào giỏ</button>' +
+        '<div id="lvMsg" style="font-size:13px;color:var(--go);font-weight:600;min-height:18px"></div>' +
+        "</div>";
+      lvState.textContent = lvOn.j ? "HTML + CSS + JavaScript" : "HTML + CSS";
+      lvNote.className = "verdict" + (lvOn.j ? " ok" : "");
+      lvNote.textContent = lvOn.j
+        ? "Đủ ba lớp. Đây là một thành phần frontend hoàn chỉnh: có nội dung, có hình thức, và phản ứng được khi khách bấm."
+        : "Đẹp rồi, nhưng bấm nút không có gì xảy ra. Thiếu lớp hành động.";
+    }
+
+    var btn = document.getElementById("lvBtn");
+    var msg = document.getElementById("lvMsg");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (!lvOn.j) {
+          if (msg) msg.textContent = "";
+          lvNote.className = "verdict bad";
+          lvNote.textContent = "Không có gì xảy ra — vì chưa bật JavaScript. Cái nút vẫn chỉ là hình vẽ.";
+          return;
+        }
+        lvCount++;
+        if (msg) {
+          msg.style.color = "var(--go)";
+          msg.style.fontWeight = "600";
+          msg.textContent = "✓ Đã thêm " + lvCount + " ly vào giỏ";
+        }
+      });
+    }
+  }
+
+  togH.addEventListener("click", function () { lvOn.h = !lvOn.h; lvCount = 0; lvRender(); });
+  togC.addEventListener("click", function () { lvOn.c = !lvOn.c; lvCount = 0; lvRender(); });
+  togJ.addEventListener("click", function () { lvOn.j = !lvOn.j; lvCount = 0; lvRender(); });
+  lvRender();
+
+  /* ---------------- 6 · backend function ---------------- */
+
+  var FN_SRC = [
+    "def tinh_phi_ship(gia_don, khu_vuc):",
+    "    if gia_don >= 500000:",
+    "        return 0",
+    "    if khu_vuc == 'noi':",
+    "        return 15000",
+    "    if khu_vuc == 'ngoai':",
+    "        return 30000",
+    "    return 55000"
+  ];
+
+  var fnCode = document.getElementById("fnCode");
+  var fnPrice = document.getElementById("fnPrice");
+  var fnZone = document.getElementById("fnZone");
+  var fnIn = document.getElementById("fnIn");
+  var fnOut = document.getElementById("fnOut");
+  var fnNote = document.getElementById("fnNote");
+
+  FN_SRC.forEach(function (ln) {
+    var d = document.createElement("div");
+    d.className = "fnline";
+    d.textContent = ln;
+    fnCode.appendChild(d);
+  });
+
+  var ZONE_VN = { noi: "Nội thành", ngoai: "Ngoại thành", xa: "Tỉnh khác" };
+
+  function fnRun() {
+    var price = +fnPrice.value, zone = fnZone.value;
+    var taken = [0], result, why;
+
+    if (price >= 500000) {
+      taken.push(1, 2); result = 0;
+      why = "Đơn từ 500.000đ trở lên được miễn phí ship, nên hàm trả về 0 ngay ở dòng 3 và bỏ qua toàn bộ phần dưới.";
+    } else if (zone === "noi") {
+      taken.push(1, 3, 4); result = 15000;
+      why = "Đơn chưa đủ 500.000đ nên điều kiện đầu không đúng, máy đi tiếp xuống và dừng ở nhánh nội thành.";
+    } else if (zone === "ngoai") {
+      taken.push(1, 3, 5, 6); result = 30000;
+      why = "Hai điều kiện trên đều không khớp, máy đi tiếp và dừng ở nhánh ngoại thành.";
+    } else {
+      taken.push(1, 3, 5, 7); result = 55000;
+      why = "Không điều kiện nào khớp, nên máy rơi xuống dòng cuối — đây gọi là trường hợp mặc định.";
+    }
+
+    Array.prototype.forEach.call(fnCode.children, function (el, i) {
+      var hit = taken.indexOf(i) >= 0;
+      el.classList.toggle("taken", hit);
+      el.classList.toggle("skipped", !hit);
+    });
+
+    fnIn.textContent = vnd(price) + " · " + ZONE_VN[zone];
+    fnOut.textContent = result === 0 ? "Miễn phí ship" : vnd(result);
+    fnNote.className = "verdict" + (result === 0 ? " ok" : "");
+    fnNote.textContent = why;
+  }
+
+  fnPrice.addEventListener("input", fnRun);
+  fnZone.addEventListener("change", fnRun);
+  fnRun();
+
+  /* ---------------- 7 · shell script ---------------- */
+
+  var SH_SRC =
+    "#!/bin/bash\n" +
+    "cd /var/www/shop\n" +
+    "tar -czf anh.tar.gz uploads/\n" +
+    "aws s3 cp anh.tar.gz s3://backup-shop/\n" +
+    "rm anh.tar.gz\n" +
+    'echo "Backup xong"';
+
+  var SH_RUN = [
+    ["$ ./backup.sh", "dim", 320],
+    ["→ dòng 2: vào thư mục /var/www/shop", "dim", 420],
+    ["→ dòng 3: đang nén 12.847 tấm ảnh ...", null, 900],
+    ["  anh.tar.gz · 1.4 GB", "dim", 300],
+    ["→ dòng 4: đang chép lên kho lưu trữ đám mây ...", null, 950],
+    ["  upload: anh.tar.gz → s3://backup-shop/ (hoàn tất)", "ok", 320],
+    ["→ dòng 5: xoá file nén tạm trên server", "dim", 380],
+    ["Backup xong", "ok", 260]
+  ];
+
+  var shCode = document.getElementById("shCode");
+  var shTerm = document.getElementById("shTerm");
+  var shNote = document.getElementById("shNote");
+  var shRun = document.getElementById("shRun");
+  var shBusy = false;
+  shCode.textContent = SH_SRC;
+
+  function shReset() {
+    shTerm.textContent = "";
+    shNote.className = "verdict";
+    shNote.textContent = "Sáu dòng chữ trong một file. Bấm chạy để xem máy làm gì với chúng.";
+  }
+
+  shRun.addEventListener("click", async function () {
+    if (shBusy) return;
+    shBusy = true;
+    shRun.disabled = true;
+    shTerm.textContent = "";
+    for (var i = 0; i < SH_RUN.length; i++) {
+      var s = document.createElement("span");
+      if (SH_RUN[i][1]) s.className = SH_RUN[i][1];
+      s.textContent = SH_RUN[i][0] + "\n";
+      shTerm.appendChild(s);
+      shTerm.scrollTop = shTerm.scrollHeight;
+      await wait(SH_RUN[i][2]);
+    }
+    shNote.className = "verdict ok";
+    shNote.innerHTML = "Xong trong 4 giây, không sót bước nào. Giờ thêm một dòng vào <b>cron</b>: <span class='mono'>0 2 * * * /opt/backup.sh</span> — từ mai 2 giờ sáng nào máy cũng tự làm việc này, kể cả Tết.";
+    shRun.disabled = false;
+    shBusy = false;
+  });
+
+  document.getElementById("shReset").addEventListener("click", function () { if (!shBusy) shReset(); });
+
+  /* ---------------- 8 · messy files ---------------- */
+
+  var MESSY = [
+    ["bang-gia.txt", "sửa lần cuối 2/12", "Bản gốc. Hay là không phải?"],
+    ["bang-gia-v2.txt", "sửa lần cuối 3/12", "v2 — nhưng v2 khác v1 chỗ nào thì chịu."],
+    ["bang-gia-v2-sua.txt", "sửa lần cuối 3/12", "Cùng ngày với v2. Cái nào sau?"],
+    ["bang-gia-FINAL.txt", "sửa lần cuối 4/12", "Đặt tên FINAL rồi vẫn chưa final."],
+    ["bang-gia-FINAL-that.txt", "sửa lần cuối 5/12", "Lần này thật. Chắc vậy."],
+    ["bang-gia-FINAL-that-Mai.txt", "sửa lần cuối 5/12", "Mai gửi lại bản của Mai. Giờ có hai nhánh và không có cách nào gộp."]
+  ];
+
+  var filesGrid = document.getElementById("filesGrid");
+  MESSY.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fitem";
+    b.innerHTML = '<span class="fn">' + f[0] + '</span><span class="fd">' + f[1] + "</span>";
+    b.addEventListener("click", function () {
+      b.classList.toggle("q");
+      b.querySelector(".fd").textContent = b.classList.contains("q") ? f[2] : f[1];
+    });
+    filesGrid.appendChild(b);
+  });
+
+  /* ---------------- 9 · git history ---------------- */
+
+  var COMMITS = [
+    {
+      h: "a1b2c3d", msg: "Khởi tạo bảng giá cho quán", who: "Nam", when: "2/12 09:14",
+      file: ["Cà phê đen    20.000", "Cà phê sữa    25.000"],
+      diff: [["+", "Cà phê đen    20.000"], ["+", "Cà phê sữa    25.000"]]
+    },
+    {
+      h: "e4f5a6b", msg: "Thêm bạc xỉu theo yêu cầu của khách quen", who: "Mai", when: "3/12 10:02",
+      file: ["Cà phê đen    20.000", "Cà phê sữa    25.000", "Bạc xỉu       30.000"],
+      diff: [["+", "Bạc xỉu       30.000"]]
+    },
+    {
+      h: "9c8d7e1", msg: "Tăng giá cà phê đen do giá hạt nhập tăng", who: "Nam", when: "4/12 15:40",
+      file: ["Cà phê đen    22.000", "Cà phê sữa    25.000", "Bạc xỉu       30.000"],
+      diff: [["-", "Cà phê đen    20.000"], ["+", "Cà phê đen    22.000"]]
+    },
+    {
+      h: "3f2a1b9", msg: "Thêm size lớn cho cả ba món", who: "Mai", when: "5/12 11:21",
+      file: ["Cà phê đen    22.000  (lớn 30.000)", "Cà phê sữa    25.000  (lớn 33.000)", "Bạc xỉu       30.000  (lớn 38.000)"],
+      diff: [["-", "Cà phê đen    22.000"], ["+", "Cà phê đen    22.000  (lớn 30.000)"], ["-", "Cà phê sữa    25.000"], ["+", "Cà phê sữa    25.000  (lớn 33.000)"], ["-", "Bạc xỉu       30.000"], ["+", "Bạc xỉu       30.000  (lớn 38.000)"]]
+    },
+    {
+      h: "7d6c5b4", msg: "Sửa nhầm: bạc xỉu phải là 32.000 không phải 30.000", who: "Nam", when: "6/12 08:55",
+      file: ["Cà phê đen    22.000  (lớn 30.000)", "Cà phê sữa    25.000  (lớn 33.000)", "Bạc xỉu       32.000  (lớn 40.000)"],
+      diff: [["-", "Bạc xỉu       30.000  (lớn 38.000)"], ["+", "Bạc xỉu       32.000  (lớn 40.000)"]]
+    }
+  ];
+
+  var cmtList = document.getElementById("cmtList");
+  var cmtFile = document.getElementById("cmtFile");
+  var cmtDiff = document.getElementById("cmtDiff");
+  var cmtHash = document.getElementById("cmtHash");
+  var cmtWho = document.getElementById("cmtWho");
+  var cmtVerdict = document.getElementById("cmtVerdict");
+  var cmtSel = COMMITS.length - 1;
+  var cmtHead = COMMITS.length - 1;
+
+  COMMITS.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cmt";
+    b.innerHTML = '<span class="dot"></span><span class="body">' +
+      '<span class="msg">' + c.msg + '</span>' +
+      '<span class="meta">' + c.h + " · " + c.who + " · " + c.when + "</span></span>";
+    b.addEventListener("click", function () { cmtShow(i); });
+    cmtList.appendChild(b);
+  });
+
+  function cmtShow(i) {
+    cmtSel = i;
+    var c = COMMITS[i];
+    Array.prototype.forEach.call(cmtList.children, function (b, k) {
+      b.setAttribute("aria-pressed", k === i ? "true" : "false");
+      b.classList.toggle("head", k === cmtHead);
+    });
+    cmtHash.textContent = c.h;
+    cmtWho.textContent = c.who + " đã lưu lúc " + c.when;
+    cmtFile.textContent = c.file.join("\n");
+    cmtDiff.innerHTML = "";
+    c.diff.forEach(function (d) {
+      var s = document.createElement("span");
+      s.className = d[0] === "+" ? "add" : "del";
+      s.textContent = d[0] + " " + d[1] + "\n";
+      cmtDiff.appendChild(s);
+    });
+    cmtVerdict.className = "verdict";
+    cmtVerdict.innerHTML = "Commit này trả lời đủ bốn câu: <b>ai</b> (" + c.who +
+      "), <b>lúc nào</b> (" + c.when + "), <b>sửa gì</b> (xem diff), <b>vì sao</b> (chính là dòng ghi chú). Thư mục vẫn chỉ có một file duy nhất.";
+  }
+
+  document.getElementById("cmtRevert").addEventListener("click", function () {
+    cmtHead = cmtSel;
+    Array.prototype.forEach.call(cmtList.children, function (b, k) {
+      b.classList.toggle("head", k === cmtHead);
+    });
+    var c = COMMITS[cmtSel];
+    cmtVerdict.className = "verdict ok";
+    if (cmtSel === COMMITS.length - 1) {
+      cmtVerdict.textContent = "Đã về lại bản mới nhất. Lưu ý: không có tấm ảnh nào bị xoá — chỉ là đang đứng ở mốc khác.";
+    } else {
+      cmtVerdict.innerHTML = "Xong, mất chưa tới một giây. Toàn bộ dự án giờ y hệt lúc " + c.when +
+        ". Mấy commit sau <b>vẫn còn nguyên</b> — muốn quay lên lại lúc nào cũng được. Đây là thứ mà thư mục đầy file FINAL không bao giờ làm nổi.";
+    }
+  });
+
+  cmtShow(COMMITS.length - 1);
+
+  /* ---------------- 10 · branches ---------------- */
+
+  var BR_STEPS = [
+    { t: "Cả hai bắt đầu từ nhánh chính (main), code giống hệt nhau.", note: "Nhánh chính là bản dùng thật. Không ai sửa trực tiếp lên đó." },
+    { t: "Nam tách nhánh trang-thanh-toan. Mai tách nhánh nut-giam-gia.", note: "Tách nhánh = xin một bản riêng để nghịch. Hai người giờ làm trong hai thế giới tách biệt, sửa gì cũng không đụng tới nhau và không đụng tới bản thật." },
+    { t: "Hai người làm việc song song, mỗi người lưu commit trên nhánh của mình.", note: "Nam commit 2 lần, Mai commit 1 lần. Không ai phải chờ ai, không ai làm hỏng việc của ai." },
+    { t: "Mai xong trước, mở Pull Request xin gộp vào main.", note: "Pull Request là lời đề nghị: 'tôi làm xong rồi, ai đó đọc giúp trước khi nhập vào bản chính'. Nam đọc, góp ý, rồi duyệt." },
+    { t: "Nhánh của Mai được gộp vào main. Bản chính giờ đã có nút giảm giá.", note: "Gộp trót lọt vì trong lúc Mai làm, main không ai sửa gì." },
+    { t: "Nam gộp nhánh mình vào → XUNG ĐỘT.", bad: 1, note: "Cả hai cùng sửa đúng dòng tính tổng tiền. Git không tự đoán được nên giữ ý của ai, nên nó DỪNG LẠI và hỏi. Đây là chuyện bình thường, không phải tai nạn — và quan trọng nhất: nó không ghi đè bừa lên công sức của ai." },
+    { t: "Nam ngồi với Mai 5 phút, gộp hai ý thành một dòng đúng. Xong.", note: "main giờ có cả hai tính năng. Lịch sử ghi lại đầy đủ: ai làm gì, khi nào, và cả lần xung đột này đã được giải ra sao." }
+  ];
+
+  var brSvg = document.getElementById("brSvg");
+  var brLog = document.getElementById("brLog");
+  var brNote = document.getElementById("brNote");
+  var brStage = document.getElementById("brStage");
+  var brAt = 0;
+
+  BR_STEPS.forEach(function (s, i) {
+    var d = document.createElement("div");
+    d.className = "bstep" + (s.bad ? " bad" : "");
+    d.innerHTML = "<i>" + (s.bad ? "✗" : "●") + "</i><div>" + s.t + "</div>";
+    brLog.appendChild(d);
+  });
+
+  function brDraw(step) {
+    var LINE = "var(--line-strong)";
+    var MAIN = "var(--l-sql)", NAM = "var(--accent)", MAI = "var(--go)";
+    var p = [];
+
+    function path(d, color, dash) {
+      p.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5"' +
+        (dash ? ' stroke-dasharray="5 4"' : "") + " />");
+    }
+    function dot(x, y, color) {
+      p.push('<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + color + '" />');
+    }
+    function txt(x, y, s, color, anchor) {
+      p.push('<text x="' + x + '" y="' + y + '" fill="' + color + '" font-size="11" font-weight="700" ' +
+        'font-family="system-ui, sans-serif" text-anchor="' + (anchor || "start") + '">' + s + "</text>");
+    }
+
+    var mainEnd = step >= 6 ? 500 : (step >= 4 ? 420 : 200);
+    path("M 30 40 H " + mainEnd, MAIN);
+    txt(30, 26, "main · bản thật", MAIN);
+    dot(60, 40, MAIN);
+
+    if (step >= 1) {
+      path("M 60 40 C 90 40, 90 95, 120 95", NAM);
+      path("M 60 40 C 90 40, 90 150, 120 150", MAI);
+      txt(124, 86, "nhánh của Nam · trang thanh toán", NAM);
+      txt(124, 165, "nhánh của Mai · nút giảm giá", MAI);
+    }
+    if (step >= 2) {
+      path("M 120 95 H 240", NAM);
+      dot(160, 95, NAM); dot(230, 95, NAM);
+      path("M 120 150 H 200", MAI);
+      dot(175, 150, MAI);
+    }
+    if (step >= 3) {
+      path("M 175 150 C 250 150, 260 95, 300 95", MAI, 1);
+      txt(262, 140, "Pull Request", MAI);
+    }
+    if (step >= 4) {
+      path("M 175 150 C 280 150, 300 40, 350 40", MAI);
+      dot(350, 40, MAI);
+      txt(350, 26, "đã gộp Mai", MAI, "middle");
+    }
+    if (step === 5) {
+      path("M 230 95 C 330 95, 360 40, 410 40", "var(--stop)", 1);
+      p.push('<circle cx="410" cy="40" r="9" fill="none" stroke="var(--stop)" stroke-width="2.5" />');
+      txt(410, 70, "✗ xung đột", "var(--stop)", "middle");
+    }
+    if (step >= 6) {
+      path("M 230 95 C 330 95, 360 40, 410 40", NAM);
+      dot(410, 40, NAM);
+      txt(410, 26, "đã gộp Nam", NAM, "middle");
+      dot(470, 40, MAIN);
+      txt(470, 70, "có cả hai tính năng", MAIN, "middle");
+    }
+
+    brSvg.innerHTML = p.join("");
+  }
+
+  function brRender() {
+    brDraw(brAt);
+    Array.prototype.forEach.call(brLog.children, function (el, i) {
+      el.classList.toggle("on", i === brAt);
+      el.classList.toggle("past", i < brAt);
+    });
+    brStage.textContent = "Bước " + brAt + " / 6";
+    var s = BR_STEPS[brAt];
+    brNote.className = "verdict" + (s.bad ? " bad" : (brAt === 6 ? " ok" : ""));
+    brNote.textContent = s.note;
+    document.getElementById("brNext").disabled = brAt >= BR_STEPS.length - 1;
+  }
+
+  document.getElementById("brNext").addEventListener("click", function () {
+    if (brAt < BR_STEPS.length - 1) { brAt++; brRender(); }
+  });
+  document.getElementById("brReset").addEventListener("click", function () { brAt = 0; brRender(); });
+  brRender();
+
+  /* ---------------- 11 · source to process ---------------- */
+
+  var LADDER = [
+    { b: "File code trên laptop", s: "Mấy chục file chữ nằm im trong một thư mục", f: "text · 2 MB",
+      note: "Lúc này nó chưa làm được gì cả. Chỉ là chữ." },
+    { b: "Đẩy lên Git", s: "Code rời khỏi máy cá nhân, vào kho chung của công ty", f: "git repo",
+      note: "Từ giây này code không còn là của riêng ai. Cả đội thấy, và lịch sử bắt đầu được ghi." },
+    { b: "Build", s: "Tải thư viện, gộp file, nén lại, dịch sang dạng máy chạy nhanh hơn", f: "dist/ · 8 MB",
+      note: "Code người viết cho dễ đọc; máy thì thích dạng khác. Build là bước dịch giữa hai bên." },
+    { b: "Đóng gói", s: "Nhét cả ứng dụng lẫn môi trường chạy vào một hộp kín", f: "image · 184 MB",
+      note: "Hộp này chứa luôn cả hệ điều hành thu nhỏ và đúng phiên bản thư viện. Nhờ vậy nó chạy ở đâu cũng giống nhau — hết cảnh 'máy tôi chạy được'." },
+    { b: "Chạy thành tiến trình", s: "Hộp được mở ra trên server, trở thành một chương trình đang sống", f: "PID 4417 · 212 MB RAM",
+      note: "ĐÂY là chỗ quan trọng nhất slide này. Từ giờ nó chiếm bộ nhớ và CPU thật. Cái chết là cái chết của tiến trình này, không phải của file code." },
+    { b: "Nghe ở một cửa", s: "Tiến trình ngồi chờ ở cổng 443, ai gõ cửa thì nó trả lời", f: "cổng 443",
+      note: "Server có hàng nghìn cửa đánh số. Mỗi chương trình ngồi một cửa. Gõ nhầm cửa thì không ai mở." },
+    { b: "Có địa chỉ cho người thường", s: "Tên miền shop.vn được trỏ tới đúng server và đúng cửa đó", f: "shop.vn",
+      note: "Khách chỉ gõ shop.vn. Đằng sau chữ đó là cả sáu chặng vừa rồi. Và nếu tiến trình ở chặng 5 chết, chữ shop.vn vẫn còn nguyên nhưng web thì trắng xoá." }
+  ];
+
+  var ldList = document.getElementById("ldList");
+  var ldNote = document.getElementById("ldNote");
+  var ldState = document.getElementById("ldState");
+  var ldAt = 0;
+
+  LADDER.forEach(function (L, i) {
+    var d = document.createElement("div");
+    d.className = "rung";
+    d.innerHTML = '<span class="k">' + (i + 1) + '</span>' +
+      "<span><b>" + L.b + "</b><span>" + L.s + "</span></span>" +
+      '<span class="form">' + L.f + "</span>";
+    ldList.appendChild(d);
+  });
+
+  function ldRender() {
+    Array.prototype.forEach.call(ldList.children, function (el, i) {
+      el.classList.toggle("on", i === ldAt);
+      el.classList.toggle("past", i < ldAt);
+    });
+    ldState.textContent = "Chặng " + (ldAt + 1) + " / 7";
+    ldNote.className = "verdict" + (ldAt === 4 ? " warn" : (ldAt === LADDER.length - 1 ? " ok" : ""));
+    ldNote.textContent = LADDER[ldAt].note;
+    document.getElementById("ldNext").disabled = ldAt >= LADDER.length - 1;
+  }
+  document.getElementById("ldNext").addEventListener("click", function () {
+    if (ldAt < LADDER.length - 1) { ldAt++; ldRender(); }
+  });
+  document.getElementById("ldReset").addEventListener("click", function () { ldAt = 0; ldRender(); });
+  ldRender();
+
+  /* ---------------- 12 · log reading ---------------- */
+
+  var LOGS = [
+    ["10:14:02", "INFO", "GET /san-pham/ca-phe-sua-da  200  42ms", 0],
+    ["10:14:03", "INFO", "GET /gio-hang  200  18ms", 0],
+    ["10:14:05", "INFO", "POST /dat-hang  201  120ms  (đơn #88412)", 0],
+    ["10:14:09", "WARN", "Truy vấn database chậm: 1.8s (bình thường 50ms)", 2],
+    ["10:14:11", "INFO", "GET /san-pham/bac-xiu  200  51ms", 0],
+    ["10:14:14", "WARN", "Bộ nhớ đã dùng 1.7 GB / 2.0 GB", 2],
+    ["10:14:18", "INFO", "GET /gio-hang  200  480ms", 0],
+    ["10:14:22", "ERROR", "Không kết nối được database: hết thời gian chờ sau 5s", 1],
+    ["10:14:22", "INFO", "Thử kết nối lại lần 1 ...", 0],
+    ["10:14:27", "INFO", "Kết nối database đã phục hồi", 0],
+    ["10:14:31", "INFO", "POST /dat-hang  201  95ms  (đơn #88413)", 0],
+    ["10:14:38", "ERROR", "POST /thanh-toan  500  — khách không trả tiền được", 1],
+    ["10:14:39", "INFO", "GET /san-pham/ca-phe-den  200  38ms", 0],
+    ["10:14:44", "WARN", "Bộ nhớ đã dùng 1.95 GB / 2.0 GB", 2],
+    ["10:14:51", "ERROR", "Hết bộ nhớ — hệ điều hành đã tắt tiến trình (OOM kill)", 1],
+    ["10:14:52", "INFO", "Tiến trình tự khởi động lại (lần 1)", 0],
+    ["10:14:58", "INFO", "Đã sẵn sàng, lắng nghe ở cổng 443", 0],
+    ["10:15:01", "INFO", "GET /gio-hang  200  22ms", 0]
+  ];
+
+  var EXPL = {
+    1: {
+      7: "Đúng rồi. Database không trả lời trong 5 giây — mọi thứ cần dữ liệu đều đứng. Vận hành sẽ kiểm: database quá tải, hay đường mạng giữa hai máy có vấn đề?",
+      11: "Đúng rồi. Mã 500 nghĩa là server tự gục chứ không phải khách làm sai. Mà lại ở trang thanh toán — đây là lỗi mất tiền trực tiếp, phải xử lý trước mọi thứ khác.",
+      14: "Đúng, và đây là dòng nặng nhất. Chương trình ăn hết bộ nhớ nên hệ điều hành tắt thẳng nó — toàn bộ khách đang truy cập bị văng cùng lúc."
+    },
+    2: "Dòng này chưa phải lỗi, nhưng là dấu hiệu báo trước. Để ý ba dòng cảnh báo bộ nhớ: 1.7 GB → 1.95 GB → rồi chết. Dân vận hành sống bằng việc nhìn ra chuỗi này TRƯỚC khi nó thành dòng đỏ.",
+    0: "Dòng này bình thường — một yêu cầu được phục vụ xong, mã 200 là ổn. Phần lớn log là loại này, và đó mới là chuyện tốt."
+  };
+
+  var lgList = document.getElementById("lgList");
+  var lgScore = document.getElementById("lgScore");
+  var lgNote = document.getElementById("lgNote");
+  var lgFound = {};
+
+  LOGS.forEach(function (L, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "lg";
+    var cls = L[1] === "ERROR" ? "lv-e" : (L[1] === "WARN" ? "lv-w" : "lv-i");
+    b.innerHTML = '<span class="' + cls + '">' + L[0] + "  " +
+      (L[1] + "    ").slice(0, 5) + "  " + esc(L[2]) + "</span>";
+    b.addEventListener("click", function () { lgClick(i, b); });
+    lgList.appendChild(b);
+  });
+
+  function lgClick(i, el) {
+    var sev = LOGS[i][3];
+    if (sev === 1) {
+      if (!lgFound[i]) {
+        lgFound[i] = 1;
+        el.classList.add("found");
+        lgScore.textContent = "Tìm được " + Object.keys(lgFound).length + " / 3";
+      }
+      lgNote.className = "verdict ok";
+      lgNote.textContent = EXPL[1][i];
+      if (Object.keys(lgFound).length === 3) {
+        lgNote.className = "verdict ok";
+        lgNote.innerHTML = EXPL[1][i] + "<br><br><b>Đủ cả 3.</b> Và để ý: ba dòng đỏ này là một câu chuyện liền mạch — database chậm → tốn bộ nhớ chờ → hết bộ nhớ → chết. Đọc log giỏi là đọc ra mạch nhân quả, không phải đếm số dòng đỏ.";
+      }
+    } else {
+      lgNote.className = "verdict" + (sev === 2 ? " warn" : "");
+      lgNote.textContent = EXPL[sev];
+    }
+  }
+})();
+</script>
+</body>
+</html>

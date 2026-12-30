@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 01 — Ôn tập: Trắc nghiệm &amp; LAB Mạng căn bản | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.sn-f{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sn-f label{width:170px;font-size:15px;color:var(--muted)}
+.sn-f input{flex:1;font-family:var(--mono);font-size:18px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;outline:none}
+.sn-f input.ok{border-color:var(--green);background:#123a33}
+.sn-f input.no{border-color:var(--red);background:#3a1620}
+#snHow p{font-size:14.5px;line-height:1.6}
+.ipbox.empty{border-color:var(--orange)!important}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Dùng sau khi đã dạy lý thuyết Bài 01. Mỗi phần: ôn nhanh 5 phút → trắc nghiệm 10 phút → LAB 40–60 phút → giao thử thách về nhà. Có thể chia làm 3–4 buổi.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Bài 01 · Ôn tập &amp; thực hành</span></div>
+  <div class="cover-title rise" style="--d:.15s">Mạng căn bản<br>Trắc nghiệm &amp; LAB</div>
+  <div class="cover-sub rise" style="--d:.3s">Hiểu bằng tay: tự gõ lệnh, tự nhìn thấy, tự giải thích</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">🧩 4 bộ trắc nghiệm · 43 câu</div>
+    <div class="card">🧪 9 bài LAB · 36 bước</div>
+    <div class="card">🎯 Luyện tính subnet tự động</div>
+    <div class="card">🏆 12 thử thách về nhà</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành ở thanh dưới (🍎 🪟 🐧) để hiện đúng lệnh · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<!-- ============ CHUẨN BỊ ============ -->
+<section class="slide" data-notes="Trước buổi học: chạy server demo (“Tuần 02 - Bài 01 - 2 Demo - HTTP và HTTPS”/server.py) trên máy người dạy và điền IP vào ô bên phải để các lệnh ở Phần 3 tự đổi theo. Nếu học viên dùng Windows, các lệnh dùng PowerShell.">
+  <div class="kicker">Khởi động</div>
+  <h2>Bản đồ buổi thực hành &amp; chuẩn bị máy</h2>
+  <div class="grid3" style="grid-template-columns:1.25fr 1fr 1fr">
+    <div class="rise" style="--d:.1s">
+      <div class="card" style="margin-bottom:10px;cursor:pointer" data-goto="3"><span class="tag t-cyan">Phần 1</span> <b>📦 Gói tin · IP · Subnet</b><p class="small muted">Trắc nghiệm 11 câu · 2 LAB · luyện subnet</p></div>
+      <div class="card" style="margin-bottom:10px;cursor:pointer" data-goto="9"><span class="tag t-orange">Phần 2</span> <b>📡 Router · NAT · DNS · Port · TCP/UDP</b><p class="small muted">Trắc nghiệm 13 câu · 3 LAB</p></div>
+      <div class="card" style="margin-bottom:10px;cursor:pointer" data-goto="15"><span class="tag t-purple">Phần 3</span> <b>🌐 HTTP / HTTPS</b><p class="small muted">Trắc nghiệm 12 câu · 3 LAB (gọi server người dạy)</p></div>
+      <div class="card" style="cursor:pointer" data-goto="21"><span class="tag t-red">Phần 4</span> <b>🚨 Tổng hợp: chẩn đoán sự cố</b><p class="small muted">7 tình huống · LAB “ca trực”</p></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>🧰 Học viên chuẩn bị</h3>
+      <p class="small" data-os="mac">🍎 Mở <b>Terminal</b> (⌘ + Space → gõ “Terminal”).</p>
+      <p class="small" data-os="win">🪟 Mở <b>PowerShell</b> (phím Windows → gõ “PowerShell”). Lệnh <code>curl</code> phải gõ là <code>curl.exe</code>.</p>
+      <p class="small" data-os="linux">🐧 Mở Terminal. Thiếu lệnh thì cài: <code>sudo apt install dnsutils traceroute netcat-openbsd</code></p>
+      <p class="small" style="margin-top:10px">👇 Chọn <b>hệ điều hành</b> ở thanh dưới cùng: lệnh trong mọi LAB sẽ đổi theo.</p>
+      <p class="small" style="margin-top:10px">✍️ Lần đầu hãy <b>tự gõ</b> lệnh, đừng copy. Làm xong bước nào thì tick ✅, tiến độ được lưu lại.</p>
+      <p class="small" style="margin-top:10px">📒 Mở một file ghi chép “Sổ tay mạng” để dán kết quả.</p>
+    </div>
+    <div class="card rise" style="--d:.5s;border-color:var(--orange)">
+      <h3>🖥️ Người dạy chuẩn bị (Phần 3–4)</h3>
+      <div class="cmd"><span>python3 server.py</span></div>
+      <p class="small muted">trong thư mục <code>Tuần 02 - Bài 01 - 2 Demo - HTTP và HTTPS</code>. Server in ra IP, điền vào đây:</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <span class="small">IP máy người dạy:</span>
+        <input class="ipbox" spellcheck="false" placeholder="192.168.1.15" style="font-family:var(--mono);font-size:16px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:170px;outline:none">
+      </div>
+      <p class="small" style="margin-top:8px">Các lệnh có IP người dạy sẽ <b>tự đổi theo</b>. Học viên phải dùng <b>chung Wi-Fi</b> với máy người dạy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 1 ================= -->
+<section class="slide" data-notes="Ôn nhanh bằng cách hỏi miệng 4 câu trên 4 thẻ trước khi lật đáp án (giải thích dưới mỗi thẻ). Sau đó làm trắc nghiệm.">
+  <div class="kicker">Phần 1 · Ôn nhanh</div>
+  <h2>📦 Gói tin · IP · Subnet: <em>nhớ lại 4 ý</em></h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.1s"><h3>📦 Gói tin</h3><p class="small">Dữ liệu bị <b>cắt nhỏ</b> (~1.500 byte/gói), mỗi gói có <b>header</b>: gửi từ ai, tới ai, số thứ tự.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🏠 IP</h3><p class="small">4 số 0–255. <b>Private</b> (10.x, 172.16–31.x, 192.168.x) dùng trong nhà; <b>public</b> dùng trên Internet.</p></div>
+    <div class="card pop" style="--d:.4s"><h3>✂️ Subnet /n</h3><p class="small">n bit đầu = mã mạng. Số địa chỉ = 2^(32−n). Trừ 2 (địa chỉ mạng + broadcast) = số máy dùng được.</p></div>
+    <div class="card pop" style="--d:.55s"><h3>🚪 Gateway</h3><p class="small">“Cửa ra” của mạng, thường là router nhà bạn. Gửi tới máy <b>khác mạng</b> thì phải qua gateway.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card rise" style="--d:.8s"><h3>🎯 Sau phần này bạn tự làm được</h3><p class="small">• Tìm IP, subnet mask, gateway, IP public của máy mình<br>• Kiểm tra liên lạc bằng <code>ping</code>, đọc kết quả<br>• Tìm giới hạn kích thước gói tin (MTU)<br>• Tính địa chỉ mạng, broadcast, số máy của một subnet</p></div>
+    <div class="analogy rise" style="--d:1s">IP như số tài khoản; subnet như <b>mã chi nhánh</b> nằm ở đầu số tài khoản: hai tài khoản cùng mã chi nhánh thì “cùng mạng”, chuyển trực tiếp được.</div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Đạt từ 8/11 rồi mới làm LAB. Câu sai nào thì quay lại slide lý thuyết tương ứng của Bài 01.">
+  <div class="kicker">Phần 1 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm Phần 1: 11 câu</h2>
+  <div class="quiz" id="quiz1"></div>
+</section>
+
+<section class="slide lab" data-notes="Với macOS: netmask hiện dạng hex 0xffffff00. Cho học viên tự quy đổi: ff = 255, 00 = 0 → 255.255.255.0 → /24. Ở bước 1.4, học viên ghi IP private vào sổ, chút nữa so với IP public ở Phần 2.">
+  <div class="kicker">Phần 1 · LAB 1A</div>
+  <h2>🧪 LAB 1A: “Hồ sơ mạng” của máy bạn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Ghi kết quả vào sổ tay</span></div>
+  <div class="steps">
+    <div class="step" data-id="1A1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Tìm IP của máy bạn</label>
+      <div class="cmd" data-os="mac"><span>ipconfig getifaddr en0</span></div>
+      <div class="cmd" data-os="win"><span>ipconfig</span></div>
+      <div class="cmd" data-os="linux"><span>ip -4 addr show</span></div>
+      <div class="expect">Một IP dạng <code>192.168.x.x</code> hoặc <code>10.x.x.x</code> (Windows: dòng <b>IPv4 Address</b>). Đây là IP <b>private</b>.</div>
+    </div>
+    <div class="step" data-id="1A2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Tìm subnet mask</label>
+      <div class="cmd" data-os="mac"><span>ifconfig en0 | grep "inet "</span></div>
+      <div class="cmd" data-os="win"><span>ipconfig</span></div>
+      <div class="cmd" data-os="linux"><span>ip -4 addr show | grep inet</span></div>
+      <div class="expect">mac: <code>netmask 0xffffff00</code> (= 255.255.255.0 = /24) · Windows: <b>Subnet Mask 255.255.255.0</b> · Linux: đuôi <code>/24</code>.</div>
+    </div>
+    <div class="step" data-id="1A3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Tìm gateway (cửa ra của mạng)</label>
+      <div class="cmd" data-os="mac"><span>route -n get default | grep gateway</span></div>
+      <div class="cmd" data-os="win"><span>ipconfig</span></div>
+      <div class="cmd" data-os="linux"><span>ip route | grep default</span></div>
+      <div class="expect">Thường là <code>192.168.1.1</code> hoặc <code>192.168.0.1</code> (Windows: dòng <b>Default Gateway</b>). Đó chính là router nhà bạn.</div>
+    </div>
+    <div class="step" data-id="1A4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Xem IP <b>public</b> và so sánh</label>
+      <div class="cmd" data-os="mac linux"><span>curl ifconfig.me</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe ifconfig.me</span></div>
+      <div class="expect">Một IP <b>khác hẳn</b> IP ở bước 1.1 (không bắt đầu bằng 192.168/10.). Mọi máy trong nhà bạn đều “ra Internet” bằng IP này.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 1.7 (MTU): mạng cáp quang ở Việt Nam hay dùng PPPoE nên MTU thường là 1492, khi đó 1472 có thể lỗi mà 1464 lại qua. Đây là dịp tốt để giải thích rằng gói tin có giới hạn kích thước. Bước 1.8 cần 2 máy chung Wi-Fi: máy người dạy cũng được (có thể phải tắt chặn ping trong firewall).">
+  <div class="kicker">Phần 1 · LAB 1B</div>
+  <h2>🧪 LAB 1B: Gửi gói tin bằng <em>ping</em> &amp; tìm giới hạn kích thước</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="1B1">
+      <label class="sh"><input type="checkbox"><span class="id">1.5</span> Ping router nhà bạn (cùng mạng)</label>
+      <div class="cmd" data-os="mac linux"><span>ping -c 4 192.168.1.1</span></div>
+      <div class="cmd" data-os="win"><span>ping 192.168.1.1</span></div>
+      <div class="expect">Thay bằng gateway của bạn (bước 1.3). Thời gian rất nhỏ, khoảng <b>1–10 ms</b>, vì router ở ngay trong nhà.</div>
+    </div>
+    <div class="step" data-id="1B2">
+      <label class="sh"><input type="checkbox"><span class="id">1.6</span> Ping một máy ở xa trên Internet</label>
+      <div class="cmd" data-os="mac linux"><span>ping -c 4 8.8.8.8</span></div>
+      <div class="cmd" data-os="win"><span>ping 8.8.8.8</span></div>
+      <div class="expect">Thời gian lớn hơn (thường 20–60 ms). Dòng cuối: <code>4 packets transmitted, 4 received, 0% packet loss</code>: gửi 4 gói, nhận đủ 4.</div>
+    </div>
+    <div class="step" data-id="1B3">
+      <label class="sh"><input type="checkbox"><span class="id">1.7</span> Gói tin lớn nhất là bao nhiêu? (MTU)</label>
+      <div class="cmd" data-os="mac"><span>ping -c 2 -D -s 1472 8.8.8.8</span></div>
+      <div class="cmd" data-os="mac"><span>ping -c 2 -D -s 1600 8.8.8.8</span></div>
+      <div class="cmd" data-os="win"><span>ping -f -l 1472 8.8.8.8</span></div>
+      <div class="cmd" data-os="win"><span>ping -f -l 1600 8.8.8.8</span></div>
+      <div class="cmd" data-os="linux"><span>ping -c 2 -M do -s 1472 8.8.8.8</span></div>
+      <div class="cmd" data-os="linux"><span>ping -c 2 -M do -s 1600 8.8.8.8</span></div>
+      <div class="expect">1472 byte dữ liệu + 28 byte header = <b>1500</b> → qua được. 1600 → lỗi “Message too long” / “Packet needs to be fragmented”. (Nếu 1472 cũng lỗi, thử 1464: mạng nhà bạn có MTU 1492.)</div>
+    </div>
+    <div class="step" data-id="1B4">
+      <label class="sh"><input type="checkbox"><span class="id">1.8</span> Ping máy của bạn học / người dạy</label>
+      <div class="cmd note" data-os="mac linux win"><span>Hỏi IP máy bên cạnh (bước 1.1 của họ), rồi:</span></div>
+      <div class="cmd" data-os="mac linux"><span>ping -c 4 __IP__</span></div>
+      <div class="cmd" data-os="win"><span>ping __IP__</span></div>
+      <div class="expect">Có trả lời: hai máy <b>cùng mạng</b>, nói chuyện trực tiếp. Không trả lời: firewall máy kia chặn ping (không có nghĩa là mạng hỏng!).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Cho học viên làm ít nhất 5 câu liên tiếp đúng. Làm sai thì bấm 'Xem cách giải' để đi lại từng bước. Mẹo: kích thước khối = 2^(32−n), địa chỉ mạng = bội số của khối gần nhất ≤ số ở octet đang bị chia.">
+  <div class="kicker">Phần 1 · Luyện tập</div>
+  <h2>🎯 Luyện tính subnet: <em>bài tập tự sinh</em></h2>
+  <div class="grid2" style="grid-template-columns:1.15fr 1fr;gap:20px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted small">Cho địa chỉ:</span><span class="small">Đúng liên tiếp: <b id="snStreak" style="color:var(--green)">0</b> · Tổng: <b id="snScore">0</b>/<b id="snTried">0</b></span></div>
+      <div id="snQ" class="mono" style="font-size:44px;font-weight:700;margin:6px 0 14px;color:var(--cyan)">-</div>
+      <div class="sn-f"><label>① Địa chỉ mạng</label><input id="snA1" spellcheck="false" placeholder="vd 192.168.1.0"></div>
+      <div class="sn-f"><label>② Địa chỉ broadcast</label><input id="snA2" spellcheck="false" placeholder="vd 192.168.1.255"></div>
+      <div class="sn-f"><label>③ Số máy dùng được</label><input id="snA3" spellcheck="false" placeholder="vd 254"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="snCheck">✔ Kiểm tra</button><button class="btn" id="snShow">💡 Xem cách giải</button><button class="btn" id="snNext">🔄 Câu mới</button></div>
+      <div id="snRes" style="margin-top:10px;min-height:28px"></div>
+    </div>
+    <div>
+      <div class="card" id="snHow" style="min-height:250px"><h3>💡 Cách giải</h3><p class="small muted">Bấm “Xem cách giải” sau khi đã tự làm.</p></div>
+      <div class="analogy" style="margin-top:12px">Giống chia sổ thành <b>các tập bằng nhau</b>: /24 là tập 256 trang, /26 là tập 64 trang. Địa chỉ mạng = trang đầu tập, broadcast = trang cuối tập.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. Buổi sau dành 10 phút để học viên trình bày bài 1-2 (sơ đồ mạng nhà).">
+  <div class="kicker">Phần 1 · Thử thách về nhà</div>
+  <h2>🏆 4 thử thách Phần 1</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">T1.1</span><b>Tính tay 3 subnet</b><span class="lv tag t-green">⭐ Dễ</span></div><p>(a) <code>10.0.0.0/16</code> có bao nhiêu máy dùng được? (b) <code>192.168.10.77/28</code>: địa chỉ mạng và broadcast? (c) Một mạng /16 chia được bao nhiêu mạng /24?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">(a) 2^16 − 2 = <b>65.534</b>. (b) /28 → khối 16: 64 ≤ 77 &lt; 80 → mạng <b>192.168.10.64</b>, broadcast <b>192.168.10.79</b>. (c) 2^(24−16) = <b>256</b> mạng.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T1.2</span><b>Vẽ sơ đồ mạng nhà mình</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Vẽ (giấy hoặc app) router, các thiết bị đang dùng Wi-Fi, ghi IP từng máy (dùng lệnh <code>arp -a</code> hoặc trang quản trị router), gateway, IP public.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Mọi thiết bị trong nhà có IP cùng dải (vd 192.168.1.x/24) và cùng gateway. Chỉ router có IP public. Đây là bản đồ đầu tiên trong “Sổ tay mạng”.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T1.3</span><b>Thí nghiệm MTU</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Thử ping với kích thước 1400, 1464, 1472, 1473. Ghi lại cái nào qua, cái nào lỗi. Suy ra MTU của mạng nhà bạn. Làm lại khi dùng 4G điện thoại.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">MTU = kích thước lớn nhất qua được + 28. Thường là 1500 (Wi-Fi/Ethernet) hoặc 1492 (cáp quang PPPoE). Mạng di động có thể nhỏ hơn nữa.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T1.4</span><b>Đổi mạng, đổi IP</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Ghi IP private, gateway, IP public khi dùng Wi-Fi nhà, rồi chuyển sang hotspot điện thoại. Cái gì đổi, cái gì không? Giải thích vì sao.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Cả 3 đều đổi: mạng khác → router khác (gateway khác) → dải IP private khác (hotspot iPhone thường là 172.20.10.x) → IP public của nhà mạng di động. IP gắn với <b>mạng đang dùng</b>, không gắn cố định với máy.</div></details></div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 2 ================= -->
+<section class="slide" data-notes="Ôn nhanh. Nhấn mạnh: switch là trong nhà, router là đi ra ngoài; NAT là lý do cả nhà chung 1 IP public; DNS đổi tên thành số; port chọn đúng chương trình; TCP chắc chắn, UDP nhanh.">
+  <div class="kicker">Phần 2 · Ôn nhanh</div>
+  <h2>📡 Router · NAT · DNS · Port · TCP/UDP</h2>
+  <div class="grid3">
+    <div class="card pop" style="--d:.1s"><h3>🔌 Switch vs 📡 Router</h3><p class="small">Switch nối máy <b>cùng mạng</b>. Router nối <b>các mạng khác nhau</b> và chọn đường đi.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🔄 NAT</h3><p class="small">Router đổi IP private → IP public khi ra Internet, và ghi nhớ để trả về đúng máy.</p></div>
+    <div class="card pop" style="--d:.4s"><h3>📒 DNS</h3><p class="small">Đổi <b>tên miền → IP</b>. Hỏi qua port 53, thường dùng UDP.</p></div>
+    <div class="card pop" style="--d:.55s"><h3>🚪 Port</h3><p class="small">IP tìm đúng <b>máy</b>, port tìm đúng <b>chương trình</b>: 22 SSH · 53 DNS · 80 HTTP · 443 HTTPS.</p></div>
+    <div class="card pop" style="--d:.7s"><h3>🤝 TCP</h3><p class="small">Bắt tay SYN → SYN-ACK → ACK; mất gói thì gửi lại; chắc chắn.</p></div>
+    <div class="card pop" style="--d:.85s"><h3>⚡ UDP</h3><p class="small">Gửi luôn, không bắt tay, có thể mất; nhanh: video call, game, DNS.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:1.1s;margin-top:16px">Router = bưu cục phân loại · NAT = lễ tân dùng chung một số điện thoại tổng đài cho cả công ty · DNS = danh bạ · Port = số quầy · TCP = thư bảo đảm có báo nhận · UDP = tờ rơi.</div>
+</section>
+
+<section class="slide" data-notes="Đạt từ 10/13. Các câu đọc output (traceroute, nslookup, nc) là quan trọng nhất vì sẽ gặp lại ngay trong LAB.">
+  <div class="kicker">Phần 2 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm Phần 2: 13 câu</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<section class="slide lab" data-notes="traceroute trên mac/Linux có thể chậm vì phải chờ các router không trả lời (* * *); dùng -m 15 để giới hạn. Bước 2.4: so lại IP ghi ở LAB 1A để thấy NAT bằng mắt.">
+  <div class="kicker">Phần 2 · LAB 2A</div>
+  <h2>🧪 LAB 2A: Đi theo gói tin qua các router &amp; thấy NAT</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="2A1">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Xem các thiết bị “hàng xóm” trong mạng</label>
+      <div class="cmd" data-os="mac linux win"><span>arp -a</span></div>
+      <div class="expect">Danh sách <b>IP ↔ địa chỉ MAC</b> (dạng <code>a4:2b:…</code>) của các máy cùng mạng mà máy bạn vừa nói chuyện. Thấy cả gateway ở đây. MAC là “số khung xe”, dùng để giao hàng <b>trong</b> mạng.</div>
+    </div>
+    <div class="step" data-id="2A2">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Đếm số router tới Google</label>
+      <div class="cmd" data-os="mac linux"><span>traceroute -m 15 google.com</span></div>
+      <div class="cmd" data-os="win"><span>tracert -h 15 google.com</span></div>
+      <div class="expect">Mỗi dòng = <b>một router</b> gói tin đi qua. Dòng 1 là router nhà bạn (gateway), các dòng sau thuộc nhà mạng. <code>* * *</code> = router đó không trả lời, bình thường.</div>
+    </div>
+    <div class="step" data-id="2A3">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> So sánh trang trong nước và nước ngoài</label>
+      <div class="cmd" data-os="mac linux"><span>traceroute -m 20 vnexpress.net</span></div>
+      <div class="cmd" data-os="win"><span>tracert -h 20 vnexpress.net</span></div>
+      <div class="expect">Ghi số hop và thời gian ở dòng cuối. Thử thêm <code>bbc.co.uk</code>: thời gian lớn hơn hẳn, vì gói tin phải đi qua cáp quang biển.</div>
+    </div>
+    <div class="step" data-id="2A4">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Bằng chứng NAT</label>
+      <div class="cmd note" data-os="mac linux win"><span>Đặt cạnh nhau: IP ở bước 1.1 và IP public ở bước 1.4</span></div>
+      <div class="cmd" data-os="mac linux"><span>curl ifconfig.me</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe ifconfig.me</span></div>
+      <div class="expect">Nhờ người khác dùng <b>cùng Wi-Fi</b> chạy lệnh này: ra <b>cùng một</b> IP public dù IP private khác nhau. Đó chính là router đang làm NAT.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Ở bước 2.6, chỉ vào dòng Server: đó là DNS server máy đang dùng (thường là router nhà, router lại hỏi DNS của nhà mạng). Bước 2.8 dẫn sang slide Port.">
+  <div class="kicker">Phần 2 · LAB 2B</div>
+  <h2>🧪 LAB 2B: Tra danh bạ DNS</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="2B1">
+      <label class="sh"><input type="checkbox"><span class="id">2.5</span> Máy bạn đang hỏi DNS server nào?</label>
+      <div class="cmd" data-os="mac"><span>scutil --dns | grep nameserver | head -3</span></div>
+      <div class="cmd" data-os="win"><span>ipconfig /all | findstr /C:"DNS Servers"</span></div>
+      <div class="cmd" data-os="linux"><span>resolvectl status | grep "DNS Servers"</span></div>
+      <div class="expect">Thường là gateway (vd <code>192.168.1.1</code>) hoặc DNS nhà mạng. Đây là “quyển danh bạ” máy bạn tra mặc định.</div>
+    </div>
+    <div class="step" data-id="2B2">
+      <label class="sh"><input type="checkbox"><span class="id">2.6</span> Tra IP của một tên miền</label>
+      <div class="cmd" data-os="mac linux win"><span>nslookup shopee.vn</span></div>
+      <div class="expect">Dòng <code>Server:</code> = DNS server đã trả lời; phần <code>Name / Address</code> = IP của shopee.vn. Có nhiều Address → trang có nhiều server.</div>
+    </div>
+    <div class="step" data-id="2B3">
+      <label class="sh"><input type="checkbox"><span class="id">2.7</span> Hỏi một danh bạ khác (Google 8.8.8.8)</label>
+      <div class="cmd" data-os="mac linux win"><span>nslookup shopee.vn 8.8.8.8</span></div>
+      <div class="expect">Dòng Server đổi thành <code>8.8.8.8</code>. IP trả về có thể giống hoặc khác bước 2.6: trang lớn trả IP server “gần bạn” tuỳ DNS hỏi.</div>
+    </div>
+    <div class="step" data-id="2B4">
+      <label class="sh"><input type="checkbox"><span class="id">2.8</span> Tra một tên không tồn tại</label>
+      <div class="cmd" data-os="mac linux win"><span>nslookup khongtontai-xyz123.vn</span></div>
+      <div class="expect"><code>** server can't find …: NXDOMAIN</code> (Windows: “Non-existent domain”). Gặp lỗi “không tìm thấy host” khi đi làm thì nghĩ ngay tới DNS.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.11: refused đến ngay lập tức, timeout phải chờ; cho học viên cảm nhận sự khác nhau. Bước 2.12: DNS chạy được cả qua UDP lẫn TCP.">
+  <div class="kicker">Phần 2 · LAB 2C</div>
+  <h2>🧪 LAB 2C: Port, TCP &amp; UDP trên máy thật</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Cần 2 cửa sổ Terminal</span></div>
+  <div class="steps">
+    <div class="step" data-id="2C1">
+      <label class="sh"><input type="checkbox"><span class="id">2.9</span> Các kết nối đang mở tới port 443</label>
+      <div class="cmd note" data-os="mac linux win"><span>Mở 2–3 trang web trên trình duyệt trước</span></div>
+      <div class="cmd" data-os="mac"><span>netstat -an -p tcp | grep ESTABLISHED | grep 443</span></div>
+      <div class="cmd" data-os="win"><span>netstat -an | findstr ESTABLISHED | findstr :443</span></div>
+      <div class="cmd" data-os="linux"><span>ss -tn state established | grep 443</span></div>
+      <div class="expect">Nhiều dòng: bên máy bạn là <code>IP.port-ngẫu-nhiên</code> (vd .52011), bên kia luôn là <b>:443</b> (HTTPS).</div>
+    </div>
+    <div class="step" data-id="2C2">
+      <label class="sh"><input type="checkbox"><span class="id">2.10</span> Tự mở một port: chạy web server mini</label>
+      <div class="cmd" data-os="mac linux"><span>python3 -m http.server 8000</span></div>
+      <div class="cmd" data-os="win"><span>python -m http.server 8000</span></div>
+      <div class="cmd note" data-os="mac linux win"><span>Mở trình duyệt: http://localhost:8000</span></div>
+      <div class="expect">Trình duyệt hiện danh sách file; terminal hiện dòng <code>"GET / HTTP/1.1" 200</code>. Máy bạn vừa thành một <b>server</b> ở port 8000!</div>
+    </div>
+    <div class="step" data-id="2C3">
+      <label class="sh"><input type="checkbox"><span class="id">2.11</span> Port mở · bị từ chối · bị chặn <span class="muted small">(Terminal 2)</span></label>
+      <div class="cmd" data-os="mac linux"><span>nc -zv localhost 8000</span></div>
+      <div class="cmd" data-os="mac linux"><span>nc -zv localhost 8001</span></div>
+      <div class="cmd" data-os="mac"><span>nc -zv -G 5 google.com 22</span></div>
+      <div class="cmd" data-os="linux"><span>nc -zv -w 5 google.com 22</span></div>
+      <div class="cmd" data-os="win"><span>Test-NetConnection localhost -Port 8000</span></div>
+      <div class="cmd" data-os="win"><span>Test-NetConnection localhost -Port 8001</span></div>
+      <div class="cmd" data-os="win"><span>Test-NetConnection google.com -Port 22</span></div>
+      <div class="expect">8000: <b>succeeded</b> (có chương trình nghe) · 8001: <b>refused</b> ngay (không ai nghe) · google.com:22: phải chờ rồi <b>timeout</b> (bị firewall chặn).</div>
+    </div>
+    <div class="step" data-id="2C4">
+      <label class="sh"><input type="checkbox"><span class="id">2.12</span> DNS qua UDP và qua TCP</label>
+      <div class="cmd" data-os="mac linux"><span>dig google.com +short</span></div>
+      <div class="cmd" data-os="mac linux"><span>dig +tcp google.com +short</span></div>
+      <div class="cmd" data-os="win"><span>Resolve-DnsName google.com -DnsOnly</span></div>
+      <div class="cmd" data-os="win"><span>Resolve-DnsName google.com -TcpOnly</span></div>
+      <div class="expect">Cả hai đều ra IP. Mặc định DNS hỏi bằng <b>UDP 53</b> (nhanh); khi cần (câu trả lời lớn) thì dùng <b>TCP 53</b>. Tắt server ở 2.10 bằng <span class="kbd">Ctrl</span>+<span class="kbd">C</span>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà, chấm ở buổi sau. T2.4 là câu tự luận: chấm theo việc dùng đúng thuật ngữ.">
+  <div class="kicker">Phần 2 · Thử thách về nhà</div>
+  <h2>🏆 4 thử thách Phần 2</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">T2.1</span><b>Bảng so sánh đường đi</b><span class="lv tag t-green">⭐ Dễ</span></div><p>traceroute tới google.com, vnexpress.net, bbc.co.uk, amazon.co.jp. Lập bảng: số hop, thời gian dòng cuối. Trang nào xa nhất?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Trang có server ở Việt Nam/Singapore: 10–40 ms. Trang ở châu Âu: thường 150–300 ms. Thời gian phản ánh khoảng cách vật lý và số trạm trung chuyển.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T2.2</span><b>DNS nào nhanh hơn?</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Dùng <code>dig @1.1.1.1 tiki.vn</code>, <code>dig @8.8.8.8 tiki.vn</code>, <code>dig tiki.vn</code> (Windows: <code>Measure-Command { Resolve-DnsName tiki.vn -Server 1.1.1.1 }</code>). So sánh dòng <b>Query time</b>. Chạy lần 2 thì sao?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Lần 2 nhanh hơn hẳn vì DNS server đã lưu cache. DNS “gần” (router, nhà mạng) thường nhanh nhất.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T2.3</span><b>Thám tử port</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Liệt kê 5 port đang <b>LISTEN</b> trên máy bạn và chương trình tương ứng (mac: <code>lsof -iTCP -sTCP:LISTEN -P -n</code> · Win: <code>netstat -ano | findstr LISTENING</code> · Linux: <code>ss -tlnp</code>).</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Thường thấy: ứng dụng đồng bộ (Dropbox, OneDrive), Spotify, AirPlay (mac: 5000/7000), dịch vụ hệ thống. Windows chỉ hiện PID: tra tên trong Task Manager › Details.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T2.4</span><b>Giải thích cho người ngoài nghề</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Viết 1 đoạn (≤ 150 chữ) giải thích cho một đồng nghiệp kế toán: khi gõ shopee.vn, máy dùng DNS, router, NAT, port 443, TCP như thế nào.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ý cần có: DNS tra tên ra IP → máy gửi tới gateway (router) → NAT đổi IP nhà thành IP public → các router chuyển tới server → kết nối TCP (bắt tay) tới port 443 → trao đổi dữ liệu → router trả về đúng máy nhờ bảng NAT.</div></details></div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 3 ================= -->
+<section class="slide" data-notes="Ôn nhanh HTTP. Sau đó trắc nghiệm, rồi LAB 3B học viên gọi trực tiếp vào server demo trên máy người dạy (nhớ chạy server.py và điền IP ở slide Chuẩn bị).">
+  <div class="kicker">Phần 3 · Ôn nhanh</div>
+  <h2>🌐 HTTP / HTTPS: <em>hỏi &amp; đáp</em></h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.1s"><h3>📮 Phương thức</h3><p class="small"><b>GET</b> xem · <b>POST</b> tạo mới · <b>PUT</b> sửa · <b>DELETE</b> xoá · <b>OPTIONS</b> hỏi được dùng gì.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>📨 Request</h3><p class="small">Dòng đầu: <code>GET /duong-dan HTTP/1.1</code> → các header → <b>dòng trống</b> → body (nếu có).</p></div>
+    <div class="card pop" style="--d:.4s"><h3>🚦 Mã trạng thái</h3><p class="small"><b style="color:var(--green)">2xx</b> OK · <b style="color:var(--blue)">3xx</b> chuyển hướng · <b style="color:var(--orange)">4xx</b> lỗi người gửi · <b style="color:var(--red)">5xx</b> lỗi server.</p></div>
+    <div class="card pop" style="--d:.55s"><h3>🔒 HTTPS</h3><p class="small">HTTP + mã hoá TLS, port 443, có <b>chứng chỉ</b> chứng minh danh tính server.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.8s;margin-top:18px">GET = xem sổ · POST = ghi bút toán mới · PUT = điều chỉnh bút toán · DELETE = huỷ bút toán. HTTP = phong bì hở, HTTPS = phong bì niêm phong có con dấu.</div>
+</section>
+
+<section class="slide" data-notes="Đạt từ 9/12.">
+  <div class="kicker">Phần 3 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm Phần 3: 12 câu</h2>
+  <div class="quiz" id="quiz3"></div>
+</section>
+
+<section class="slide lab" data-notes="LAB này dùng trang web thật nên không cần server người dạy. Bước 3.4: đếm số request khi mở một trang báo là bất ngờ thú vị (thường hơn 100).">
+  <div class="kicker">Phần 3 · LAB 3A</div>
+  <h2>🧪 LAB 3A: Soi HTTP của các trang web thật</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="3A1">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Chỉ xem phần header của response</label>
+      <div class="cmd" data-os="mac linux"><span>curl -I https://www.google.com</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -I https://www.google.com</span></div>
+      <div class="expect">Dòng đầu <code>HTTP/2 200</code>, sau đó các header như <code>content-type</code>, <code>date</code>. Không có nội dung trang vì <code>-I</code> chỉ xin header.</div>
+    </div>
+    <div class="step" data-id="3A2">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Gặp mã 301: chuyển từ http sang https</label>
+      <div class="cmd" data-os="mac linux"><span>curl -I http://github.com</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -I http://github.com</span></div>
+      <div class="expect"><code>HTTP/1.1 301 Moved Permanently</code> + <code>Location: https://github.com/</code>: server bảo “mời sang bản HTTPS”. Thêm <code>-L</code> để curl tự đi theo.</div>
+    </div>
+    <div class="step" data-id="3A3">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Gặp mã 404</label>
+      <div class="cmd" data-os="mac linux"><span>curl -I https://github.com/trang-nay-khong-co-that-123</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -I https://github.com/trang-nay-khong-co-that-123</span></div>
+      <div class="expect"><code>HTTP/2 404</code>: server vẫn trả lời bình thường, chỉ là <b>không có trang</b> ở đường dẫn đó (lỗi phía người gửi).</div>
+    </div>
+    <div class="step" data-id="3A4">
+      <label class="sh"><input type="checkbox"><span class="id">3.4</span> Xem trình duyệt gửi những gì (DevTools)</label>
+      <div class="cmd note" data-os="mac linux win"><span>Mở vnexpress.net → F12 (mac: ⌥⌘I) → tab Network → tải lại trang</span></div>
+      <div class="cmd note" data-os="mac linux win"><span>Bấm một dòng bất kỳ → xem Headers: Request Method, Status Code</span></div>
+      <div class="expect">Mở <b>một</b> trang mà có <b>hàng trăm</b> request (ảnh, CSS, quảng cáo…). Thử tìm một request có Status <b>304</b> (dùng lại bản đã lưu trong cache).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Người dạy chiếu terminal của server.py: mỗi lệnh của học viên hiện ngay một dòng với IP máy học viên. Mở trang http://IP:8000 trên máy chiếu để cả lớp thấy sổ ghi chú thay đổi. Windows dùng Invoke-RestMethod cho POST/PUT/DELETE để khỏi rắc rối dấu ngoặc kép.">
+  <div class="kicker">Phần 3 · LAB 3B</div>
+  <h2>🧪 LAB 3B: 4 phương thức vào <em>máy người dạy</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15" style="font-family:var(--mono);font-size:14px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;width:150px;outline:none"></span></div>
+  <div class="steps">
+    <div class="step" data-id="3B1">
+      <label class="sh"><input type="checkbox"><span class="id">3.5</span> <span class="tag t-green">GET</span> Xem sổ ghi chú chung</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i http://__IP__:8000/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i http://__IP__:8000/api/ghi-chu</span></div>
+      <div class="expect"><code>HTTP/1.1 200 OK</code> + danh sách ghi chú dạng JSON. Nhìn màn hình người dạy: có dòng <b>GET</b> kèm IP máy bạn.</div>
+    </div>
+    <div class="step" data-id="3B2">
+      <label class="sh"><input type="checkbox"><span class="id">3.6</span> <span class="tag t-orange">POST</span> Thêm một ghi chú</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i -X POST -H "Content-Type: application/json" -d '{"tac_gia":"Toi","noi_dung":"Xin chao tu curl"}' http://__IP__:8000/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>Invoke-RestMethod -Method Post -Uri http://__IP__:8000/api/ghi-chu -ContentType 'application/json' -Body '{"tac_gia":"Toi","noi_dung":"Xin chao tu PowerShell"}'</span></div>
+      <div class="expect"><code>201 Created</code> + ghi chú mới kèm <b>id</b>. Ghi lại id. Trang web của người dạy bấm GET là thấy ghi chú của bạn.</div>
+    </div>
+    <div class="step" data-id="3B3">
+      <label class="sh"><input type="checkbox"><span class="id">3.7</span> <span class="tag t-blue">PUT</span> Sửa ghi chú của bạn</label>
+      <div class="cmd note" data-os="mac linux win"><span>Thay 2 bằng id bạn nhận được ở bước 3.6</span></div>
+      <div class="cmd" data-os="mac linux"><span>curl -i -X PUT -d '{"noi_dung":"Da sua bang PUT"}' http://__IP__:8000/api/ghi-chu/2</span></div>
+      <div class="cmd" data-os="win"><span>Invoke-RestMethod -Method Put -Uri http://__IP__:8000/api/ghi-chu/2 -ContentType 'application/json' -Body '{"noi_dung":"Da sua bang PUT"}'</span></div>
+      <div class="expect"><code>200 OK</code> + nội dung mới. Chạy lại bước 3.5 để kiểm tra.</div>
+    </div>
+    <div class="step" data-id="3B4">
+      <label class="sh"><input type="checkbox"><span class="id">3.8</span> <span class="tag t-red">DELETE</span> Xoá ghi chú, rồi xoá lần nữa</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i -X DELETE http://__IP__:8000/api/ghi-chu/2</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i -X DELETE http://__IP__:8000/api/ghi-chu/2</span></div>
+      <div class="expect">Lần 1: <code>200 OK</code> <code>{"da_xoa": 2}</code>. Chạy lại lần 2: <code>404 Not Found</code>, vì ghi chú đó không còn.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 3.11 là LAB cả lớp: người dạy chạy tcpdump trên máy mình (lệnh trong KICH-BAN-DEMO.md, Phần 2). Nhắc học viên chỉ dùng mật khẩu giả.">
+  <div class="kicker">Phần 3 · LAB 3C</div>
+  <h2>🧪 LAB 3C: HTTPS: chứng chỉ, bắt tay TLS &amp; nghe lén</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="3C1">
+      <label class="sh"><input type="checkbox"><span class="id">3.9</span> Xem chứng chỉ của một trang thật</label>
+      <div class="cmd note" data-os="mac linux win"><span>Mở https://www.vietcombank.com.vn → bấm biểu tượng 🔒 / ⚙ bên trái thanh địa chỉ → “Kết nối an toàn” → “Chứng chỉ hợp lệ”</span></div>
+      <div class="expect">Ghi lại: chứng chỉ cấp cho <b>tên miền nào</b>, <b>ai cấp</b> (vd DigiCert, Let's Encrypt, GlobalSign…), <b>hết hạn ngày nào</b>.</div>
+    </div>
+    <div class="step" data-id="3C2">
+      <label class="sh"><input type="checkbox"><span class="id">3.10</span> Nhìn bước bắt tay TLS</label>
+      <div class="cmd" data-os="mac linux"><span>curl -v https://www.google.com -o /dev/null</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -v https://www.google.com -o NUL</span></div>
+      <div class="expect">Thứ tự: <code>Trying …:443</code> (TCP) → các dòng <code>TLS handshake</code> / <code>SSL connection using…</code> (thống nhất khoá) → <code>&gt; GET /</code> → <code>&lt; HTTP/2 200</code>. Đúng như slide!</div>
+    </div>
+    <div class="step" data-id="3C3">
+      <label class="sh"><input type="checkbox"><span class="id">3.11</span> Chứng chỉ tự ký của máy người dạy</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i https://__IP__:8443/api/ghi-chu</span></div>
+      <div class="cmd" data-os="mac linux"><span>curl -k -i https://__IP__:8443/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i https://__IP__:8443/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -k -i https://__IP__:8443/api/ghi-chu</span></div>
+      <div class="expect">Lần 1 lỗi <code>SSL certificate problem: self-signed certificate</code>: curl không tin “con dấu tự khắc”. Thêm <code>-k</code> (bỏ qua kiểm tra, <b>chỉ dùng khi thử nghiệm</b>) thì được 200.</div>
+    </div>
+    <div class="step" data-id="3C4">
+      <label class="sh"><input type="checkbox"><span class="id">3.12</span> 👥 Cả lớp: thí nghiệm nghe lén</label>
+      <div class="cmd note" data-os="mac linux win"><span>Mở http://__IP__:8000 → phần “Thí nghiệm nghe lén” → mật khẩu GIẢ → Đăng nhập</span></div>
+      <div class="cmd note" data-os="mac linux win"><span>Làm lại y hệt ở https://__IP__:8443 → nhìn màn hình tcpdump của người dạy</span></div>
+      <div class="expect">Qua HTTP: tcpdump hiện rõ <code>"mat_khau":"…"</code>. Qua HTTPS: <b>không đọc được gì</b>. Server vẫn nhận đúng cả hai lần.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà.">
+  <div class="kicker">Phần 3 · Thử thách về nhà</div>
+  <h2>🏆 4 thử thách Phần 3</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">T3.1</span><b>Săn mã trạng thái</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Dùng <code>curl -I</code> tìm ra trang/đường dẫn trả về mỗi mã: 200, 301 (hoặc 302), 404. Ghi lệnh + dòng đầu tiên của response vào sổ tay.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">200: <code>https://www.google.com</code> · 301: <code>http://github.com</code> · 404: một đường dẫn bịa trên github.com. Bonus: <code>http://neverssl.com</code> là trang hiếm hoi vẫn chạy HTTP thường.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T3.2</span><b>Một vòng CRUD đầy đủ</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Với server của người dạy: tạo 3 ghi chú, sửa 1, xoá 1, rồi GET để chứng minh kết quả. Chụp màn hình từng lệnh và mã trạng thái nhận được.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Mã mong đợi: POST → 201, PUT → 200, DELETE → 200, GET → 200 với đúng 2 ghi chú mới còn lại. CRUD = Create, Read, Update, Delete: 4 thao tác cơ bản của mọi phần mềm quản lý dữ liệu.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T3.3</span><b>Thám tử chứng chỉ</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Xem chứng chỉ của 3 trang: ngân hàng của bạn, shopee.vn, github.com. Lập bảng: ai cấp, hiệu lực từ – đến. Trang nào chứng chỉ ngắn hạn nhất?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Chứng chỉ Let's Encrypt chỉ có hạn 90 ngày nên phải tự động gia hạn: đây là một việc DevOps làm thường xuyên. Chứng chỉ hết hạn → trình duyệt chặn trang → sự cố!</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">T3.4</span><b>Vì sao không đăng nhập ở http://?</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Dựa vào thí nghiệm 3.12, viết 5 câu giải thích cho người thân vì sao không nên đăng nhập trang <code>http://</code> trên Wi-Fi quán cà phê, và ổ khoá 🔒 đảm bảo được gì, không đảm bảo được gì.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">HTTP gửi chữ thường, ai cùng mạng/đứng giữa có thể đọc. HTTPS mã hoá + xác minh server bằng chứng chỉ. Nhưng ổ khoá <b>không</b> chứng minh trang tử tế: trang lừa đảo cũng có thể có HTTPS, vẫn phải xem kỹ tên miền.</div></details></div>
+  </div>
+</section>
+
+<!-- ================= PHẦN 4 ================= -->
+<section class="slide" data-notes="Phần tổng hợp: rèn tư duy chẩn đoán theo thứ tự từ gần tới xa. Đây là kỹ năng quan trọng nhất của DevOps khi trực sự cố.">
+  <div class="kicker">Phần 4 · Tổng hợp</div>
+  <h2>🚨 “Web không vào được”: <em>kiểm tra theo thứ tự nào?</em></h2>
+  <div class="grid4" style="grid-template-columns:repeat(5,1fr)">
+    <div class="card pop" style="--d:.1s"><h3>① Mạng nhà</h3><p class="small"><code>ping</code> gateway<br><span class="muted">Có ra tới router không?</span></p></div>
+    <div class="card pop" style="--d:.3s"><h3>② Internet</h3><p class="small"><code>ping 8.8.8.8</code><br><span class="muted">Có ra Internet không?</span></p></div>
+    <div class="card pop" style="--d:.5s"><h3>③ DNS</h3><p class="small"><code>nslookup tên</code><br><span class="muted">Tên có ra IP không?</span></p></div>
+    <div class="card pop" style="--d:.7s"><h3>④ Port</h3><p class="small"><code>nc -zv tên 443</code><br><span class="muted">Có ai nghe không?</span></p></div>
+    <div class="card pop" style="--d:.9s"><h3>⑤ HTTP</h3><p class="small"><code>curl -I</code><br><span class="muted">Server trả mã gì?</span></p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="analogy rise" style="--d:1.1s">Như dò chênh lệch sổ sách: kiểm tra <b>từ khâu đầu tới khâu cuối</b>, khâu nào lệch thì dừng ở đó, không đoán mò.</div>
+    <div class="card rise" style="--d:1.3s"><p class="small">🛠️ Ghi nhớ: lỗi ở bước nào thì <b>không cần</b> kiểm tra các bước sau. DNS hỏng thì ping IP vẫn được nhưng gõ tên thì không vào được.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Đọc output cùng học viên, hỏi 'bạn sẽ làm gì tiếp theo?' trước khi chọn.">
+  <div class="kicker">Phần 4 · Trắc nghiệm tình huống</div>
+  <h2>🧩 7 tình huống: đọc output, chẩn đoán lỗi</h2>
+  <div class="quiz" id="quiz4"></div>
+</section>
+
+<section class="slide lab" data-notes="Bước 4.2–4.4: người dạy lần lượt (1) tắt server.py bằng Ctrl+C, (2) bật lại, (3) để học viên gọi một IP không tồn tại. Học viên phải tự kết luận lỗi ở bước nào của checklist.">
+  <div class="kicker">Phần 4 · LAB “ca trực”</div>
+  <h2>🧪 LAB 4: Chẩn đoán sự cố như DevOps</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="4A1">
+      <label class="sh"><input type="checkbox"><span class="id">4.1</span> Chạy đủ 5 bước checklist với một trang thật</label>
+      <div class="cmd" data-os="mac linux"><span>ping -c 2 8.8.8.8 && nslookup tiki.vn && nc -zv tiki.vn 443 && curl -I https://tiki.vn</span></div>
+      <div class="cmd" data-os="win"><span>ping 8.8.8.8; nslookup tiki.vn; Test-NetConnection tiki.vn -Port 443; curl.exe -I https://tiki.vn</span></div>
+      <div class="expect">Cả 4 lệnh đều thành công. Ghi kết quả mẫu “khi mọi thứ bình thường” vào sổ tay để so sánh lúc có lỗi.</div>
+    </div>
+    <div class="step" data-id="4A2">
+      <label class="sh"><input type="checkbox"><span class="id">4.2</span> Sự cố 1: người dạy tắt server</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i http://__IP__:8000/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i http://__IP__:8000/api/ghi-chu</span></div>
+      <div class="expect">Báo <code>Connection refused</code> ngay lập tức. Kết luận: máy người dạy <b>vẫn tới được</b> (ping được) nhưng <b>không có chương trình nghe port 8000</b>.</div>
+    </div>
+    <div class="step" data-id="4A3">
+      <label class="sh"><input type="checkbox"><span class="id">4.3</span> Sự cố 2: gọi sai địa chỉ IP</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i --connect-timeout 5 http://192.168.1.254:8000/api/ghi-chu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i --connect-timeout 5 http://192.168.1.254:8000/api/ghi-chu</span></div>
+      <div class="expect">Chờ 5 giây rồi báo <code>timed out</code> (hoặc “No route to host”). Kết luận: không có máy nào trả lời ở IP đó: sai IP, khác mạng, hoặc firewall.</div>
+    </div>
+    <div class="step" data-id="4A4">
+      <label class="sh"><input type="checkbox"><span class="id">4.4</span> Sự cố 3: sai đường dẫn &amp; sai tên miền</label>
+      <div class="cmd" data-os="mac linux"><span>curl -i http://__IP__:8000/api/ghichu</span></div>
+      <div class="cmd" data-os="mac linux"><span>curl -I https://tiki-khong-co.vn</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -i http://__IP__:8000/api/ghichu</span></div>
+      <div class="cmd" data-os="win"><span>curl.exe -I https://tiki-khong-co.vn</span></div>
+      <div class="expect">Lệnh 1: <code>404</code>: server <b>có</b> trả lời, chỉ là sai đường dẫn (thiếu dấu “-”). Lệnh 2: <code>Could not resolve host</code>: lỗi ở <b>DNS</b>, chưa hề kết nối.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TỔNG KẾT ============ -->
+<section class="slide" data-notes="Chốt buổi: xem tiến độ LAB. Bước nào chưa tick thì giao làm ở nhà. Buổi sau học viên trình bày Sổ tay mạng.">
+  <div class="kicker">Tổng kết</div>
+  <h2>✅ Bạn đã tự tay làm được</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s;border-color:#38d5f066"><h3>📦 Phần 1</h3><p class="small">Tìm IP, mask, gateway, IP public · ping · MTU · tính subnet</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="1" style="color:var(--green)">0</b>/8</p></div>
+    <div class="card pop" style="--d:.15s;border-color:#ffb54766"><h3>📡 Phần 2</h3><p class="small">arp · traceroute · NAT · nslookup · port open/refused/timeout · DNS UDP/TCP</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="2" style="color:var(--green)">0</b>/12</p></div>
+    <div class="card pop" style="--d:.25s;border-color:#a78bfa66"><h3>🌐 Phần 3</h3><p class="small">curl -I/-v/-k · 301/404 · GET/POST/PUT/DELETE · chứng chỉ · nghe lén</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="3" style="color:var(--green)">0</b>/12</p></div>
+    <div class="card pop" style="--d:.35s;border-color:#ff6b6b66"><h3>🚨 Phần 4</h3><p class="small">Checklist 5 bước · phân biệt refused / timeout / 404 / lỗi DNS</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="4" style="color:var(--green)">0</b>/4</p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card rise" style="--d:.5s;border-color:var(--orange)"><h3>📒 Nộp “Sổ tay mạng”</h3><p class="small">• Hồ sơ mạng máy bạn (LAB 1A) + sơ đồ mạng nhà (T1.2)<br>• Bảng traceroute (T2.1) + bảng DNS (T2.2)<br>• Ảnh chụp đủ vòng GET/POST/PUT/DELETE (T3.2)<br>• Checklist “web không vào được” viết bằng lời của bạn</p></div>
+    <div class="card rise" style="--d:.7s"><h3>🔜 Tiếp theo</h3><p class="small"><b>Bài 02: DNS, Port, TCP &amp; UDP chuyên sâu</b>: đào sâu những lệnh hôm nay: cây DNS, TTL, đọc output <code>dig</code>, vòng đời kết nối TCP, Wireshark.</p></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20M%E1%BB%A5c%20l%E1%BB%A5c.html" title="Mục lục series">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="win">🪟</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai01-ontap';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS(store.get('devops-os', /Win/i.test(navigator.platform) ? 'win' : /Mac/i.test(navigator.platform) ? 'mac' : 'linux'));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+/* ======================================================================
+   RIÊNG CỦA BÀI: IP người dạy, luyện subnet, tiến độ tổng, trắc nghiệm
+   ====================================================================== */
+
+/* ---------- IP người dạy: tự thay __IP__ trong các lệnh ---------- */
+$$('.cmd span').forEach(s => { if (s.textContent.includes('__IP__')) s.dataset.tpl = s.textContent; });
+function applyIP(ip){
+  const v = (ip || '').trim();
+  $$('.ipbox').forEach(b => { if (b.value !== v) b.value = v; b.classList.toggle('empty', !v); });
+  $$('.cmd span[data-tpl]').forEach(s => { s.textContent = s.dataset.tpl.replace(/__IP__/g, v || 'IP-NGUOI-DAY'); });
+  store.set('devops-teacher-ip', v);
+}
+$$('.ipbox').forEach(b => b.addEventListener('input', () => applyIP(b.value)));
+applyIP(store.get('devops-teacher-ip', ''));
+
+/* ---------- Tiến độ LAB theo phần (slide tổng kết) ---------- */
+function refreshProg(){
+  $$('.prog').forEach(el => {
+    const pre = el.dataset.pre;
+    el.textContent = $$('.step').filter(s => s.dataset.id.startsWith(pre) && labDone[s.dataset.id]).length;
+  });
+}
+$$('.step input[type=checkbox]').forEach(cb => cb.addEventListener('change', refreshProg));
+refreshProg();
+
+/* ---------- Luyện tính subnet ---------- */
+const ipStr = u => [u >>> 24, (u >>> 16) & 255, (u >>> 8) & 255, u & 255].join('.');
+const ipNum = s => { const p = String(s).trim().split('.'); if (p.length !== 4 || p.some(x => !/^\d{1,3}$/.test(x) || +x > 255)) return null; return ((+p[0] << 24) | (+p[1] << 16) | (+p[2] << 8) | +p[3]) >>> 0; };
+const fmt = n => n.toLocaleString('vi-VN');
+let SN = null, snTried = 0, snScore = 0, snStreak = 0, snAnswered = false;
+function snNew(){
+  const prefixes = [8, 16, 20, 22, 23, 24, 24, 25, 26, 26, 27, 28, 28, 29, 30];
+  const pre = prefixes[Math.random() * prefixes.length | 0];
+  const r = n => Math.random() * n | 0;
+  const bases = [() => [10, r(256), r(256), 1 + r(254)], () => [172, 16 + r(16), r(256), 1 + r(254)], () => [192, 168, r(256), 1 + r(254)]];
+  const o = bases[r(3)]();
+  const ip = ((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]) >>> 0;
+  const mask = (0xFFFFFFFF << (32 - pre)) >>> 0;
+  const net = (ip & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+  SN = { ip, pre, net, bc, hosts: Math.pow(2, 32 - pre) - 2 };
+  $('#snQ').textContent = ipStr(ip) + '/' + pre;
+  ['#snA1', '#snA2', '#snA3'].forEach(k => { $(k).value = ''; $(k).className = ''; });
+  $('#snRes').innerHTML = ''; snAnswered = false;
+  $('#snHow').innerHTML = '<h3>💡 Cách giải</h3><p class="small muted">Bấm “Xem cách giải” sau khi đã tự làm.</p>';
+}
+function snCheck(){
+  if (!SN) return;
+  const a1 = ipNum($('#snA1').value), a2 = ipNum($('#snA2').value), a3 = parseInt(String($('#snA3').value).replace(/[.,\s]/g, ''), 10);
+  const ok = [a1 === SN.net, a2 === SN.bc, a3 === SN.hosts];
+  ['#snA1', '#snA2', '#snA3'].forEach((k, i) => $(k).className = ok[i] ? 'ok' : 'no');
+  const all = ok.every(Boolean);
+  if (!snAnswered){ snTried++; if (all){ snScore++; snStreak++; } else snStreak = 0; snAnswered = true; }
+  $('#snTried').textContent = snTried; $('#snScore').textContent = snScore; $('#snStreak').textContent = snStreak;
+  $('#snRes').innerHTML = all ? '<span class="tag t-green">🎉 Đúng cả 3!</span> Bấm “Câu mới” để luyện tiếp.' : '<span class="tag t-red">Chưa đúng hết</span> Ô đỏ là ô sai. Thử lại hoặc bấm “Xem cách giải”.';
+}
+function snHow(){
+  if (!SN) return;
+  const { ip, pre, net, bc, hosts } = SN;
+  const oi = Math.min(3, Math.floor(pre / 8));          // octet bị chia
+  const bitsInOct = pre - oi * 8;
+  const block = Math.pow(2, 8 - bitsInOct);
+  const oct = n => (n >>> (24 - 8 * oi)) & 255;
+  const v = oct(ip), start = oct(net);
+  let html = `<h3>💡 Cách giải ${ipStr(ip)}/${pre}</h3>`;
+  html += `<p>① Tổng địa chỉ = 2^(32 − ${pre}) = <b>${fmt(hosts + 2)}</b> → dùng được = ${fmt(hosts + 2)} − 2 = <b style="color:var(--green)">${fmt(hosts)}</b> (trừ địa chỉ mạng và broadcast).</p>`;
+  if (pre % 8 === 0){
+    html += `<p>② /${pre} chia đúng ranh giới octet: giữ nguyên ${pre / 8} số đầu, phần còn lại = 0 (mạng) hoặc 255 (broadcast).</p>`;
+  } else {
+    html += `<p>② /${pre} cắt vào <b>số thứ ${oi + 1}</b> (${v}). Trong số này có ${bitsInOct} bit mạng → <b>kích thước khối = 2^(8 − ${bitsInOct}) = ${block}</b>.</p>`;
+    const ks = []; for (let k = 0; k < 256 && ks.length < 5; k += block) ks.push(k);
+    html += `<p>③ Các khối: ${ks.join(', ')}${256 / block > 5 ? '…' : ''} Khối chứa ${v} bắt đầu từ <b>${start}</b> (vì ${start} ≤ ${v} &lt; ${start + block}).</p>`;
+  }
+  html += `<p>${pre % 8 === 0 ? '③' : '④'} Địa chỉ mạng = <b style="color:var(--cyan)">${ipStr(net)}</b> · broadcast = <b style="color:var(--cyan)">${ipStr(bc)}</b> (địa chỉ ngay trước khối tiếp theo).</p>`;
+  html += `<p class="muted">Dải cấp cho máy: ${ipStr(net + 1)} → ${ipStr(bc - 1)}</p>`;
+  $('#snHow').innerHTML = html;
+}
+$('#snCheck').onclick = snCheck; $('#snShow').onclick = snHow; $('#snNext').onclick = snNew;
+['#snA1', '#snA2', '#snA3'].forEach(k => $(k).addEventListener('keydown', e => { if (e.key === 'Enter') snCheck(); }));
+snNew();
+
+/* ---------- Trắc nghiệm Phần 1 ---------- */
+makeQuiz($('#quiz1'), [
+  { q:'Vì sao một file lớn phải được cắt thành nhiều <b>gói tin</b> nhỏ trước khi gửi?', o:['Để mã hoá file','Để nhiều người chia sẻ đường truyền, và nếu lỗi chỉ cần gửi lại phần hỏng','Để file nhẹ hơn trên ổ cứng','Vì router chỉ đọc được chữ'], a:1, e:'Gói nhỏ giúp đường truyền dùng chung công bằng, đi được nhiều đường khác nhau, và mất gói nào chỉ gửi lại gói đó.' },
+  { q:'Thông tin nào <b>KHÔNG</b> nằm trong header của gói tin?', o:['IP người gửi','IP người nhận','Số thứ tự gói','Mật khẩu Wi-Fi nhà bạn'], a:3, e:'Header giống phần ghi ngoài phong bì: gửi từ ai, tới ai, thứ tự. Mật khẩu Wi-Fi không đi theo gói tin.' },
+  { q:'Địa chỉ IPv4 nào <b>hợp lệ</b>?', o:['10.256.1.1','172.16.0.300','192.168.0.254','192.168.1'], a:2, e:'IPv4 có đúng 4 số, mỗi số 0–255. 256 và 300 vượt quá 255; “192.168.1” chỉ có 3 số.' },
+  { q:'Địa chỉ nào là IP <b>private</b>?', o:['172.20.5.9','172.32.1.1','8.8.4.4','11.0.0.1'], a:0, e:'Dải private: 10.x.x.x, 172.16.x.x → 172.31.x.x, 192.168.x.x. 172.32 nằm ngoài dải 172.16–31.' },
+  { q:'Hai lệnh cho hai kết quả khác nhau. Vì sao?', c:'$ ipconfig getifaddr en0\n192.168.1.23\n$ curl ifconfig.me\n113.161.45.10', o:['Một trong hai lệnh bị lỗi','Một là IP trong mạng nhà (private), một là IP router dùng ra Internet (public)','Máy có hai card mạng','Do DNS trả sai'], a:1, e:'IP private chỉ có nghĩa trong mạng nhà. Khi ra Internet, router đổi sang IP public (NAT), nên trang ifconfig.me thấy IP public.' },
+  { q:'Kết quả ping này cho biết điều gì?', c:'4 packets transmitted, 4 received, 0.0% packet loss\nround-trip min/avg/max = 23.1/25.4/28.0 ms', o:['Mất mạng hoàn toàn','Gửi 4 gói, nhận đủ 4, trung bình khoảng 25 ms mỗi vòng','Có 25 gói bị mất','Máy kia đang tắt'], a:1, e:'0% packet loss = không mất gói nào. avg 25.4 ms = thời gian trung bình gói đi và về.' },
+  { q:'Mạng <code>192.168.1.0/24</code> có <b>tổng cộng</b> bao nhiêu địa chỉ?', o:['24','254','256','255'], a:2, e:'2^(32 − 24) = 256 địa chỉ (từ .0 tới .255). Trong đó 254 địa chỉ cấp được cho máy.' },
+  { q:'Một subnet <code>/26</code> có bao nhiêu địa chỉ <b>dùng được cho máy</b>?', o:['64','62','32','30'], a:1, e:'2^(32 − 26) = 64 địa chỉ, trừ địa chỉ mạng và broadcast → 62.' },
+  { q:'Địa chỉ <code>192.168.1.130/25</code> thuộc mạng nào?', o:['192.168.1.0','192.168.1.128','192.168.1.130','192.168.0.0'], a:1, e:'/25 → khối 128: các mạng là .0 và .128. 130 ≥ 128 nên thuộc mạng 192.168.1.128 (broadcast .255).' },
+  { q:'Máy A <code>192.168.1.10/24</code> và máy B <code>192.168.2.10/24</code>. Hai máy có cùng mạng không?', o:['Có, vì cùng bắt đầu bằng 192.168','Không: khác mạng, muốn nói chuyện phải đi qua router','Có nếu cùng Wi-Fi','Không bao giờ nói chuyện được'], a:1, e:'Với /24, ba số đầu là mã mạng: 192.168.1 khác 192.168.2. Khác mạng vẫn liên lạc được, nhưng phải qua router (gateway).' },
+  { q:'Trên macOS, lệnh <code>ifconfig</code> hiện <code>netmask 0xffffff00</code>. Đây là mạng /mấy?', o:['/8','/16','/24','/32'], a:2, e:'ff ff ff 00 = 255.255.255.0 = 24 bit 1 → /24.' }
+]);
+
+/* ---------- Trắc nghiệm Phần 2 ---------- */
+makeQuiz($('#quiz2'), [
+  { q:'Khác nhau chính giữa <b>switch</b> và <b>router</b>?', o:['Switch nhanh hơn','Switch nối máy cùng mạng; router nối các mạng khác nhau và chọn đường','Router chỉ dùng cho Wi-Fi','Không khác gì'], a:1, e:'Switch như văn thư chuyển hồ sơ giữa các phòng; router như bưu cục chuyển thư sang tỉnh khác.' },
+  { q:'<b>Default gateway</b> trên máy ở nhà thường là thiết bị nào?', o:['Máy in','Router Wi-Fi nhà bạn','Server của Google','DNS 8.8.8.8'], a:1, e:'Gateway là “cửa ra” mặc định: gói tin đi tới mạng khác đều gửi cho router trước.' },
+  { q:'Dòng đầu tiên của traceroute là gì?', c:'$ traceroute google.com\n 1  192.168.1.1   2.103 ms\n 2  100.84.0.1    6.871 ms\n 3  * * *', o:['Server của Google','Router nhà bạn (gateway)','DNS server','Máy của bạn'], a:1, e:'Hop 1 luôn là router đầu tiên gói tin gặp, chính là gateway nhà bạn.' },
+  { q:'Trong traceroute có dòng <code>* * *</code>. Nghĩa là gì?', o:['Mất mạng hoàn toàn','Router ở bước đó không trả lời gói thăm dò (thường do chặn), chưa chắc có lỗi','Đã tới đích','DNS lỗi'], a:1, e:'Nhiều router được cấu hình không trả lời traceroute. Nếu các dòng sau vẫn có kết quả thì đường đi vẫn thông.' },
+  { q:'<b>NAT</b> trên router làm gì?', o:['Tăng tốc Wi-Fi','Đổi IP private thành IP public khi ra Internet và nhớ để trả về đúng máy','Chặn virus','Tra tên miền'], a:1, e:'Nhờ NAT, cả nhà dùng chung một IP public mà dữ liệu vẫn về đúng từng máy.' },
+  { q:'Lệnh <code>arp -a</code> cho bạn thấy gì?', o:['Các trang web đã vào','Các cặp IP ↔ địa chỉ MAC của thiết bị cùng mạng LAN','Mật khẩu Wi-Fi','Các port đang mở'], a:1, e:'ARP là bảng tra “IP này là thiết bị có MAC nào” để giao hàng trong cùng mạng.' },
+  { q:'Trong output này, dòng <code>Server: 192.168.1.1</code> nghĩa là?', c:'$ nslookup google.com\nServer:   192.168.1.1\nAddress:  192.168.1.1#53\n\nNon-authoritative answer:\nName:     google.com\nAddress:  142.250.199.78', o:['Google có IP 192.168.1.1','Máy bạn đang hỏi DNS qua router nhà mình (port 53)','Router bị lỗi','Đây là IP public của bạn'], a:1, e:'Server/Address = DNS server đã trả lời (#53 là port 53). Phần dưới mới là kết quả: google.com = 142.250.199.78.' },
+  { q:'<code>nslookup tenmien-sai.vn</code> báo <code>NXDOMAIN</code>. Nghĩa là?', o:['Mạng bị mất','Tên miền không tồn tại (hoặc gõ sai)','Server web bị lỗi 500','Port 443 bị chặn'], a:1, e:'NXDOMAIN = Non-Existent Domain: DNS khẳng định không có tên này.' },
+  { q:'Một server chạy cùng lúc web và database. Máy khác phân biệt muốn gọi dịch vụ nào bằng gì?', o:['Địa chỉ MAC','Số port','Tên máy tính','Subnet mask'], a:1, e:'Cùng một IP, mỗi dịch vụ “ngồi” một port: web 443, PostgreSQL 5432… Viết gộp là IP:port.' },
+  { q:'<code>nc -zv 10.0.0.5 8080</code> báo <b>Connection refused</b> ngay lập tức. Kết luận?', o:['Firewall chặn port 8080','Máy 10.0.0.5 tới được, nhưng không có chương trình nào nghe port 8080','Sai IP','DNS lỗi'], a:1, e:'Refused = máy đích trả lời “không có ai ở quầy này” ngay. Bị firewall chặn thì thường là timeout (phải chờ).' },
+  { q:'Ứng dụng nào hợp với <b>UDP</b> nhất?', o:['Chuyển khoản ngân hàng','Tải file cài đặt','Gọi video trực tuyến','Gửi email'], a:2, e:'Video cần độ trễ thấp; mất vài gói chỉ giật nhẹ, còn chờ gửi lại sẽ đứng hình.' },
+  { q:'Thứ tự đúng của <b>bắt tay 3 bước</b> TCP?', o:['ACK → SYN → SYN-ACK','SYN → SYN-ACK → ACK','SYN → ACK → FIN','SYN-ACK → SYN → ACK'], a:1, e:'Client: SYN (“kết nối nhé?”) → Server: SYN-ACK (“OK”) → Client: ACK (“bắt đầu”).' },
+  { q:'<code>dig +tcp google.com</code> vẫn trả kết quả bình thường. Điều này cho thấy?', o:['DNS chỉ chạy trên TCP','DNS dùng UDP 53 là chính nhưng cũng chạy được qua TCP 53','Lệnh dig bị lỗi','google.com không có DNS'], a:1, e:'Truy vấn thường dùng UDP cho nhanh; khi câu trả lời lớn (hoặc bị yêu cầu) thì dùng TCP.' }
+]);
+
+/* ---------- Trắc nghiệm Phần 3 ---------- */
+makeQuiz($('#quiz3'), [
+  { q:'Muốn <b>lấy</b> danh sách ghi chú về xem, dùng phương thức nào?', o:['POST','GET','DELETE','PUT'], a:1, e:'GET = xem sổ: chỉ lấy dữ liệu về, không làm thay đổi gì trên server.' },
+  { q:'Tạo ghi chú mới thành công bằng POST, server thường trả mã nào?', o:['200 OK','201 Created','204 No Content','301 Moved'], a:1, e:'201 Created = đã tạo mới. Server demo cũng trả 201 kèm ghi chú vừa tạo (có id).' },
+  { q:'Muốn sửa nội dung ghi chú <b>số 3</b>, request đúng là?', o:['GET /api/ghi-chu/3','POST /api/ghi-chu','PUT /api/ghi-chu/3','DELETE /api/ghi-chu/3'], a:2, e:'PUT = điều chỉnh một bản ghi đã có, đường dẫn chỉ rõ bản ghi nào (/3).' },
+  { q:'Dòng đầu của response là gì?', c:'$ curl -i http://192.168.1.15:8000/api/ghi-chu/99\nHTTP/1.1 404 Not Found\n{"loi": "Không có ghi chú số 99"}', o:['Server bị lỗi','Server trả lời bình thường, nhưng không có tài nguyên ở đường dẫn đó','Mất kết nối','Sai mật khẩu'], a:1, e:'404 thuộc nhóm 4xx: lỗi phía người gửi (đường dẫn/id không tồn tại). Server vẫn đang chạy tốt.' },
+  { q:'Đọc output này: chuyện gì xảy ra?', c:'$ curl -I http://github.com\nHTTP/1.1 301 Moved Permanently\nLocation: https://github.com/', o:['Trang bị xoá','Server chuyển hướng sang bản HTTPS','Bị chặn truy cập','Lỗi server'], a:1, e:'3xx = chuyển hướng; header Location cho biết địa chỉ mới. Trình duyệt tự đi theo, curl cần thêm -L.' },
+  { q:'Khác nhau giữa <b>401</b> và <b>403</b>?', o:['Giống nhau','401: chưa xác thực (chưa xuất trình thẻ). 403: đã biết bạn là ai nhưng không có quyền','401 là lỗi server, 403 là lỗi mạng','403 là thành công'], a:1, e:'Như vào kho lưu trữ: 401 = chưa đưa thẻ nhân viên; 403 = có thẻ nhưng không thuộc bộ phận được vào.' },
+  { q:'Web báo <b>502 Bad Gateway</b>. Lỗi thường nằm ở đâu?', o:['Máy người dùng','Phía server: máy đứng giữa (proxy) không nhận được phản hồi từ app phía sau','Bàn phím','DNS'], a:1, e:'5xx là lỗi phía server; 502 nghĩa là proxy (vd Nginx) còn sống nhưng app phía sau chết hoặc sai port.' },
+  { q:'HTTPS khác HTTP ở điểm nào?', o:['Chỉ khác số port','Mã hoá dữ liệu (TLS) và xác minh server bằng chứng chỉ, mặc định port 443','Nhanh hơn gấp đôi','Không cần server'], a:1, e:'HTTPS = HTTP + TLS: mã hoá đường truyền + chứng chỉ chứng minh “đúng là trang này”.' },
+  { q:'Trong thí nghiệm nghe lén, tcpdump đọc được mật khẩu ở port 8000 mà không đọc được ở port 8443. Vì sao?', o:['Port 8443 nhanh quá nên không bắt kịp','8443 là HTTPS: dữ liệu bị mã hoá trước khi lên đường truyền','tcpdump bị lỗi','Mật khẩu không được gửi qua 8443'], a:1, e:'Server vẫn nhận mật khẩu ở cả hai cổng, nhưng qua HTTPS, người ở giữa chỉ thấy dữ liệu đã mã hoá.' },
+  { q:'Lệnh <code>curl -k</code> dùng khi nào?', o:['Luôn luôn nên dùng','Khi thử nghiệm với chứng chỉ tự ký: bỏ qua kiểm tra chứng chỉ, không dùng với trang thật','Để tăng tốc','Để mã hoá mạnh hơn'], a:1, e:'-k tắt bước kiểm tra chứng chỉ, chỉ để test (như server demo). Với trang thật, tắt kiểm tra là mở cửa cho giả mạo.' },
+  { q:'Trang có ổ khoá 🔒 thì chắc chắn là trang <b>đáng tin</b>?', o:['Đúng','Sai: ổ khoá chỉ cho biết đường truyền được mã hoá, trang lừa đảo cũng có thể có HTTPS','Đúng nếu là trang .vn','Đúng nếu có hình ngân hàng'], a:1, e:'Luôn kiểm tra kỹ tên miền. HTTPS bảo vệ đường truyền, không bảo đảm người ở đầu bên kia tử tế.' },
+  { q:'Vì sao không nên gửi mật khẩu bằng GET dạng <code>/login?user=a&amp;pass=123</code>?', o:['GET không gửi được chữ số','Tham số nằm trên URL nên bị lưu ở lịch sử trình duyệt và log server','GET chậm hơn POST','Server không đọc được GET'], a:1, e:'Dữ liệu nhạy cảm gửi trong body của POST (và qua HTTPS), không đặt trên URL.' }
+]);
+
+/* ---------- Trắc nghiệm Phần 4: tình huống ---------- */
+makeQuiz($('#quiz4'), [
+  { q:'Học viên báo “không vào được web nào”. Kết quả kiểm tra:', c:'$ ping -c 2 192.168.1.1\nRequest timeout for icmp_seq 0\nRequest timeout for icmp_seq 1\n$ ping -c 2 8.8.8.8\nRequest timeout for icmp_seq 0', o:['DNS bị lỗi','Máy không tới được cả router: kiểm tra Wi-Fi/cáp trước','Server Google bị sập','Sai port'], a:1, e:'Bước ① (gateway) đã hỏng thì mọi bước sau đều hỏng theo. Kiểm tra kết nối Wi-Fi, cáp mạng.' },
+  { q:'Kết quả này cho thấy lỗi ở đâu?', c:'$ ping -c 2 8.8.8.8\n64 bytes from 8.8.8.8: time=24.3 ms\n$ nslookup shopee.vn\n;; connection timed out; no servers could be reached', o:['Mất Internet','Internet vẫn có, nhưng DNS server không trả lời: thử đổi DNS (vd 8.8.8.8)','Shopee bị sập','Firewall chặn port 443'], a:1, e:'Ping IP được = ra Internet bình thường. Không phân giải được tên = lỗi DNS. Thử nslookup shopee.vn 8.8.8.8.' },
+  { q:'Gọi server demo của người dạy:', c:'$ curl -i http://192.168.1.15:8000/api/ghi-chu\ncurl: (7) Failed to connect to 192.168.1.15 port 8000: Connection refused', o:['Sai IP','Máy người dạy tới được, nhưng server.py chưa chạy / đã tắt','Lỗi DNS','Lỗi 404'], a:1, e:'Refused đến ngay = máy đích có trả lời nhưng không có chương trình nghe port 8000.' },
+  { q:'Gọi server demo nhưng chờ rất lâu:', c:'$ curl -i --connect-timeout 5 http://192.168.1.51:8000/api/ghi-chu\ncurl: (28) Connection timed out after 5001 milliseconds', o:['server.py chưa chạy','Không có ai trả lời: sai IP, khác Wi-Fi, hoặc firewall máy người dạy chặn','Sai đường dẫn','Thiếu header'], a:1, e:'Timeout = không có phản hồi nào. Kiểm tra lại IP, cùng mạng Wi-Fi chưa, firewall có cho Python nhận kết nối không.' },
+  { q:'Nhận được response này. Lỗi gì?', c:'$ curl -i http://192.168.1.15:8000/api/ghichu\nHTTP/1.1 404 Not Found\n{"loi": "Không tìm thấy"}', o:['Server chết','Server chạy tốt, chỉ là sai đường dẫn (đúng là /api/ghi-chu)','Mạng chậm','Lỗi chứng chỉ'], a:1, e:'Có response HTTP = mạng, port, server đều ổn. 404 = sai đường dẫn.' },
+  { q:'Gọi bản HTTPS của server demo:', c:'$ curl https://192.168.1.15:8443/api/ghi-chu\ncurl: (60) SSL certificate problem: self-signed certificate', o:['Server bị hack','Chứng chỉ tự ký nên curl không tin: khi thử nghiệm thì dùng -k, trang thật thì cần chứng chỉ do tổ chức uy tín cấp','Sai port','DNS lỗi'], a:1, e:'Kết nối đã tới server; chỉ là bước kiểm tra chứng chỉ thất bại. Khi đi làm, DevOps cài chứng chỉ thật (vd Let\'s Encrypt).' },
+  { q:'Đồng nghiệp gửi output này:', c:'$ curl -I https://shop-cong-ty.vn\ncurl: (6) Could not resolve host: shop-cong-ty.vn', o:['Server trả lỗi 500','Lỗi ở bước DNS: tên miền chưa phân giải được, chưa hề kết nối tới server','Port 443 bị chặn','Thiếu -k'], a:1, e:'“Could not resolve host” = dừng ở bước ③ (DNS). Kiểm tra tiếp bằng nslookup: gõ sai tên? chưa tạo bản ghi?' }
+], { last:true, pass:5 });
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

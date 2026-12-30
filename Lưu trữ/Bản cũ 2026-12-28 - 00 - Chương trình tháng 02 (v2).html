@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương trình Tháng 2 — Series DevOps từ con số 0 (bản nháp để review)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1f;--panel:#121a33;--panel2:#18223f;--line:#26335c;--ink:#e9edf8;--muted:#97a3c6;--blue:#4f8cff;--green:#2ecc9a;--orange:#ffb547;--red:#ff6b6b;--purple:#a78bfa;--cyan:#38d5f0;
+--font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);min-height:100vh;background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg);padding:48px 24px 80px}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+h1{font-size:52px;font-weight:800;line-height:1.08;margin:8px 0 12px;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:24px;margin:40px 0 14px}
+h3{font-size:18px;margin-bottom:6px}
+p,li{font-size:15.5px;line-height:1.6;color:#d5dbef}
+b{color:#fff}
+code{font-family:var(--mono);font-size:.88em;color:var(--cyan);background:#0d1430;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.sub{font-size:19px;color:#c8d2f0;max-width:860px;line-height:1.55}
+.draft{display:inline-block;margin-top:14px;background:#ffb54722;color:var(--orange);border:1px solid #ffb54766;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid4,.grid2{grid-template-columns:1fr 1fr}}
+.stat .n{font-size:34px;font-weight:800;color:var(--cyan)}
+.stat p{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ok{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.up{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.new{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.week{margin-bottom:18px;border-radius:18px;border:1px solid var(--line);overflow:hidden;opacity:0;animation:rise .6s both}
+.whead{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel2)}
+.wno{font-family:var(--mono);font-weight:800;font-size:14px;border-radius:10px;padding:6px 10px;color:#06202a}
+.whead h3{margin:0;font-size:20px}
+.whead .goal{margin-left:auto;font-size:14px;color:var(--muted);max-width:520px;text-align:right}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:top;line-height:1.5}
+th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;background:#101731}
+td.b{font-family:var(--mono);color:var(--cyan);font-weight:700;white-space:nowrap}
+td small{color:var(--muted)}
+.hw{padding:10px 20px;background:#0f1630;border-top:1px solid var(--line);font-size:14px;color:#cfd6ee}
+.hw b{color:var(--orange)}
+.note{background:#ffb5470f;border-left:4px solid var(--orange);border-radius:0 14px 14px 0;padding:16px 20px}
+.note li{margin:4px 0 4px 18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin:0 0 18px;padding:12px 16px;border:1px solid #2ecc9a88;background:#2ecc9a14;border-radius:12px;font-size:15px">📁 <b>Cập nhật 28/12:</b> mỗi bài giờ là <b>một file</b> (lý thuyết + trắc nghiệm + LAB), đánh số theo thứ tự học. Mở <a href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" style="color:#38d5f0">00 - Bắt đầu ở đây</a> để xem danh sách và bài đang học. Cột “Tài liệu” bên dưới là tên cũ lúc lên kế hoạch. <br>✂️ <b>Rút gọn 28/12:</b> Bài 03 bỏ uname, uptime, free, df, history (để học sau). Bài 04 chỉ còn các phòng /, /home, /root, /etc, /var/log, /tmp và các lệnh cat, head, tail, mkdir, touch, cp, mv, rm, nano, grep; bỏ less, wc, find, /opt, /usr/bin, /proc. Không dùng tuỳ chọn thừa (mkdir -p, ls -la…). Bảng bên dưới là kế hoạch gốc.</div>
+  <div class="kicker">Series DevOps từ con số 0 · Danh mục chương trình</div>
+  <h1>Tháng 2: Linux cơ bản<br>làm quen trước, chưa cần sâu</h1>
+  <p class="sub">Mục tiêu duy nhất của tháng này: học viên <b>không còn sợ màn hình đen</b>. Tự cài được Linux, biết mình đang đứng ở đâu trong cây thư mục, hiểu <b>user thường khác root/sudo</b> thế nào, đọc được quyền <code>-rw-r--r--</code>, và dùng thành thạo khoảng <b>40 lệnh cơ bản</b>.</p>
+  <span class="draft">📝 Bản nháp v2 để người dạy review: đã bỏ phần Bash scripting chuyên sâu</span>
+
+  <h2>📊 Tổng quan</h2>
+  <div class="grid4">
+    <div class="card stat"><div class="n">Tuần 05–08</div><p>12 buổi (B13–B24) · mỗi buổi ~90 phút</p></div>
+    <div class="card stat"><div class="n">4 bài</div><p>Cài Linux · Thư mục &amp; file · User &amp; quyền · Phần mềm &amp; tiến trình</p></div>
+    <div class="card stat"><div class="n">~40 lệnh</div><p>Học viên tự làm “sổ tay lệnh” của riêng mình</p></div>
+    <div class="card stat"><div class="n">0 script</div><p>Chưa học Bash scripting: để dành cho giai đoạn sau</p></div>
+  </div>
+
+  <h2>🗓️ Lịch theo tuần</h2>
+  <div class="legend"><span><span class="tag ok">✅ Đã có</span> dùng ngay</span><span><span class="tag up">🔄 Nâng cấp</span> đã có, cần bổ sung</span><span><span class="tag new">🆕 Cần soạn</span> bài mới</span></div>
+
+  <!-- TUẦN 05 -->
+  <div class="week" style="animation-delay:.05s">
+    <div class="whead"><span class="wno" style="background:var(--green)">TUẦN 05</span><h3>💿 Bài 03: Linux là gì &amp; cài Linux</h3><span class="goal">Có một máy Linux của riêng mình và mở được Terminal</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:28%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B13</td><td><b>Linux là gì · Cài Linux</b><br><small>nhân Linux và bản phân phối (Ubuntu); desktop vs server; 3 cách có Linux: máy ảo, WSL (Windows), máy chủ thuê</small></td><td>Người dạy cài Ubuntu trong máy ảo ngay trước lớp, từ lúc tải file cài tới lúc đăng nhập lần đầu</td><td>Quiz 8 câu · LAB: học viên tự cài Ubuntu (Multipass/UTM trên Mac, WSL trên Windows), kiểm tra bằng <code>cat /etc/os-release</code></td><td rowspan="3"><span class="tag ok">✅</span> <code>Nhập môn 3</code> (Hệ điều hành &amp; Linux) để ôn<br><span class="tag new">🆕</span> <code>Tuần 05 - Bài 03</code></td></tr>
+      <tr><td class="b">B14</td><td><b>Terminal &amp; cấu trúc một câu lệnh</b><br><small>lệnh + tuỳ chọn + đối số; <code>man</code>, <code>--help</code>; phím Tab, mũi tên ↑, <code>Ctrl+C</code>, <code>clear</code>, <code>history</code></small></td><td>Cùng một việc (tạo 10 thư mục) làm bằng chuột và bằng 1 lệnh → bấm giờ so sánh</td><td>Quiz 8 câu · LAB: tra cứu 5 lệnh bằng <code>man</code>/<code>--help</code>, luyện Tab và lịch sử lệnh</td></tr>
+      <tr><td class="b">B15</td><td><b>Điều khiển Linux từ xa bằng SSH</b><br><small>nối lại Bài 02: SSH chạy port 22; <code>ssh user@ip</code>; <code>exit</code>; thông báo “fingerprint” lần đầu</small></td><td>Học viên SSH từ máy mình vào máy Linux của người dạy; người dạy thấy ai đang đăng nhập bằng lệnh <code>who</code></td><td>Quiz 6 câu · LAB: SSH vào máy ảo của chính mình và máy người dạy</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 05:</b> mỗi ngày mở Linux 15 phút, gõ lại các lệnh đã học · bắt đầu “Sổ tay lệnh Linux” (lệnh · ý nghĩa · ví dụ).</div>
+  </div>
+
+  <!-- TUẦN 06 -->
+  <div class="week" style="animation-delay:.15s">
+    <div class="whead"><span class="wno" style="background:var(--cyan)">TUẦN 06</span><h3>🗂️ Bài 04: Hệ thống thư mục &amp; làm việc với file</h3><span class="goal">Biết mình đang ở đâu, cái gì nằm ở đâu</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:28%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B16</td><td><b>Cây thư mục Linux</b><br><small><code>/</code> gốc · <code>/home</code> nhà của user · <code>/root</code> · <code>/etc</code> cấu hình · <code>/var/log</code> nhật ký · <code>/tmp</code> tạm · <code>/opt</code> phần mềm cài thêm · <code>/usr/bin</code> lệnh · <code>/dev</code>, <code>/proc</code>: “mọi thứ là file”</small></td><td>“Tham quan” từng thư mục: mở <code>/etc/hostname</code> đổi tên máy, xem <code>/var/log</code>, đọc <code>/proc/cpuinfo</code> để biết CPU</td><td>Quiz 10 câu (“file này nằm ở đâu?”) · LAB: vẽ lại cây thư mục, ghi công dụng 10 thư mục</td><td rowspan="3"><span class="tag new">🆕</span> <code>Tuần 06 - Bài 04</code></td></tr>
+      <tr><td class="b">B17</td><td><b>Di chuyển &amp; xem nội dung</b><br><small><code>pwd ls -la cd</code> (đường dẫn tuyệt đối / tương đối, <code>~</code>, <code>..</code>) · <code>cat less head tail wc</code></small></td><td>Người dạy giấu 5 file trong cây thư mục, học viên dùng <code>cd</code>/<code>ls</code> đi tìm (“truy tìm kho báu”)</td><td>Quiz 8 câu · LAB: truy tìm kho báu, đọc 10 dòng cuối của một file log</td></tr>
+      <tr><td class="b">B18</td><td><b>Tạo · chép · đổi tên · xoá · tìm</b><br><small><code>mkdir -p touch cp mv rm</code> · <code>nano</code> sửa file · <code>find</code>, <code>grep</code> cơ bản</small></td><td><code>rm</code> xoá là <b>mất luôn</b>, không có thùng rác: xoá thử một file rồi đi tìm lại → không có. Từ đó: luôn kiểm tra trước khi xoá</td><td>Quiz 8 câu · LAB: dọn dẹp một “thư mục kế toán” lộn xộn theo tháng/quý</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 06:</b> làm lại LAB dọn thư mục với dữ liệu khác · thêm 20 lệnh vào sổ tay.</div>
+  </div>
+
+  <!-- TUẦN 07 -->
+  <div class="week" style="animation-delay:.25s">
+    <div class="whead"><span class="wno" style="background:var(--orange)">TUẦN 07</span><h3>🔐 Bài 05: User, sudo &amp; phân quyền</h3><span class="goal">Hiểu “ai được làm gì” trên Linux</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:28%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B19</td><td><b>User thường · root · sudo</b><br><small><code>whoami id</code>; root là “giám đốc toàn quyền”; <code>sudo</code> = mượn quyền root cho <b>một</b> lệnh, có ghi nhật ký; tạo user <code>adduser</code>; nhóm (group)</small></td><td>User thường cài phần mềm → bị từ chối → thêm <code>sudo</code> thì được. Tạo user “ketoan” mới, đăng nhập thử: user mới không dùng được sudo</td><td>Quiz 8 câu · LAB: tạo 2 user, thêm 1 user vào nhóm sudo, so sánh hai người</td><td rowspan="3"><span class="tag ok">✅</span> phần root/sudo trong <code>Nhập môn 3</code><br><span class="tag new">🆕</span> <code>Tuần 07 - Bài 05</code></td></tr>
+      <tr><td class="b">B20</td><td><b>Đọc quyền file &amp; thư mục</b><br><small><code>ls -l</code> → <code>-rw-r--r--</code>: chủ sở hữu / nhóm / người khác × đọc (r) / ghi (w) / chạy (x); với thư mục, <b>x = được đi vào</b></small></td><td>Hai user, một file: user A đọc được, user B nhận “Permission denied” → giải thích từng ký tự trong dòng <code>ls -l</code></td><td>Quiz 10 câu (đọc chuỗi quyền) · LAB: đọc quyền của 10 file hệ thống, đoán ai được làm gì rồi kiểm tra</td></tr>
+      <tr><td class="b">B21</td><td><b>Đổi quyền &amp; chủ sở hữu</b><br><small><code>chmod</code> dạng chữ (<code>u+x</code>, <code>o-r</code>) và dạng số (<code>644</code>, <code>755</code>, <code>600</code>); <code>chown</code>; vì sao không dùng <code>chmod 777</code></small></td><td>File “bảng lương” chỉ kế toán trưởng đọc được: chỉnh quyền từng bước, các user khác thử đọc</td><td>Quiz 8 câu · LAB: phân quyền cho thư mục phòng kế toán (ai đọc, ai sửa)</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 07:</b> 15 bài “đọc chuỗi quyền” (vd <code>drwxr-x---</code>: ai làm được gì?) · đổi qua lại giữa dạng chữ và dạng số.</div>
+  </div>
+
+  <!-- TUẦN 08 -->
+  <div class="week" style="animation-delay:.35s">
+    <div class="whead"><span class="wno" style="background:var(--purple)">TUẦN 08</span><h3>📦 Bài 06: Cài phần mềm, tiến trình + ôn tập &amp; kiểm tra</h3><span class="goal">Dùng Linux như một quản trị viên mới vào nghề</span></div>
+    <table>
+      <tr><th style="width:62px">Buổi</th><th style="width:28%">Nội dung</th><th>Demo (bám lý thuyết)</th><th>Trắc nghiệm · LAB</th><th style="width:150px">Tài liệu</th></tr>
+      <tr><td class="b">B22</td><td><b>Cài phần mềm &amp; xem máy đang chạy gì</b><br><small><code>apt update / install / remove</code> (vì sao cần sudo) · <code>ps top</code>, <code>kill</code> · <code>df -h free -h</code> · giới thiệu <code>systemctl status</code></small></td><td>Cài <code>htop</code> và Nginx → học viên mở trình duyệt thấy trang web; xem Nginx trong danh sách tiến trình; tắt nó bằng <code>kill</code> → web không vào được (refused, nối Bài 02)</td><td>Quiz 8 câu · LAB: cài/gỡ 3 phần mềm, tìm và tắt một tiến trình, xem dung lượng ổ đĩa</td><td><span class="tag new">🆕</span> <code>Tuần 08 - Bài 06</code></td></tr>
+      <tr><td class="b">B23</td><td><b>Ôn tập: “Một ngày của quản trị viên Linux”</b><br><small>LAB tổng hợp dùng lại mọi thứ của tháng</small></td><td>Người dạy đưa một “phiếu yêu cầu” (tạo user cho nhân viên mới, tạo thư mục, phân quyền, cài phần mềm, kiểm tra ổ đĩa); học viên tự làm từ đầu đến cuối</td><td>LAB tổng hợp 12 bước · học viên trình bày “Sổ tay lệnh Linux”</td><td rowspan="2"><span class="tag new">🆕</span> <code>Tháng 02 - Kiểm tra cuối tháng</code></td></tr>
+      <tr><td class="b">B24</td><td><b>Kiểm tra cuối tháng 2</b></td><td>“Ca trực giả lập” mức cơ bản: Permission denied, quên sudo, file đặt sai chỗ, phần mềm chưa cài, tiến trình bị tắt</td><td>Bài kiểm tra 20 câu + xử lý 5 tình huống</td></tr>
+    </table>
+    <div class="hw"><b>Tự học tuần 08:</b> hoàn thiện sổ tay ~40 lệnh · tự cài lại Linux trên một máy ảo mới từ đầu, không xem hướng dẫn.</div>
+  </div>
+
+  <h2>🧰 ~40 lệnh học viên sẽ dùng được</h2>
+  <div class="card"><p>
+    <b>Thông tin:</b> <code>whoami id hostname uname -a cat /etc/os-release history man --help</code><br>
+    <b>Đi lại &amp; xem:</b> <code>pwd ls -la cd cat less head tail wc file</code><br>
+    <b>File &amp; thư mục:</b> <code>mkdir -p touch cp mv rm nano find grep</code><br>
+    <b>User &amp; quyền:</b> <code>sudo su adduser passwd groups chmod chown</code><br>
+    <b>Phần mềm &amp; máy:</b> <code>apt update apt install apt remove ps top htop kill df -h free -h systemctl status</code><br>
+    <b>Từ xa:</b> <code>ssh exit who</code>
+  </p></div>
+
+  <h2>🎯 Kết quả mong đợi cuối tháng</h2>
+  <div class="grid2">
+    <div class="card"><h3>✅ Học viên làm được</h3><p>• Tự cài một máy Linux (máy ảo/WSL) và SSH vào được<br>• Nói được công dụng của <code>/etc /home /var/log /tmp /opt /usr/bin</code><br>• Giải thích user thường, root và sudo khác nhau thế nào, khi nào cần sudo<br>• Đọc chuỗi quyền <code>-rwxr-x---</code> và đổi quyền bằng <code>chmod</code><br>• Tạo, chép, đổi tên, xoá, tìm file một cách an toàn<br>• Cài/gỡ phần mềm, xem và tắt tiến trình, xem dung lượng</p></div>
+    <div class="card"><h3>📏 Cách đánh giá</h3><p>• Mỗi bài: quiz ≥ 70% mới sang LAB<br>• LAB tổng hợp “Một ngày của quản trị viên” hoàn thành không cần nhắc<br>• Bài kiểm tra tháng 2: 20 câu (≥ 80%) + xử lý đúng ≥ 4/5 tình huống<br>• Sổ tay lệnh: ~40 lệnh, mỗi lệnh có ví dụ do học viên tự chạy</p></div>
+  </div>
+
+  <h2>❓ Cần anh/chị quyết định khi review</h2>
+  <div class="note"><ul>
+    <li><b>Trùng với tháng 1:</b> chương trình tháng 1 đang để <b>Bài 03 Linux phần 1</b> ở tuần 04 (SSH, thư mục, quyền, tiến trình), nội dung này nay đã nằm trong tháng 2. Đề xuất: <b>chuyển hẳn Linux sang tháng 2</b> như bản này, còn tuần 04 tháng 1 dành cho <b>ôn tập mạng + làm quen Terminal + kiểm tra tháng 1</b>. Khi đó các bài Linux đánh số Bài 03–06 như trên. Đồng ý thì tôi sửa lại chương trình tháng 1 và mục lục cho khớp.</li>
+    <li><b>Máy Linux để học:</b> giai đoạn làm quen đề xuất dùng <b>máy ảo trên chính máy học viên</b> (Mac: Multipass hoặc UTM · Windows: WSL Ubuntu): miễn phí, cài hỏng thì cài lại. Server thuê trên cloud để sang giai đoạn sau.</li>
+    <li><b>Trình soạn thảo:</b> chỉ dạy <code>nano</code>; <code>vim</code> chỉ cần biết cách thoát (<code>:q!</code>).</li>
+    <li><b>Shell script:</b> tháng này không dạy. Có muốn giới thiệu 15 phút “gom vài lệnh vào một file rồi <code>chmod +x</code> để chạy” ở buổi B21 (để nối với bài phân quyền) không?</li>
+    <li><b>Nhịp học:</b> vẫn giả định 3 buổi/tuần × 90 phút.</li>
+  </ul></div>
+
+  <h2>📦 Danh sách cần soạn (theo thứ tự ưu tiên)</h2>
+  <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <tr><th>#</th><th>Hạng mục</th><th>Loại</th><th>Cần trước buổi</th></tr>
+    <tr><td class="b">1</td><td><code>Tuần 05 - Bài 03</code> Linux là gì &amp; cài Linux: Lý thuyết · Demo (cài máy ảo, SSH) · Lab (hướng dẫn cài cho Mac và Windows)</td><td><span class="tag new">🆕</span></td><td>B13</td></tr>
+    <tr><td class="b">2</td><td><code>Tuần 06 - Bài 04</code> Thư mục &amp; file: Lý thuyết (hoạt hình cây thư mục) · Demo (kho báu, rm mất luôn) · Lab + bộ file mẫu “thư mục kế toán”</td><td><span class="tag new">🆕</span></td><td>B16</td></tr>
+    <tr><td class="b">3</td><td><code>Tuần 07 - Bài 05</code> User, sudo &amp; quyền: Lý thuyết (hoạt hình đọc chuỗi rwx) · Demo (2 user, file bảng lương) · Lab + luyện đọc quyền tự sinh đề</td><td><span class="tag new">🆕</span></td><td>B19</td></tr>
+    <tr><td class="b">4</td><td><code>Tuần 08 - Bài 06</code> Phần mềm &amp; tiến trình: Lý thuyết · Demo (cài Nginx, kill) · Lab</td><td><span class="tag new">🆕</span></td><td>B22</td></tr>
+    <tr><td class="b">5</td><td><code>Tháng 02 - Kiểm tra cuối tháng</code> + LAB tổng hợp “Một ngày của quản trị viên” + 5 tình huống</td><td><span class="tag new">🆕</span></td><td>B23</td></tr>
+  </table>
+</div>
+</body>
+</html>

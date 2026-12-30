@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương trình Tháng 2 · Linux cơ bản — Series DevOps từ con số 0 (bản nháp v5 để review)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1f;--panel:#121a33;--panel2:#18223f;--line:#26335c;--ink:#e9edf8;--muted:#97a3c6;--blue:#4f8cff;--green:#2ecc9a;--orange:#ffb547;--red:#ff6b6b;--purple:#a78bfa;--cyan:#38d5f0;
+--font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);min-height:100vh;background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg);padding:48px 24px 80px}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+h1{font-size:52px;font-weight:800;line-height:1.08;margin:8px 0 12px;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:24px;margin:40px 0 14px}
+h3{font-size:18px;margin-bottom:6px}
+p,li{font-size:15.5px;line-height:1.6;color:#d5dbef}
+b{color:#fff}
+code{font-family:var(--mono);font-size:.88em;color:var(--cyan);background:#0d1430;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.sub{font-size:19px;color:#c8d2f0;max-width:860px;line-height:1.55}
+.draft{display:inline-block;margin-top:14px;background:#ffb54722;color:var(--orange);border:1px solid #ffb54766;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid4,.grid2{grid-template-columns:1fr 1fr}}
+.stat .n{font-size:34px;font-weight:800;color:var(--cyan)}
+.stat p{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ok{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.up{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.new{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.week{margin-bottom:18px;border-radius:18px;border:1px solid var(--line);overflow:hidden;opacity:0;animation:rise .6s both}
+.whead{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel2)}
+.wno{font-family:var(--mono);font-weight:800;font-size:14px;border-radius:10px;padding:6px 10px;color:#06202a}
+.whead h3{margin:0;font-size:20px}
+.whead .goal{margin-left:auto;font-size:14px;color:var(--muted);max-width:520px;text-align:right}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:top;line-height:1.5}
+th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;background:#101731}
+td.b{font-family:var(--mono);color:var(--cyan);font-weight:700;white-space:nowrap}
+td small{color:var(--muted)}
+.hw{padding:10px 20px;background:#0f1630;border-top:1px solid var(--line);font-size:14px;color:#cfd6ee}
+.hw b{color:var(--orange)}
+.note{background:#ffb5470f;border-left:4px solid var(--orange);border-radius:0 14px 14px 0;padding:16px 20px}
+.note li{margin:4px 0 4px 18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rv .card{padding:14px 18px}
+.rv h3{font-size:16px}
+.lesson{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:18px;background:var(--panel)}
+.lesson .lh{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--panel2);flex-wrap:wrap}
+.lesson .lh h3{margin:0;font-size:20px}
+.lesson .lh .meta{margin-left:auto;font-size:13.5px;color:var(--muted)}
+.lbody{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.lbody>div{padding:14px 20px;border-top:1px solid var(--line)}
+.lbody>div:nth-child(odd){border-right:1px solid var(--line)}
+.lbody h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.lbody ul{padding-left:18px}.lbody li{font-size:14.5px;margin:3px 0}
+.lbody .full{grid-column:1/-1;border-right:none!important}
+.img{background:#ffb5470f;border-left:4px solid var(--orange);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 20px 0;font-size:15px}
+.cmds code{display:inline-block;margin:2px 3px}
+.pill{font-family:var(--mono);font-size:13px;font-weight:800;color:#06202a;border-radius:9px;padding:4px 9px}
+.q{counter-increment:q}
+.decide li{margin:8px 0 8px 22px}
+.decide .opt{color:var(--muted);font-size:14px}
+@media(max-width:900px){.rv,.lbody{grid-template-columns:1fr}.lbody>div{border-right:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Series DevOps từ con số 0 · Danh mục chương trình</div>
+  <h1>Tháng 2: Linux cơ bản<br>làm quen trước, chưa cần sâu</h1>
+  <p class="sub">Mục tiêu của tháng: học viên <b>không còn sợ màn hình đen</b>. Tự có một máy Linux, biết mình đang đứng ở đâu, hiểu <b>ai được làm gì</b>, tự <b>SSH vào máy</b> bằng chìa khoá, tự <b>cài phần mềm</b> (bằng apt và bằng tay), biết xem <b>máy đang chạy gì</b> và giao một chương trình cho <b>systemd</b> trông. Khoảng <b>35 lệnh</b>, mỗi lệnh dạng ngắn nhất.</p>
+  <span class="draft">📝 Bản nháp v5 (28/12) · đã thêm theo góp ý: <b>SSH thực hành</b> sau Bài 05 · <b>cài phần mềm thủ công</b> sau apt · <b>chạy tay hay systemd service</b> sau tiến trình</span>
+
+  <h2>📊 Tổng quan đề xuất</h2>
+  <div class="grid4">
+    <div class="card stat"><div class="n">Tuần 05–10</div><p>16 buổi (B13–B28) · mỗi buổi ~90 phút · 3 buổi/tuần · Linux kéo dài thêm 4 buổi, tháng 3 lùi theo</p></div>
+    <div class="card stat"><div class="n">8 bài + 1</div><p>3 bài đã có · 5 bài mới · 1 bài kiểm tra</p></div>
+    <div class="card stat"><div class="n">~35 lệnh</div><p>Dạng ngắn nhất, theo quy tắc “lệnh tối giản”</p></div>
+    <div class="card stat"><div class="n">0 script</div><p>Chỉ có 1 file <code>chao.sh</code> nhỏ ở Bài 05 để hiểu quyền <code>x</code></p></div>
+  </div>
+
+  <h2>🔎 Review kế hoạch cũ (v2)</h2>
+  <div class="rv">
+    <div class="card"><h3>✅ Bài 03, 04, 05 đã xong và đạt tiêu chí</h3><p>Đã rút gọn ngày 28/12: mỗi bài 12 câu trắc nghiệm hoặc ít hơn, 13–26 bước LAB chia 3 buổi, có hình tượng (động cơ &amp; hãng xe · toà nhà văn phòng · toà nhà công ty), hoạt hình dừng từng bước, chỉ Mac và Linux.</p></div>
+    <div class="card"><h3>⚠️ Bài 06 cũ nhồi quá nhiều vào 1 buổi</h3><p>apt + ps + top + kill + df + free + systemctl + Nginx: khoảng <b>12 lệnh, 6–7 khái niệm</b> trong 90 phút, gấp đôi giới hạn 3–5 khái niệm. <b>Đề xuất:</b> tách thành <b>Bài 07 Cài phần mềm</b> và <b>Bài 09 Tiến trình &amp; dịch vụ</b>.</p></div>
+    <div class="card" style="border-color:var(--green)"><h3>🆕 Theo góp ý: thêm 2 bài</h3><p><b>Bài 08 · Cài phần mềm thủ công</b> ngay sau apt: tải file về, chọn đúng loại máy, <code>chmod +x</code>, cất vào <code>/usr/local/bin</code>. <b>Bài 10 · Chạy tay hay systemd service</b> ngay sau tiến trình: phân biệt chương trình chạy tay và dịch vụ do systemd trông, rồi tự viết một service. Linux vì vậy kéo dài tới <b>tuần 10</b>; ôn tập gộp vào bài kiểm tra.</p></div>
+    <div class="card"><h3>⚠️ Mục tiêu “~40 lệnh” không hợp tiêu chí mới</h3><p>Kế hoạch cũ có <code>uname -a</code>, <code>ls -la</code>, <code>mkdir -p</code>, <code>less</code>, <code>wc</code>, <code>find</code>, <code>history</code>, <code>ps</code>, <code>top</code>, WSL… đã bị bỏ khi rút gọn. Danh sách lệnh bên dưới là <b>con số thật</b>: khoảng 30 lệnh.</p></div>
+    <div class="card" style="border-color:var(--green)"><h3>🆕 Theo góp ý: bài SSH ngay sau Bài 05</h3><p>Bài 03 mới chỉ SSH vào máy người dạy bằng mật khẩu. <b>Bài 06 mới</b> gần như toàn thực hành: tự SSH từ Mac vào máy ảo của mình, làm <b>chìa khoá SSH</b>, chép file bằng <code>scp</code>, đọc lỗi. Tháng 3 (GitHub) và cloud dùng ngay chìa khoá này.</p></div>
+    <div class="card"><h3>🔁 Không dạy trùng</h3><p>Bài 06 dùng lại <b>refused/đứng chờ</b> (Bài 02), <b>nano</b> (Bài 04), <b>toà nhà công ty</b> (Bài 05). Bài 09 dùng lại <b>port, refused</b> (Bài 02), <b>nhà bếp CPU/RAM/ổ</b> (Nhập môn 2), <b>toà nhà công ty</b> (Bài 05). Không giảng lại, chỉ nhắc một dòng.</p></div>
+  </div>
+
+  <h2>📚 Danh sách bài đề xuất</h2>
+  <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <tr><th>File</th><th>Tuần · buổi</th><th>Bài</th><th>Hình tượng</th><th>Trạng thái</th></tr>
+    <tr><td class="b">09</td><td>T05 · B13–B15</td><td><b>Bài 03 · Linux là gì &amp; cài Linux</b><br><small>nhân + bản phân phối, cài Multipass, dấu nhắc, cấu trúc lệnh, 3 phím, đọc lỗi, SSH</small></td><td>Động cơ &amp; hãng xe</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">10</td><td>T06 · B16–B18</td><td><b>Bài 04 · Thư mục &amp; file</b><br><small>6 phòng chính, đường dẫn, cat/head/tail, mkdir/touch/cp/mv/rm, nano, grep, kho báu</small></td><td>Toà nhà văn phòng</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">11</td><td>T07 · B19–B21</td><td><b>Bài 05 · User, sudo &amp; phân quyền</b><br><small>user, group, root, sudo, đọc rwx, chmod, chown, không 777</small></td><td>Toà nhà công ty</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">12</td><td>T08 · B22</td><td><b>Bài 06 · SSH: kết nối vào Linux</b> <span class="tag ok">thực hành ~80%</span><br><small>SSH từ Mac vào máy ảo, chìa khoá SSH, scp, đọc 4 kiểu trả lời</small></td><td>Đi vào toà nhà bằng thẻ từ</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">13</td><td>T08 · B23</td><td><b>Bài 07 · Cài phần mềm bằng apt</b></td><td>Cửa hàng phần mềm chính hãng</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">14</td><td>T08 · B24</td><td><b>Bài 08 · Cài phần mềm thủ công</b> <span class="tag ok">mới theo góp ý</span><br><small>tải file, chọn đúng loại máy, chmod +x, /usr/local/bin, gỡ bằng tay</small></td><td>Hàng xách tay, tự lắp</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">15</td><td>T09 · B25</td><td><b>Bài 09 · Tiến trình &amp; dịch vụ</b></td><td>Nhân viên đang làm việc · lễ tân trực 24/7</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">16</td><td>T09 · B26–B27</td><td><b>Bài 10 · Chạy tay hay systemd service</b> <span class="tag ok">mới theo góp ý</span><br><small>chạy tay vs dịch vụ, enable, tự khởi động lại, journalctl, tự viết file .service</small></td><td>Nhân viên thời vụ · nhân viên có hợp đồng</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">17</td><td>T10 · B28</td><td><b>Kiểm tra cuối giai đoạn Linux</b> (gộp ôn tập)</td><td>Ca trực Linux</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+  </table>
+  <p style="margin-top:8px;font-size:14px;color:var(--muted)">Số file: 12 Bài 06 SSH · 13 Bài 07 apt · 14 Bài 08 cài thủ công · 15 Bài 09 tiến trình · 16 Bài 10 systemd service · 17 Kiểm tra. Phần tiếp theo (Git) bắt đầu từ file 18, buổi B29.</p>
+
+  <h2>🆕 Chi tiết các bài cần soạn</h2>
+
+  <div class="lesson" style="border-color:var(--green)">
+    <div class="lh"><span class="pill" style="background:var(--green)">12</span><h3>Bài 06 · SSH: kết nối vào Linux</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Thực hành ~80%</span><span class="meta">Tuần 08 · B22 · 1 buổi · demo: <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> tiếp <b>toà nhà công ty</b> của Bài 05. SSH = <b>đi vào toà nhà từ xa</b> qua cửa số <b>22</b>. Bảo vệ hỏi <b>mật mã</b> (mật khẩu) hoặc quẹt <b>thẻ từ</b> (chìa khoá SSH). Thẻ có 2 nửa: <b>thẻ riêng</b> giữ trong túi, không đưa ai · <b>mẫu thẻ</b> (file <code>.pub</code>) đưa cho bảo vệ dán lên cửa. Máy ảo Multipass <b>chỉ mở bằng thẻ từ</b>, nên học viên phải tự làm thẻ mới vào được.</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Lý thuyết ngắn (3 trang)</h4><ul>
+        <li><b>ssh ai@máy-nào</b>: 3 phần của một lần đi vào (hoạt hình 4 bước)</li>
+        <li><b>Mật mã hay thẻ từ?</b> Thẻ riêng ở lại máy mình, mẫu thẻ dán lên server</li>
+        <li><b>4 kiểu trả lời khi gõ cửa</b>: hỏi <i>yes/no</i> lần đầu · <i>Permission denied</i> · <i>Connection refused</i> · đứng chờ mãi (nối Bài 02)</li>
+      </ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>multipass list</code> <code>ssh ubuntu@IP</code> <code>ssh-keygen</code> <code>ls ~/.ssh</code> <code>cat ~/.ssh/id_ed25519.pub</code> <code>nano ~/.ssh/authorized_keys</code> <code>scp bao-cao.txt ubuntu@IP:</code> <code>scp ubuntu@IP:/etc/hostname .</code> <code>exit</code><p style="margin-top:6px;font-size:14px;color:var(--muted)"><code>ssh-keygen</code>: bấm Enter 3 lần. Nếu máy hỏi <i>Overwrite (y/n)?</i> thì gõ <b>n</b> (đã có thẻ, dùng luôn). Không dạy <code>-t</code>, <code>-p</code>, <code>ssh-copy-id</code> (máy ảo không cho đăng nhập bằng mật khẩu nên lệnh này không chạy).</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p>Người dạy làm trọn trên màn hình: SSH vào máy ảo → bị từ chối <i>(publickey)</i> → làm thẻ → dán mẫu thẻ bằng <code>nano</code> → SSH lại: <b>vào thẳng, không hỏi mật khẩu</b>. Thêm (nếu còn giờ): xoá và tạo lại máy ảo để thấy cảnh báo <i>REMOTE HOST IDENTIFICATION HAS CHANGED</i> và cách đọc nó.</p></div>
+      <div><h4>🧪 LAB (3 LAB · 12 bước)</h4><ul>
+        <li><b>LAB 1 · Gõ cửa và đọc câu trả lời</b>: lấy IP bằng <code>multipass list</code> · <code>ssh ubuntu@IP</code> → yes → <i>Permission denied (publickey)</i> · <code>ssh ubuntu@localhost</code> → <i>Connection refused</i> (Mac không mở cửa 22) · SSH vào IP không có thật → đứng chờ → Ctrl+C</li>
+        <li><b>LAB 2 · Làm thẻ từ</b>: <code>ssh-keygen</code> · <code>ls ~/.ssh</code> nhận ra thẻ riêng và mẫu thẻ · <code>cat</code> mẫu thẻ, copy · <code>multipass shell</code> rồi <code>nano ~/.ssh/authorized_keys</code> dán vào dòng cuối</li>
+        <li><b>LAB 3 · Vào bằng thẻ &amp; chép file</b>: <code>ssh ubuntu@IP</code> vào thẳng · <code>whoami</code>, <code>hostname</code>, <code>exit</code> · <code>scp</code> một file lên rồi SSH vào <code>ls</code> thấy nó · <code>scp</code> chép <code>/etc/hostname</code> về Mac</li>
+      </ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử 6 thẻ “câu trả lời này nghĩa là gì?” · Trắc nghiệm 6 câu · 6 bài tập (vd SSH vào máy ảo bằng thẻ mà không nhìn hướng dẫn, đọc lại 4 kiểu lỗi).</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p><code>ssh-copy-id</code>, file <code>~/.ssh/config</code> (đặt tên tắt), đặt mật khẩu cho thẻ, đổi port SSH, tắt đăng nhập bằng mật khẩu trên server, <code>rsync</code>.</p></div>
+      <div class="full"><h4>🛡️ An toàn</h4><p>Nhấn mạnh: <b>thẻ riêng</b> (<code>id_ed25519</code>, không có đuôi <code>.pub</code>) không bao giờ gửi cho ai, không dán lên đâu. Chỉ <b>mẫu thẻ</b> <code>.pub</code> là được đưa đi. Mọi thao tác chỉ trên máy ảo học tập.</p></div>
+    </div>
+  </div>
+  <div class="lesson">
+    <div class="lh"><span class="pill" style="background:var(--orange)">13</span><h3>Bài 07 · Cài phần mềm bằng apt</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 08 · B23 · 1 buổi · demo: <code>Demo/Bài 07 - Đi chợ phần mềm</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Linux có một <b>cửa hàng phần mềm chính hãng</b>, giống App Store trên Mac và điện thoại. <code>apt update</code> = lấy <b>tờ danh mục</b> mới nhất · <code>apt install</code> = mang về và lắp · <code>apt remove</code> = gỡ đi. Lắp cho cả toà nhà nên cần <b>chữ ký giám đốc</b> (<code>sudo</code>, nối Bài 05).</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Kho phần mềm</b>: nơi Ubuntu cất sẵn hàng nghìn phần mềm an toàn</li><li><b>Cập nhật danh mục</b> trước khi cài (<code>apt update</code>)</li><li><b>Cài</b> và <b>gỡ</b> một phần mềm</li><li><b>Vì sao cần sudo</b>: cài cho mọi user trong máy</li><li><b>Đọc 3 lỗi</b>: quên sudo · gõ sai tên · chưa cài</li></ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>sudo apt update</code> <code>sudo apt install tree</code> <code>tree</code> <code>sudo apt remove tree</code> <code>sudo apt install nginx</code><p style="margin-top:6px;font-size:14px;color:var(--muted)">Không dạy <code>-y</code>: máy hỏi “Do you want to continue? [Y/n]” thì gõ <code>Y</code>. Đọc lỗi: <code>are you root?</code> · <code>Unable to locate package</code> · <code>Command 'tree' not found, but can be installed with…</code> (đã chạy thử trên Ubuntu 24.04).</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p>Gõ <code>tree</code> → máy báo chưa có và <b>gợi ý luôn lệnh cài</b> → cài → <code>tree ~/so-tay</code> thấy lại cây thư mục của Bài 04 → gỡ → lại báo chưa có. Cuối buổi cài <b>Nginx</b>, học viên mở trình duyệt vào IP máy ảo thấy trang <b>Welcome to nginx</b> (chuẩn bị cho Bài 09).</p></div>
+      <div><h4>🧪 LAB</h4><ul><li><b>LAB 1 · Mua hàng</b> (4 bước): cập nhật danh mục · gõ <code>tree</code> khi chưa cài · cài <code>tree</code> · chạy <code>tree ~/so-tay</code></li><li><b>LAB 2 · Đọc lỗi &amp; dọn</b> (4 bước): cài mà quên sudo · gõ sai tên gói · gỡ <code>tree</code> · cài <code>nginx</code> rồi mở trang Welcome</li></ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử 6 thẻ “lỗi này nghĩa là gì?” · Trắc nghiệm 8 câu · 6 bài tập (cài <code>cowsay</code> cho vui, cài <code>htop</code> chuẩn bị Bài 09…).</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p><code>apt upgrade</code> (nâng cấp cả máy), <code>apt search</code>, snap, thêm kho ngoài (PPA). Cài phần mềm <b>không có trong kho</b>: Bài 08 ngay sau.</p></div>
+      
+    </div>
+  </div>
+  <div class="lesson" style="border-color:var(--green)">
+    <div class="lh"><span class="pill" style="background:var(--green)">14</span><h3>Bài 08 · Cài phần mềm thủ công</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 08 · B24 · 1 buổi · demo: <code>Demo/Bài 08 - Hàng xách tay</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> <code>apt</code> là <b>mua ở cửa hàng chính hãng</b>: đóng gói sẵn, lắp sẵn, có người lo cập nhật. Cài thủ công là <b>mua hàng xách tay</b>: tự đi lấy hàng ở trang của hãng, tự kiểm tra <b>đúng loại máy</b>, tự lắp, tự cất vào chỗ dùng chung, và tự lo khi cần thay bản mới. Hay gặp trong DevOps vì nhiều công cụ (kubectl, terraform…) phát hành kiểu này.</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Khái niệm mới (5)</h4><ul>
+        <li><b>Khi nào phải cài tay</b>: phần mềm không có trong kho, hoặc cần bản mới hơn</li>
+        <li><b>Tải file về</b> từ trang của hãng (<code>wget</code>)</li>
+        <li><b>Chọn đúng loại máy</b>: <code>amd64</code> (Intel/AMD) hay <code>arm64</code> (máy ảo trên Mac M1/M2…)</li>
+        <li><b>Cho phép chạy</b>: file tải về chưa có quyền <code>x</code> (nối Bài 05)</li>
+        <li><b>Cất vào chỗ dùng chung</b> <code>/usr/local/bin</code> để gõ ở đâu cũng chạy · <b>gỡ</b> = xoá file đó</li>
+      </ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>dpkg --print-architecture</code> <code>wget URL</code> <code>ls -l</code> <code>./jq-linux-arm64</code> <code>chmod +x jq-linux-arm64</code> <code>sudo mv jq-linux-arm64 /usr/local/bin/jq</code> <code>jq --version</code> <code>sudo rm /usr/local/bin/jq</code><p style="margin-top:6px;font-size:14px;color:var(--muted)">Phần mềm mẫu: <b>jq</b> (công cụ đọc dữ liệu JSON, DevOps dùng nhiều), một file duy nhất, khoảng 2 MB. Đã chạy thử trên Ubuntu 24.04: chạy trước khi <code>chmod +x</code> báo <i>Permission denied</i>, sau đó chạy được.</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p>So sánh hai đường: <code>sudo apt install jq</code> (1 lệnh) và cài tay từ trang GitHub của jq (5 bước): cùng một phần mềm, chỉ khác <b>ai lo lắp đặt và cập nhật</b>. Cố tình tải <b>nhầm loại máy</b> → chạy báo <i>Exec format error</i> → giải thích “hàng xách tay sai loại”.</p></div>
+      <div><h4>🧪 LAB (2 LAB · 8 bước)</h4><ul>
+        <li><b>LAB 1 · Lấy hàng</b>: máy mình là loại gì (<code>dpkg --print-architecture</code>) · tải đúng file bằng <code>wget</code> · <code>ls -l</code> thấy file chưa có <code>x</code> · chạy thử → <i>Permission denied</i></li>
+        <li><b>LAB 2 · Lắp và cất</b>: <code>chmod +x</code> rồi chạy được · <code>sudo mv</code> vào <code>/usr/local/bin/jq</code> · đi sang thư mục khác gõ <code>jq --version</code> vẫn chạy · gỡ bằng <code>sudo rm</code>, gõ lại báo <i>command not found</i></li>
+      </ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử “apt hay cài tay?” 6 thẻ · Trắc nghiệm 8 câu · 6 bài tập (vd cài tay thêm một công cụ khác theo hướng dẫn của hãng).</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p>File nén <code>.tar.gz</code> và <code>.zip</code>, gói <code>.deb</code>, cài từ mã nguồn (<code>make</code>), biến <code>PATH</code>, kiểm tra mã băm (checksum) của file tải về.</p></div>
+    </div>
+  </div>
+  <div class="lesson">
+    <div class="lh"><span class="pill" style="background:var(--orange)">15</span><h3>Bài 09 · Tiến trình &amp; dịch vụ</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 09 · B25 · 1 buổi · demo: <code>Demo/Bài 09 - Lễ tân nghỉ việc</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Tiếp tục <b>toà nhà công ty</b> của Bài 05: mỗi chương trình đang chạy là <b>một nhân viên đang làm việc</b>, có <b>số thẻ</b> (PID). <code>htop</code> = <b>bảng chấm công</b> trực tiếp. <code>kill</code> = mời một người về nghỉ. <b>Dịch vụ</b> = nhân viên <b>trực ca 24/7</b> như lễ tân (Nginx), do <b>quản lý ca</b> (systemd) gọi đi làm. <code>free</code>/<code>df</code> = mặt bàn và tủ kho của <b>nhà bếp</b> (Nhập môn 2).</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Tiến trình</b> và <b>PID</b> (số thẻ nhân viên)</li><li><b>Xem ai đang bận</b> bằng <code>htop</code></li><li><b>Cho nghỉ</b>: <code>Ctrl+C</code> (người mình đang nói chuyện) và <code>kill</code> (người khác)</li><li><b>Dịch vụ</b>: xem, tắt, bật bằng <code>systemctl</code></li><li><b>Sức khoẻ máy</b>: RAM còn bao nhiêu, ổ đĩa đầy chưa</li></ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>htop</code> <code>sleep 1000</code> <code>kill 1234</code> <code>systemctl status nginx</code> <code>sudo systemctl stop nginx</code> <code>sudo systemctl start nginx</code> <code>curl localhost</code> <code>free -h</code> <code>df -h</code><p style="margin-top:6px;font-size:14px;color:var(--muted)">Giữ <code>-h</code> vì không có nó số hiện bằng byte, rất khó đọc. Trong <code>htop</code> chỉ dạy 2 phím: <b>F4</b> lọc tên, <b>q</b> thoát. Không dạy <code>ps aux</code>, <code>top</code>.</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p>“<b>Lễ tân nghỉ việc</b>”: học viên mở trang Nginx trên máy ảo của người dạy → người dạy <code>sudo systemctl stop nginx</code> → trình duyệt báo <b>không kết nối được</b> (refused, đúng như Bài 02) → <code>start</code> lại → vào được. Rồi chạy <code>sleep 1000</code>, tìm nó trong <code>htop</code> và <code>kill</code>.</p></div>
+      <div><h4>🧪 LAB</h4><ul><li><b>LAB 1 · Bảng chấm công</b> (4 bước): mở <code>htop</code>, lọc bằng F4 · chạy <code>sleep 1000</code> ở cửa sổ thứ 2 · tìm PID của nó trong <code>htop</code> · <code>kill</code> nó</li><li><b>LAB 2 · Lễ tân trực ca</b> (4 bước): <code>systemctl status nginx</code> (dòng <i>active (running)</i>) · <code>stop</code> rồi <code>curl localhost</code> (refused) · <code>start</code> rồi <code>curl localhost</code> (thấy HTML) · <code>free -h</code> và <code>df -h</code>: đọc dòng <i>available</i> và cột <i>Use%</i></li></ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử “tình huống → làm gì?” 8 thẻ · Trắc nghiệm 8 câu · 6 bài tập.</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p><code>ps aux</code>, <code>top</code>, <code>kill -9</code>, độ ưu tiên tiến trình. <code>systemctl enable</code> và <code>journalctl</code>: học ở <b>Bài 10</b> ngay sau.</p></div>
+      <div class="full"><h4>⚠️ Chưa chạy thử được</h4><p><code>systemctl</code> cần systemd. Máy thử của mình không có, nên khi soạn sẽ ghi rõ kết quả mong đợi theo tài liệu Ubuntu và nhờ người dạy chạy thử trên Multipass trước buổi học.</p></div>
+    </div>
+  </div>
+  <div class="lesson" style="border-color:var(--green)">
+    <div class="lh"><span class="pill" style="background:var(--green)">16</span><h3>Bài 10 · Chạy tay hay systemd service</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 09 · B26–B27 · 2 buổi · demo: <code>Demo/Bài 10 - Thời vụ và chính thức</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> tiếp <b>toà nhà công ty</b>. Chạy tay một chương trình giống thuê <b>nhân viên thời vụ</b>: mình gọi thì đến, mình về (tắt Terminal) là họ về theo, ốm thì không ai thay. Giao cho systemd giống ký <b>hợp đồng chính thức</b> qua <b>phòng nhân sự</b> (systemd): sáng nào cũng tự đi làm (<code>enable</code>), ốm thì có người gọi lại (tự khởi động lại), có <b>sổ chấm công</b> ghi mọi chuyện (<code>journalctl</code>).</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Buổi 1 · Phân loại (4 khái niệm)</h4><ul>
+        <li><b>Chạy tay</b> (foreground): gắn với cửa sổ Terminal, đóng là chết</li>
+        <li><b>Dịch vụ systemd</b>: chạy nền, không cần ai mở Terminal</li>
+        <li><b>Tự bật khi khởi động máy</b>: <code>enable</code> / <code>disable</code></li>
+        <li><b>Sổ chấm công</b>: xem nhật ký của một dịch vụ</li>
+      </ul><h4 style="margin-top:10px">💡 Buổi 2 · Tự viết một service (3 khái niệm)</h4><ul>
+        <li><b>File hợp đồng</b> <code>.service</code>: 3 dòng chính <code>Description</code>, <code>ExecStart</code>, <code>Restart</code></li>
+        <li><b>Báo phòng nhân sự đọc hợp đồng mới</b>: <code>daemon-reload</code></li>
+        <li><b>Tự khởi động lại</b> khi bị tắt ngang (<code>Restart=always</code>)</li>
+      </ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>python3 -m http.server 8000</code> <code>curl localhost:8000</code> <code>systemctl status nginx</code> <code>sudo systemctl enable nginx</code> <code>sudo systemctl disable nginx</code> <code>sudo reboot</code> <code>journalctl -u nginx</code> <code>sudo nano /etc/systemd/system/so-tay.service</code> <code>sudo systemctl daemon-reload</code> <code>sudo systemctl start so-tay</code> <code>sudo systemctl enable so-tay</code> <code>sudo kill PID</code><p style="margin-top:6px;font-size:14px;color:var(--muted)">Giữ <code>-u</code> của <code>journalctl</code> (chọn đúng một dịch vụ, không có thì in cả nghìn dòng). Server mẫu dùng lại <code>python3 -m http.server</code> đã gặp ở tháng 1: chia sẻ thư mục <code>~/so-tay</code> của Bài 04. File <code>.service</code> mẫu cho sẵn trong bài, học viên chỉ chép và đổi tên thư mục.</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p><b>Buổi 1</b> “Thời vụ”: chạy <code>python3 -m http.server</code> → trình duyệt vào được → đóng cửa sổ Terminal → trang chết. Nginx thì vẫn sống. <code>reboot</code> → Nginx tự lên lại vì đã <code>enable</code>. <b>Buổi 2</b> “Ký hợp đồng”: biến chính server đó thành service <code>so-tay</code> → <code>kill</code> nó → vài giây sau <b>tự sống lại</b> → xem sổ chấm công thấy dòng ghi lại chuyện đó.</p></div>
+      <div><h4>🧪 LAB (4 LAB · 14 bước, chia 2 buổi)</h4><ul>
+        <li><b>LAB 1 · Nhân viên thời vụ</b> (3): chạy server tay · <code>curl</code> vào được · Ctrl+C rồi <code>curl</code> lại → refused</li>
+        <li><b>LAB 2 · Nhân viên chính thức</b> (4): <code>status</code> đọc dòng <i>enabled</i> · <code>disable</code> rồi <code>reboot</code> → web không lên · <code>enable</code> rồi <code>reboot</code> → lên · <code>journalctl -u nginx</code> đọc vài dòng cuối</li>
+        <li><b>LAB 3 · Viết hợp đồng</b> (4): tạo file <code>so-tay.service</code> bằng <code>nano</code> · <code>daemon-reload</code> · <code>start</code> + <code>status</code> · <code>curl localhost:8000</code></li>
+        <li><b>LAB 4 · Thử thách hợp đồng</b> (3): <code>kill</code> service → tự sống lại · <code>enable</code> rồi <code>reboot</code> → vẫn chạy · xem <code>journalctl -u so-tay</code></li>
+      </ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử “chạy tay hay làm service?” 8 tình huống · 2 bộ trắc nghiệm × 6 câu · 6 bài tập.</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p><code>User=</code>, <code>WorkingDirectory=</code>, <code>After=network.target</code>, timer (chạy theo giờ, thay cron), <code>systemctl list-units</code>, chạy nền bằng <code>&amp;</code>/<code>nohup</code>/<code>screen</code>.</p></div>
+      <div class="full"><h4>⚠️ Chưa chạy thử được</h4><p>Máy thử của mình không có systemd. Khi soạn sẽ ghi kết quả mong đợi theo tài liệu Ubuntu; người dạy nên chạy thử LAB 2–4 trên Multipass trước buổi học (nhất là bước <code>reboot</code> trong máy ảo).</p></div>
+    </div>
+  </div>
+  <div class="lesson">
+    <div class="lh"><span class="pill" style="background:var(--red)">17</span><h3>Kiểm tra cuối giai đoạn Linux · Ca trực Linux</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 10 · B28 · 1 buổi · demo: <code>Demo/Kiểm tra Linux - Ca trực</code></span></div>
+    <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Giống tháng 1: học viên là <b>người trực ca</b> của một máy Linux nhỏ. Mỗi ticket là một tình huống thật, đọc lỗi rồi tự xử lý bằng lệnh đã học.</div>
+    <div class="lbody" style="margin-top:12px">
+      <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Không có khái niệm mới</b>: chỉ dùng lại Bài 03–10</li><li>Ôn tập được gộp vào phần A và B</li></ul></div>
+      <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><p>Dùng lại lệnh của cả tháng. Script <code>tao-su-co.sh</code> chỉ tạo file trong thư mục riêng của bài và tắt Nginx (người dạy chạy trước giờ).</p></div>
+      <div><h4>🎬 Demo bám lý thuyết</h4><p>A · trình bày <b>Sổ tay lệnh Linux</b> (5 tiêu chí, tick như LAB) · B · <b>20 câu</b> lấy từ 5 bài · C · <b>5 ticket</b> (bên phải) · phiếu kết quả tự cộng điểm và gợi ý bài cần ôn.</p></div>
+      <div><h4>🧪 LAB</h4><ul><li>① “Không đọc được bảng lương”: <code>Permission denied</code> → đọc <code>ls -l</code>, dùng đúng user</li><li>② “Không SSH vào được máy”: <code>Permission denied (publickey)</code> → gắn lại chìa khoá công khai</li><li>③ “Lệnh tree không chạy”: chưa cài → <code>sudo apt install</code></li><li>④ “Khởi động lại máy xong thì web mất”: dịch vụ chưa <code>enable</code> → <code>start</code> + <code>enable</code></li><li>⑤ “Cài tay xong gõ lệnh bị từ chối”: thiếu quyền x hoặc chưa cất vào <code>/usr/local/bin</code> → <code>chmod +x</code>, <code>sudo mv</code></li></ul></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Đạt: B ≥ 80% (16/20) và C ≥ 4/5 ticket.</p></div>
+      <div><h4>📦 Để học sau (không dạy)</h4><p>Không có: bài kiểm tra không thêm kiến thức.</p></div>
+      
+    </div>
+  </div>
+  <h2>🧰 Khoảng 35 lệnh học viên dùng được cuối giai đoạn Linux</h2>
+  <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <tr><th>Nhóm</th><th>Lệnh</th><th>Học ở</th></tr>
+    <tr><td><b>Máy &amp; mình là ai</b></td><td><code>whoami</code> <code>hostname</code> <code>id</code> <code>who</code></td><td>Bài 03, 05</td></tr>
+    <tr><td><b>Đi lại &amp; xem</b></td><td><code>pwd</code> <code>ls</code> <code>ls -l</code> <code>ls -a</code> <code>cd</code> <code>cat</code> <code>head</code> <code>tail</code></td><td>Nhập môn 5, Bài 03, 04</td></tr>
+    <tr><td><b>File &amp; thư mục</b></td><td><code>mkdir</code> <code>touch</code> <code>nano</code> <code>cp</code> <code>cp -r</code> <code>mv</code> <code>rm</code> <code>rm -r</code> <code>grep</code></td><td>Bài 04</td></tr>
+    <tr><td><b>User &amp; quyền</b></td><td><code>sudo</code> <code>su</code> <code>exit</code> <code>chmod</code> <code>chown</code></td><td>Bài 05</td></tr>
+    <tr><td><b>Phần mềm</b></td><td><code>apt update</code> <code>apt install</code> <code>apt remove</code> · <code>wget</code> <code>chmod +x</code> <code>/usr/local/bin</code></td><td>Bài 07, 08 🆕</td></tr>
+    <tr><td><b>Máy đang chạy gì</b></td><td><code>htop</code> <code>kill</code> <code>systemctl status / stop / start</code> <code>free -h</code> <code>df -h</code></td><td>Bài 09 🆕</td></tr>
+    <tr><td><b>Dịch vụ systemd</b></td><td><code>systemctl enable / disable</code> <code>daemon-reload</code> <code>journalctl -u</code> · file <code>.service</code></td><td>Bài 10 🆕</td></tr>
+    <tr><td><b>Từ xa</b></td><td><code>ssh</code> <code>ssh-keygen</code> <code>scp</code> <code>multipass shell</code> <code>multipass transfer</code></td><td>Bài 03, 04, <b>06 🆕</b></td></tr>
+  </table>
+
+  <h2>🎯 Kết quả mong đợi cuối tháng</h2>
+  <div class="grid2">
+    <div class="card"><h3>✅ Học viên làm được</h3><ul style="padding-left:18px">
+      <li>Tự mở máy Ubuntu (Multipass), <b>SSH vào bằng chìa khoá</b> và chép file bằng <code>scp</code></li>
+      <li>Nói được công dụng của <code>/home</code> <code>/root</code> <code>/etc</code> <code>/var/log</code> <code>/tmp</code></li>
+      <li>Tạo, chép, chuyển, xoá file an toàn (luôn <code>ls</code> nhìn trước)</li>
+      <li>Đọc <code>-rwxr-x---</code>, đổi quyền bằng <code>chmod</code>, biết khi nào cần <code>sudo</code></li>
+      <li>Cài, gỡ phần mềm và đọc 3 lỗi khi cài</li>
+      <li>Cài phần mềm bằng tay: tải đúng loại máy, <code>chmod +x</code>, cất vào <code>/usr/local/bin</code></li>
+      <li>Xem máy đang chạy gì, tắt một tiến trình, bật/tắt một dịch vụ, xem RAM và ổ đĩa</li>
+      <li>Phân biệt chạy tay với dịch vụ systemd, và tự biến một chương trình thành service</li>
+    </ul></div>
+    <div class="card"><h3>📏 Cách đánh giá</h3><ul style="padding-left:18px">
+      <li>Mỗi bài: trắc nghiệm ≥ 70% mới sang LAB</li>
+      <li>Kiểm tra cuối giai đoạn Linux: 20 câu (≥ 80%) + ≥ 4/5 ticket</li>
+      <li>Sổ tay lệnh: khoảng 35 lệnh, mỗi lệnh có ví dụ do học viên tự chạy</li>
+      <li>Tự học mỗi tuần: mở Linux 15 phút/ngày, gõ lại các lệnh đã học</li>
+    </ul></div>
+  </div>
+
+  <h2>❓ Cần anh/chị quyết định khi review</h2>
+  <div class="note"><ol class="decide">
+    <li><b>Linux kéo dài tới tuần 10</b> (16 buổi thay vì 12), Git và các phần sau lùi khoảng 1,5 tuần? <span class="opt">Hoặc: rút Bài 10 còn 1 buổi (bỏ phần tự viết service, để sang tháng Nginx/Docker).</span></li>
+    <li><b>Bài 10 làm 2 buổi</b>: buổi 1 phân loại + enable + nhật ký, buổi 2 tự viết service? <span class="opt">Đề xuất: 2 buổi, vì tự viết file .service là bước mới với người không chuyên.</span></li>
+    <li><b>Phần mềm mẫu cho bài cài thủ công là jq</b> (một file, nhỏ, DevOps dùng thật)? <span class="opt">Hoặc chọn công cụ khác (vd kubectl, ~50 MB). File nén .tar.gz để học sau.</span></li>
+    <li><b>Nginx chỉ là “dịch vụ mẫu”</b> ở Bài 09 và 10 (bật, tắt, enable, nhật ký), <b>chưa dạy cấu hình</b>? <span class="opt">Cấu hình Nginx để dành cho phần Web server.</span></li>
+    <li><b>Đánh số file:</b> 12 Bài 06 SSH · 13 Bài 07 apt · 14 Bài 08 cài thủ công · 15 Bài 09 tiến trình · 16 Bài 10 systemd service · 17 Kiểm tra.</li>
+  </ol></div>
+
+  <h2>📦 Danh sách cần soạn (theo thứ tự ưu tiên, sau khi duyệt)</h2>
+  <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <tr><th>#</th><th>Hạng mục</th><th>Loại</th><th>Cần trước buổi</th></tr>
+    <tr><td class="b">1</td><td><code>12 - Bài 06 - SSH và kết nối vào Linux.html</code> + <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B22</td></tr>
+    <tr><td class="b">2</td><td><code>13 - Bài 07 - Cài phần mềm bằng apt.html</code> + <code>Demo/Bài 07 - Đi chợ phần mềm/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B23</td></tr>
+    <tr><td class="b">3</td><td><code>14 - Bài 08 - Cài phần mềm thủ công.html</code> + <code>Demo/Bài 08 - Hàng xách tay/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B24</td></tr>
+    <tr><td class="b">4</td><td><code>15 - Bài 09 - Tiến trình và dịch vụ.html</code> + <code>Demo/Bài 09 - Lễ tân nghỉ việc/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B25</td></tr>
+    <tr><td class="b">5</td><td><code>16 - Bài 10 - Chạy tay hay systemd service.html</code> + <code>Demo/Bài 10 - Thời vụ và chính thức/ (file so-tay.service mẫu)</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B26</td></tr>
+    <tr><td class="b">6</td><td><code>17 - Kiểm tra cuối giai đoạn Linux.html</code> + <code>Demo/Kiểm tra Linux - Ca trực/tao-su-co.sh</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B28</td></tr>
+    <tr><td class="b">7</td><td>Cập nhật trang <code>00 - Bắt đầu ở đây</code>, skill (lộ trình, số file), chương trình tháng 3 (lùi buổi)</td><td><span class="tag up">🔄</span></td><td>Cùng lúc với từng bài</td></tr>
+  </table>
+  <p style="margin-top:28px;font-size:13px;color:var(--muted)">Bản kế hoạch v2 cũ được cất trong <code>Lưu trữ/</code>.</p>
+</div>
+</body>
+</html>

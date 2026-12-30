@@ -1,0 +1,2607 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ai làm gì trong một đội phần mềm</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  img, svg { max-width: 100%; }
+</style>
+</head>
+<body>
+
+<style>
+  :root {
+    --bg: #EDEDF1;
+    --bg-2: #E3E4EB;
+    --surface: #FFFFFF;
+    --surface-2: #F6F6F9;
+    --ink: #15161C;
+    --ink-2: #3A3D4A;
+    --muted: #63667A;
+    --line: #D3D4DE;
+    --line-strong: #B9BBC9;
+    --accent: #2F4BE0;
+    --accent-ink: #FFFFFF;
+    --accent-wash: #E4E8FD;
+    --go: #17805F;
+    --go-wash: #DCF0E8;
+    --warn: #A96F06;
+    --warn-wash: #FBEDD2;
+    --stop: #C2392C;
+    --stop-wash: #FBE2DF;
+    --term-bg: #15161C;
+    --term-ink: #D9DBE6;
+
+    --r-design: #8C52A8;
+    --r-fe: #2F4BE0;
+    --r-be: #17805F;
+    --r-po: #B07A0B;
+    --r-pm: #C0566F;
+    --r-qc: #515C85;
+    --r-ops: #0C6E78;
+
+    --f-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --f-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+    --sp: 4px;
+    --maxw: 1180px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E0F16;
+      --bg-2: #14151F;
+      --surface: #191B27;
+      --surface-2: #20222F;
+      --ink: #EDEEF4;
+      --ink-2: #C3C6D4;
+      --muted: #9094A8;
+      --line: #2A2D3E;
+      --line-strong: #3C4057;
+      --accent: #7B8DFF;
+      --accent-ink: #0E0F16;
+      --accent-wash: #1E2447;
+      --go: #4ECFA2;
+      --go-wash: #0F2A24;
+      --warn: #E8B45A;
+      --warn-wash: #2E2413;
+      --stop: #FF8273;
+      --stop-wash: #331A18;
+      --term-bg: #07080D;
+      --term-ink: #CDD0DE;
+
+      --r-design: #C08FDA;
+      --r-fe: #7B8DFF;
+      --r-be: #4ECFA2;
+      --r-po: #E8B45A;
+      --r-pm: #F08DA3;
+      --r-qc: #A8B2DC;
+      --r-ops: #4FC9D4;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #EDEDF1; --bg-2: #E3E4EB; --surface: #FFFFFF; --surface-2: #F6F6F9;
+    --ink: #15161C; --ink-2: #3A3D4A; --muted: #63667A;
+    --line: #D3D4DE; --line-strong: #B9BBC9;
+    --accent: #2F4BE0; --accent-ink: #FFFFFF; --accent-wash: #E4E8FD;
+    --go: #17805F; --go-wash: #DCF0E8;
+    --warn: #A96F06; --warn-wash: #FBEDD2;
+    --stop: #C2392C; --stop-wash: #FBE2DF;
+    --term-bg: #15161C; --term-ink: #D9DBE6;
+    --r-design: #8C52A8; --r-fe: #2F4BE0; --r-be: #17805F;
+    --r-po: #B07A0B; --r-pm: #C0566F; --r-qc: #515C85; --r-ops: #0C6E78;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0E0F16; --bg-2: #14151F; --surface: #191B27; --surface-2: #20222F;
+    --ink: #EDEEF4; --ink-2: #C3C6D4; --muted: #9094A8;
+    --line: #2A2D3E; --line-strong: #3C4057;
+    --accent: #7B8DFF; --accent-ink: #0E0F16; --accent-wash: #1E2447;
+    --go: #4ECFA2; --go-wash: #0F2A24;
+    --warn: #E8B45A; --warn-wash: #2E2413;
+    --stop: #FF8273; --stop-wash: #331A18;
+    --term-bg: #07080D; --term-ink: #CDD0DE;
+    --r-design: #C08FDA; --r-fe: #7B8DFF; --r-be: #4ECFA2;
+    --r-po: #E8B45A; --r-pm: #F08DA3; --r-qc: #A8B2DC; --r-ops: #4FC9D4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- deck shell ---------- */
+
+  .deck {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  .slide {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 28px 24px 16px;
+  }
+  .slide.is-active { display: flex; }
+
+  .slide-inner {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide.is-active .slide-inner { animation: rise .34s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+
+  /* ---------- type ---------- */
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: clamp(34px, 6.4vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(26px, 4.2vw, 42px);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    margin: 0;
+  }
+
+  .lede {
+    font-size: clamp(16px, 2vw, 19px);
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+
+  .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mono { font-family: var(--f-mono); font-size: 12.5px; }
+
+  /* ---------- chips, pills ---------- */
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 2px;
+    color: var(--accent-ink);
+    background: var(--role, var(--accent));
+  }
+  :root[data-theme="dark"] .chip,
+  :root:not([data-theme="light"]) .chip { color: #0E0F16; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .chip { color: #fff; }
+  }
+  :root[data-theme="light"] .chip { color: #fff; }
+
+  .num {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .06em;
+  }
+
+  /* ---------- two column ---------- */
+
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: 26px;
+    align-items: start;
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media (max-width: 920px) {
+    .cols { grid-template-columns: 1fr; gap: 20px; }
+  }
+
+  .col-text { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ---------- cards ---------- */
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 11px;
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .fact > span:first-child {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  @media (max-width: 480px) {
+    .fact { grid-template-columns: 1fr; gap: 3px; }
+  }
+
+  .note {
+    border-left: 3px solid var(--role, var(--accent));
+    padding: 2px 0 2px 13px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .note b { color: var(--ink); }
+
+  /* ---------- controls ---------- */
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 8px 13px;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background .14s, border-color .14s, transform .08s;
+  }
+  button:hover { border-color: var(--role, var(--accent)); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--role, var(--accent));
+    border-color: var(--role, var(--accent));
+    color: #fff;
+  }
+  :root[data-theme="dark"] .btn-primary { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-primary { color: #0E0F16; }
+  }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] {
+    background: var(--role, var(--accent));
+    color: #fff;
+  }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { color: #0E0F16; }
+  }
+
+  input[type="range"] { accent-color: var(--role, var(--accent)); width: 100%; }
+  input[type="text"], input[type="password"] {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .ctrl-grid > span { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+  /* ---------- terminal ---------- */
+
+  .term {
+    background: var(--term-bg);
+    color: var(--term-ink);
+    border-radius: 3px;
+    padding: 12px 13px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 1.75;
+    overflow-y: auto;
+    overflow-x: auto;
+    white-space: pre;
+    min-height: 120px;
+  }
+  .term .ok { color: #5FD6A6; }
+  .term .bad { color: #FF8273; }
+  .term .warn { color: #E8B45A; }
+  .term .dim { color: #70748A; }
+
+  .code {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 11px 12px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink-2);
+  }
+
+  /* ---------- rail ---------- */
+
+  .rail {
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+    position: sticky;
+    bottom: 0;
+  }
+
+  .rail-steps {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .rail-steps::-webkit-scrollbar { display: none; }
+
+  .rail-step {
+    border: 0;
+    background: transparent;
+    padding: 5px 9px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--muted);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .rail-step:hover { color: var(--ink); background: var(--surface); }
+  .rail-step[aria-current="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--rc, var(--accent));
+  }
+
+  .rail-nav { display: flex; align-items: center; gap: 8px; }
+  .rail-nav .count { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rail-nav button { padding: 5px 11px; font-size: 13px; }
+
+  /* ---------- slide 1 hero ---------- */
+
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 26px;
+    padding: 20px 0 10px;
+  }
+
+  .hero-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .hero-role {
+    background: var(--surface);
+    padding: 13px 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-top: 3px solid var(--role);
+  }
+  .hero-role b { font-size: 14px; letter-spacing: -0.01em; }
+  .hero-role span { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+
+  /* ---------- analogy table ---------- */
+
+  .analogy {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .an-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .an-row:last-child { border-bottom: 0; }
+  .an-row.head {
+    background: var(--surface-2);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .an-row > div { padding: 11px 14px; font-size: 14px; border-right: 1px solid var(--line); }
+  .an-row > div:last-child { border-right: 0; }
+  .an-row > div:first-child { font-weight: 700; border-left: 3px solid var(--role, transparent); }
+  .an-row.head > div:first-child { border-left: 3px solid transparent; }
+  .an-row > div:nth-child(2) { color: var(--ink-2); }
+  .an-row > div:nth-child(3) { color: var(--muted); }
+  @media (max-width: 760px) {
+    .an-row { grid-template-columns: 1fr; }
+    .an-row.head { display: none; }
+    .an-row > div { border-right: 0; border-bottom: 1px dashed var(--line); }
+    .an-row > div:last-child { border-bottom: 0; }
+  }
+
+  /* ---------- frontend demo ---------- */
+
+  .fe-preview {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 26px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 118px;
+  }
+  #feBtn {
+    border: 0;
+    padding: 13px 26px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    cursor: pointer;
+    transition: none;
+  }
+
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sw {
+    width: 28px; height: 28px;
+    border-radius: 3px;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+  .sw[aria-pressed="true"] { border-color: var(--ink); }
+
+  /* ---------- backend demo ---------- */
+
+  .be-flow {
+    display: grid;
+    grid-template-columns: 1fr 26px 1fr 26px 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+  .be-node {
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface-2);
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .be-node small { display: block; font-weight: 500; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+  .be-node.lit { border-color: var(--r-be); background: var(--go-wash); }
+  .be-arrow { text-align: center; color: var(--line-strong); font-size: 15px; }
+  .be-arrow.lit { color: var(--r-be); }
+  @media (max-width: 560px) {
+    .be-flow { grid-template-columns: 1fr; }
+    .be-arrow { transform: rotate(90deg); }
+  }
+
+  /* ---------- design demo ---------- */
+
+  .dz-stage {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface-2);
+    padding: 16px;
+    min-height: 250px;
+    display: flex;
+    align-items: flex-start;
+  }
+  .dz-raw { font-family: Times, "Times New Roman", serif; width: 100%; }
+  .dz-raw h4 { font-size: 16px; margin: 0 0 4px; font-weight: 700; }
+  .dz-raw p, .dz-raw div { font-size: 16px; margin: 0 0 4px; }
+  .dz-raw button {
+    font-family: inherit; font-size: 16px; padding: 2px 6px;
+    background: #ddd; color: #000; border: 1px solid #888; border-radius: 0; font-weight: 400;
+  }
+
+  .dz-good {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .dz-good .price { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+  .dz-good .price small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .dz-good .rows { display: flex; flex-direction: column; gap: 0; }
+  .dz-good .rows > div {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+  }
+  .dz-good .rows > div span:first-child { color: var(--muted); }
+  .dz-good .rows > div span:last-child { font-weight: 600; }
+
+  .dz-changes { display: flex; flex-direction: column; gap: 7px; }
+  .dz-change { display: grid; grid-template-columns: 18px 1fr; gap: 9px; font-size: 13.5px; color: var(--ink-2); }
+  .dz-change i { color: var(--r-design); font-style: normal; font-weight: 800; }
+
+  /* ---------- PO demo ---------- */
+
+  .po-list { display: flex; flex-direction: column; gap: 6px; }
+  .po-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    border-radius: 3px;
+    width: 100%;
+    font-weight: 500;
+  }
+  .po-item[aria-pressed="true"] { border-color: var(--r-po); background: var(--warn-wash); }
+  .po-item .t { font-size: 13.5px; font-weight: 600; }
+  .po-item .d { font-size: 12px; color: var(--muted); }
+  .po-meta { display: flex; gap: 6px; font-family: var(--f-mono); font-size: 11px; white-space: nowrap; }
+  .po-meta b { font-weight: 700; }
+  .tag {
+    padding: 2px 6px; border-radius: 2px; background: var(--surface);
+    border: 1px solid var(--line-strong); font-variant-numeric: tabular-nums;
+  }
+
+  .meter { height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; background: var(--role, var(--accent)); transition: width .25s; }
+  .meter.over > i { background: var(--stop); }
+
+  /* ---------- PM demo ---------- */
+
+  .gantt { display: flex; flex-direction: column; gap: 4px; }
+  .g-row { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: center; font-size: 12.5px; }
+  .g-track { position: relative; height: 24px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 2px; }
+  .g-bar {
+    position: absolute; top: 2px; bottom: 2px;
+    border-radius: 2px; background: var(--role, var(--accent));
+    transition: left .4s cubic-bezier(.2,.7,.3,1), width .4s cubic-bezier(.2,.7,.3,1);
+    display: flex; align-items: center; padding-left: 6px;
+    font-size: 10.5px; font-weight: 700; color: #fff; overflow: hidden;
+  }
+  :root[data-theme="dark"] .g-bar { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .g-bar { color: #0E0F16; } }
+  .g-scale { display: grid; grid-template-columns: 104px 1fr; gap: 10px; }
+  .g-weeks { display: grid; grid-template-columns: repeat(10, 1fr); font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+  .g-weeks span { text-align: center; }
+
+  /* ---------- devops pipeline ---------- */
+
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .stage-box {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface-2);
+    padding: 10px 9px;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: border-color .2s, background .2s;
+  }
+  .stage-box .n { font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+  .stage-box .s { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+  .stage-box .st { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stage-box[data-state="run"] { border-top-color: var(--warn); background: var(--warn-wash); }
+  .stage-box[data-state="run"] .st { color: var(--warn); }
+  .stage-box[data-state="ok"] { border-top-color: var(--go); background: var(--go-wash); }
+  .stage-box[data-state="ok"] .st { color: var(--go); }
+  .stage-box[data-state="fail"] { border-top-color: var(--stop); background: var(--stop-wash); }
+  .stage-box[data-state="fail"] .st { color: var(--stop); }
+  @media (max-width: 620px) { .pipe { grid-template-columns: repeat(2, 1fr); } }
+
+  .servers { display: flex; gap: 5px; align-items: flex-end; height: 56px; }
+  .srv {
+    width: 34px; border-radius: 2px 2px 0 0;
+    background: var(--r-ops); opacity: .85;
+    display: flex; align-items: flex-end; justify-content: center;
+    font-family: var(--f-mono); font-size: 9px; color: #fff; padding-bottom: 3px;
+    transition: height .35s cubic-bezier(.2,.7,.3,1);
+  }
+  :root[data-theme="dark"] .srv { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .srv { color: #0E0F16; } }
+  .srv.hot { background: var(--stop); }
+
+  .verdict {
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+  .verdict.ok { border-color: var(--go); background: var(--go-wash); color: var(--go); }
+  .verdict.bad { border-color: var(--stop); background: var(--stop-wash); color: var(--stop); }
+  .verdict.warn { border-color: var(--warn); background: var(--warn-wash); color: var(--warn); }
+
+  /* ---------- compare ---------- */
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .cmp { background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .cmp.bad { border-top: 3px solid var(--stop); }
+  .cmp.good { border-top: 3px solid var(--go); }
+  .cmp ul { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+  .cmp .big { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  @media (max-width: 620px) { .compare { grid-template-columns: 1fr; } }
+
+  /* ---------- QC ---------- */
+
+  .qc-screen {
+    border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2);
+    padding: 14px 15px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .qc-screen .qt { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+  .qc-rows { display: flex; flex-direction: column; }
+  .qc-rows > div {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .qc-rows > div > span:first-child { color: var(--muted); }
+  .qc-rows > div > span:last-child { font-family: var(--f-mono); font-weight: 700; }
+  .qc-total {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 3px;
+  }
+  .qc-total > span:first-child { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .qc-total > span:last-child { font-family: var(--f-mono); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .qc-total.bad > span:last-child { color: var(--stop); }
+  .qc-status { font-size: 12.5px; font-weight: 700; padding: 6px 9px; border-radius: 2px; }
+  .qc-status.ok { background: var(--go-wash); color: var(--go); }
+  .qc-status.bad { background: var(--stop-wash); color: var(--stop); }
+  .qc-status.idle { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+
+  .qc-tests { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  @media (max-width: 620px) { .qc-tests { grid-template-columns: 1fr; } }
+  .qc-test {
+    text-align: left; border: 1px solid var(--line); border-left: 3px solid var(--line-strong);
+    background: var(--surface-2); border-radius: 3px; padding: 8px 10px;
+    font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .qc-test i { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+  .qc-test.passed { border-left-color: var(--go); }
+  .qc-test.passed i { color: var(--go); }
+  .qc-test.failed { border-left-color: var(--stop); background: var(--stop-wash); }
+  .qc-test.failed i { color: var(--stop); }
+
+  .qc-ea { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  @media (max-width: 560px) { .qc-ea { grid-template-columns: 1fr; } }
+  .qc-ea > div { background: var(--surface); padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
+  .qc-ea > div > span:last-child { font-size: 12.5px; }
+  .qc-ea .exp > span:last-child { color: var(--ink-2); }
+  .qc-ea .act > span:last-child { color: var(--stop); font-weight: 600; }
+  .qc-ea.clean .act > span:last-child { color: var(--go); }
+
+  /* ---------- two questions ---------- */
+
+  .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .q-grid { grid-template-columns: 1fr; } }
+  .qcard {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--r-ops);
+    border-radius: 4px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .qcard .q { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .qcard .a { font-size: 13.5px; color: var(--ink-2); }
+  .qcard .go {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--r-ops); margin-top: auto; padding-top: 4px;
+  }
+
+  /* ---------- environments ---------- */
+
+  .env-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  @media (max-width: 760px) { .env-row { grid-template-columns: repeat(2, 1fr); } }
+
+  .env-card {
+    text-align: left;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--line-strong);
+    background: var(--surface-2);
+    border-radius: 3px;
+    padding: 10px 11px;
+    display: flex; flex-direction: column; gap: 3px;
+    position: relative;
+  }
+  .env-card .en { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .env-card .eu { font-size: 11.5px; color: var(--muted); font-weight: 500; line-height: 1.3; }
+  .env-card .eh {
+    font-family: var(--f-mono); font-size: 10px; color: var(--muted);
+    margin-top: 3px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .env-card[aria-pressed="true"] { border-top-color: var(--ec); background: var(--surface); }
+  .env-card[aria-pressed="true"] .en { color: var(--ec); }
+  .env-card.here { box-shadow: inset 0 0 0 2px var(--ec); }
+  .env-card .badge {
+    position: absolute; top: -9px; right: 7px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--ec); color: #fff; padding: 2px 6px; border-radius: 2px;
+    display: none;
+  }
+  :root[data-theme="dark"] .env-card .badge { color: #0E0F16; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .env-card .badge { color: #0E0F16; } }
+  .env-card.here .badge { display: block; }
+
+  .env-detail { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+  .env-detail .ed {
+    display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px;
+    padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2);
+  }
+  .env-detail .ed > span:first-child {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); padding-top: 3px;
+  }
+  .env-detail .ed.risk > span:last-child { color: var(--stop); font-weight: 600; }
+  @media (max-width: 480px) { .env-detail .ed { grid-template-columns: 1fr; gap: 2px; } }
+
+  /* ---------- deploy race ---------- */
+
+  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  @media (max-width: 720px) { .race { grid-template-columns: 1fr; } }
+
+  .race-col { background: var(--surface); padding: 14px 15px; display: flex; flex-direction: column; gap: 11px; }
+  .race-col.manual { border-top: 3px solid var(--stop); }
+  .race-col.auto { border-top: 3px solid var(--go); }
+
+  .race-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .race-head b { font-size: 14.5px; letter-spacing: -0.01em; }
+  .clock {
+    font-family: var(--f-mono); font-size: 25px; font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  }
+  .race-col.manual .clock { color: var(--stop); }
+  .race-col.auto .clock { color: var(--go); }
+
+  .race-steps { display: flex; flex-direction: column; gap: 1px; min-height: 236px; }
+  .race-step {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr) 42px; gap: 8px;
+    font-size: 12.5px; padding: 3px 0; align-items: baseline;
+    color: var(--muted); opacity: .4;
+  }
+  .race-step i { font-style: normal; font-family: var(--f-mono); font-size: 10px; }
+  .race-step .m { font-family: var(--f-mono); font-size: 10.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .race-step[data-s="run"] { opacity: 1; color: var(--ink); font-weight: 600; }
+  .race-step[data-s="done"] { opacity: 1; color: var(--ink-2); }
+  .race-step[data-s="done"] i { color: var(--go); }
+  .race-step[data-s="bad"] { opacity: 1; color: var(--stop); font-weight: 600; }
+  .race-step[data-s="bad"] i { color: var(--stop); }
+  .race-step.hand i { color: var(--warn); }
+
+  .downbar {
+    font-size: 11.5px; font-weight: 700; padding: 6px 9px; border-radius: 2px;
+    background: var(--stop-wash); color: var(--stop); border: 1px solid var(--stop);
+    visibility: hidden;
+  }
+  .downbar.on { visibility: visible; }
+
+  .scoreboard { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .scoreboard th, .scoreboard td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  .scoreboard th {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .scoreboard td:first-child { color: var(--muted); width: 36%; }
+  .scoreboard td.m { color: var(--stop); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scoreboard td.a { color: var(--go); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sb-wrap { overflow-x: auto; }
+
+  /* ---------- roadmap ---------- */
+
+  .road { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .road-step {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 86px 1fr 1fr;
+    gap: 16px;
+    padding: 13px 15px;
+    align-items: start;
+  }
+  .road-step .when { font-family: var(--f-mono); font-size: 11px; color: var(--muted); font-weight: 700; padding-top: 2px; }
+  .road-step .what b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+  .road-step .what span { font-size: 12.5px; color: var(--muted); }
+  .road-step .tools { display: flex; flex-wrap: wrap; gap: 5px; }
+  .road-step .tools span {
+    font-family: var(--f-mono); font-size: 11px;
+    border: 1px solid var(--line-strong); border-radius: 2px;
+    padding: 2px 7px; color: var(--ink-2);
+  }
+  @media (max-width: 760px) {
+    .road-step { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 14px 15px; display: flex; flex-direction: column; gap: 3px; }
+  .stat b { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  kbd {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 1px 6px;
+    background: var(--surface);
+  }
+
+  .final-list { display: flex; flex-direction: column; gap: 10px; counter-reset: fl; }
+  .final-item {
+    display: grid; grid-template-columns: 30px 1fr; gap: 14px;
+    padding: 13px 15px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 4px;
+    border-left: 3px solid var(--r-ops);
+  }
+  .final-item .k { font-family: var(--f-mono); font-weight: 800; font-size: 15px; color: var(--r-ops); }
+  .final-item b { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  .final-item span { font-size: 13px; color: var(--ink-2); }
+</style>
+
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- ============ 1 · TITLE ============ -->
+    <section class="slide is-active" data-rail="Mở đầu" data-color="--accent">
+      <div class="slide-inner">
+        <div class="hero">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="eyebrow">Mình làm nghề gì · Giải thích trong 15 slide</div>
+            <h1>Một cái app không do<br>một người làm ra.</h1>
+            <p class="lede">
+              Từ lúc có ý tưởng tới lúc bạn bấm được nút trên điện thoại, có ít nhất 7 vai trò
+              đã chạm tay vào. Deck này đi qua từng vai, mỗi vai có một demo bấm thử được ngay
+              trong trang — và kết lại ở vai mình đang làm: <b>DevOps</b>.
+            </p>
+          </div>
+
+          <div class="hero-roles">
+            <div class="hero-role" style="--role: var(--r-po)"><b>Product Owner</b><span>Quyết định làm cái gì, và không làm cái gì</span></div>
+            <div class="hero-role" style="--role: var(--r-design)"><b>Designer</b><span>Quyết định nó trông và dùng ra sao</span></div>
+            <div class="hero-role" style="--role: var(--r-fe)"><b>Frontend</b><span>Dựng phần người dùng nhìn thấy</span></div>
+            <div class="hero-role" style="--role: var(--r-be)"><b>Backend</b><span>Xử lý và giữ dữ liệu phía sau</span></div>
+            <div class="hero-role" style="--role: var(--r-pm)"><b>Project Manager</b><span>Giữ cho mọi thứ chạy đúng hạn</span></div>
+            <div class="hero-role" style="--role: var(--r-qc)"><b>QC / Tester</b><span>Thử phá nó trước khi khách kịp làm hỏng</span></div>
+            <div class="hero-role" style="--role: var(--r-ops)"><b>DevOps Engineer</b><span>Đưa code lên mạng và giữ nó sống</span></div>
+          </div>
+
+          <div class="hint">
+            <kbd>→</kbd> hoặc bấm <b>Tiếp</b> để sang slide ·
+            mọi demo trong deck đều bấm thử được
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2 · ANALOGY ============ -->
+    <section class="slide" data-rail="Toàn cảnh" data-color="--accent">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">02</span> Toàn cảnh</div>
+          <h2>Dễ hiểu nhất: coi nó như mở một nhà hàng</h2>
+          <p class="lede">Cùng một bộ máy, chỉ khác là sản phẩm giao tới khách qua màn hình thay vì qua cái đĩa.</p>
+        </div>
+
+        <div class="analogy">
+          <div class="an-row head">
+            <div>Vai trò</div><div>Trong nhà hàng</div><div>Trong phần mềm</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-po)">
+            <div>Product Owner</div>
+            <div>Chủ quán quyết định bán phở hay bán bún, bỏ món nào khỏi menu</div>
+            <div>Quyết định tính năng nào làm trước, tính năng nào cắt</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-design)">
+            <div>Designer</div>
+            <div>Thiết kế menu, bàn ghế, lối đi — để khách tự biết phải làm gì</div>
+            <div>Thiết kế màn hình và luồng bấm, để người dùng không bị lạc</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-fe)">
+            <div>Frontend</div>
+            <div>Khu vực khách ngồi: bàn, menu thật, nhân viên nhận order</div>
+            <div>Phần hiển thị trên trình duyệt / điện thoại, nơi khách bấm</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-be)">
+            <div>Backend</div>
+            <div>Bếp: nhận order, nấu, kiểm kho, tính tiền</div>
+            <div>Máy chủ xử lý logic, lưu và trả dữ liệu từ database</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-pm)">
+            <div>Project Manager</div>
+            <div>Quản lý ca: ai làm gì lúc mấy giờ, món nào ra trước</div>
+            <div>Lịch, tiến độ, ai đang kẹt, báo cho ai khi trễ</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-qc)">
+            <div>QC / Tester</div>
+            <div>Người nếm lại từng món trước khi bưng ra, và kiểm tra vệ sinh an toàn</div>
+            <div>Thử mọi tình huống trước khi khách chạm vào, kể cả tình huống vô lý</div>
+          </div>
+          <div class="an-row" style="--role: var(--r-ops)">
+            <div>DevOps Engineer</div>
+            <div>Mặt bằng, điện nước gas, tủ lạnh, camera, xe giao hàng, báo cháy</div>
+            <div>Hạ tầng, tự động đưa code lên mạng, giám sát, khôi phục khi sập</div>
+          </div>
+        </div>
+
+        <div class="note" style="--role: var(--r-ops)">
+          <b>Để ý chi tiết này:</b> sáu vai đầu làm ra món ăn. Vai cuối làm ra cái nhà hàng.
+          Bếp giỏi mấy mà mất điện thì khách vẫn ra về. Đó là lý do slide DevOps nằm cuối deck này.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3 · FRONTEND ============ -->
+    <section class="slide" data-rail="Frontend" data-color="--r-fe" style="--role: var(--r-fe)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">03</span> <span class="chip">Frontend</span></div>
+            <h2>Phần bạn nhìn thấy và bấm vào</h2>
+            <p class="lede">
+              Tất cả những gì hiện trên màn hình — nút, chữ, ảnh, hiệu ứng khi bấm —
+              đều là một người ngồi viết ra bằng HTML, CSS và JavaScript.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Biến bản thiết kế thành giao diện chạy thật, trên cả máy tính lẫn điện thoại</div></div>
+              <div class="fact"><span>Công cụ</span><div>HTML, CSS, JavaScript, React / Vue, Figma để đọc thiết kế</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>Đẹp trên Chrome, vỡ trên Safari. Màn hình 6 inch và 27 inch phải cùng dùng được.</div></div>
+            </div>
+            <div class="note"><b>Cách nhận ra:</b> cái gì bạn chỉ tay vào được trên màn hình thì gần như chắc chắn là frontend.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · Chỉnh giao diện và xem nó đổi ngay</h3>
+              <span class="label">Live</span>
+            </div>
+            <div class="fe-preview">
+              <button id="feBtn" type="button">Đặt vé ngay</button>
+            </div>
+            <div class="ctrl-grid">
+              <span>Màu nền</span>
+              <div class="swatches" id="feColors"></div>
+              <span>Bo góc</span>
+              <input type="range" id="feRadius" min="0" max="28" value="3" aria-label="Bo góc nút">
+              <span>Cỡ chữ</span>
+              <input type="range" id="feSize" min="12" max="24" value="15" aria-label="Cỡ chữ nút">
+              <span>Nội dung</span>
+              <input type="text" id="feText" value="Đặt vé ngay" aria-label="Chữ trên nút">
+            </div>
+            <div>
+              <div class="label" style="margin-bottom:6px">Code frontend tương ứng</div>
+              <div class="code" id="feCode"></div>
+            </div>
+            <p style="font-size:13px;color:var(--muted);margin:0">
+              Bạn vừa làm đúng công việc của một frontend dev: đổi code, nhìn kết quả, lặp lại.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4 · BACKEND ============ -->
+    <section class="slide" data-rail="Backend" data-color="--r-be" style="--role: var(--r-be)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">04</span> <span class="chip">Backend</span></div>
+            <h2>Phần bạn không thấy nhưng quyết định mọi thứ</h2>
+            <p class="lede">
+              Khi bạn bấm "Đăng nhập", trình duyệt không tự biết mật khẩu đúng hay sai.
+              Nó gửi một yêu cầu đi nơi khác, và chờ trả lời.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Viết logic xử lý, kiểm tra quyền, lưu và lấy dữ liệu từ database</div></div>
+              <div class="fact"><span>Công cụ</span><div>Node.js / Python / Java / Go, PostgreSQL, MySQL, Redis, REST &amp; GraphQL API</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>1 người dùng thì dễ. 100.000 người cùng lúc, không được mất dữ liệu — đó mới là việc.</div></div>
+            </div>
+            <div class="note"><b>Vì sao không để frontend tự kiểm tra?</b> Vì code frontend nằm trên máy người dùng, ai cũng xem và sửa được. Mọi thứ quan trọng phải kiểm ở phía server.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · Một lần đăng nhập đi qua những đâu</h3>
+              <span class="label">Live</span>
+            </div>
+            <div class="ctrl-grid">
+              <span>Tài khoản</span>
+              <input type="text" id="beUser" value="mai@gmail.com" aria-label="Email">
+              <span>Mật khẩu</span>
+              <input type="text" id="bePass" value="123456" aria-label="Mật khẩu">
+            </div>
+            <div class="be-flow">
+              <div class="be-node" id="beN1">Trình duyệt<small>Frontend</small></div>
+              <div class="be-arrow" id="beA1">→</div>
+              <div class="be-node" id="beN2">API Server<small>Backend</small></div>
+              <div class="be-arrow" id="beA2">→</div>
+              <div class="be-node" id="beN3">Database<small>Dữ liệu</small></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-primary" id="beGo" type="button">Gửi yêu cầu đăng nhập</button>
+              <span style="font-size:12px;color:var(--muted)">Mật khẩu đúng là <b class="mono">123456</b> — thử gõ sai xem</span>
+            </div>
+            <div class="term" id="beTerm" style="min-height:146px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5 · DESIGN ============ -->
+    <section class="slide" data-rail="Design" data-color="--r-design" style="--role: var(--r-design)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">05</span> <span class="chip">Product Designer</span></div>
+            <h2>Không phải "làm cho đẹp" — là làm cho dễ</h2>
+            <p class="lede">
+              Hai màn hình dưới đây có <b>đúng cùng một nội dung</b>, không thêm bớt một chữ nào.
+              Khác nhau ở chỗ cái nào trả lời được câu hỏi của người dùng trong 2 giây.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Nghiên cứu người dùng, vẽ luồng màn hình, dựng prototype bấm thử trước khi code</div></div>
+              <div class="fact"><span>Công cụ</span><div>Figma, design system, user interview, usability test</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>Bị coi là "người tô màu", trong khi phần việc nặng nhất là cắt bớt thứ không cần</div></div>
+            </div>
+            <div class="note"><b>Phân biệt nhanh:</b> Designer quyết định <i>nó nên trông thế nào</i>. Frontend làm cho <i>nó thật sự trông như thế</i>.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · Cùng nội dung, hai cách trình bày</h3>
+              <div class="seg" role="group" aria-label="Chọn phiên bản">
+                <button type="button" id="dzBefore" aria-pressed="true">Chưa thiết kế</button>
+                <button type="button" id="dzAfter" aria-pressed="false">Đã thiết kế</button>
+              </div>
+            </div>
+            <div class="dz-stage" id="dzStage"></div>
+            <div class="dz-changes" id="dzNotes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6 · PO ============ -->
+    <section class="slide" data-rail="PO" data-color="--r-po" style="--role: var(--r-po)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">06</span> <span class="chip">Product Owner</span></div>
+            <h2>Người nói "không" nhiều nhất trong công ty</h2>
+            <p class="lede">
+              Ý tưởng thì luôn thừa, thời gian thì luôn thiếu. PO là người phải chọn
+              và chịu trách nhiệm cho lựa chọn đó.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Giữ backlog, viết yêu cầu rõ ràng, xếp thứ tự ưu tiên, nghiệm thu kết quả</div></div>
+              <div class="fact"><span>Đo bằng</span><div>Sản phẩm có giải quyết được vấn đề của người dùng không — không phải làm được bao nhiêu tính năng</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>Sếp muốn A, khách muốn B, dev nói A tốn 3 tháng. Phải chọn một.</div></div>
+            </div>
+            <div class="note"><b>PO vs PM:</b> PO lo <b>làm cái gì</b> (nội dung). PM lo <b>làm thế nào cho kịp</b> (tiến độ). Công ty nhỏ hay gộp một người.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · Bạn là PO, sprint này chỉ có 10 điểm</h3>
+              <span class="label" id="poCap">Đã dùng 0/10</span>
+            </div>
+            <div class="meter" id="poMeter"><i style="width:0%"></i></div>
+            <div class="po-list" id="poList"></div>
+            <div class="verdict" id="poVerdict">Chọn vài mục bên trên. Mỗi mục có <b>giá trị</b> cho người dùng và <b>chi phí</b> thời gian dev.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7 · PM ============ -->
+    <section class="slide" data-rail="PM" data-color="--r-pm" style="--role: var(--r-pm)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">07</span> <span class="chip">Project Manager</span></div>
+            <h2>Người nhìn thấy vấn đề trước khi nó xảy ra</h2>
+            <p class="lede">
+              Các việc trong dự án nối nhau như domino. PM là người biết
+              một quân đổ thì những quân nào đổ theo, và xử lý từ hôm nay.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Lập kế hoạch, theo tiến độ, gỡ vướng, báo cáo, điều phối giữa các nhóm</div></div>
+              <div class="fact"><span>Công cụ</span><div>Jira, Confluence, roadmap, daily standup, retro</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>Chịu trách nhiệm cho deadline nhưng không tự tay code được dòng nào</div></div>
+            </div>
+            <div class="note"><b>Nghề này không cần biết code</b>, nhưng cần hiểu đủ để biết khi nào dev nói "cần thêm 1 tuần" là thật.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · Một việc trễ, cả dự án trễ theo</h3>
+              <span class="label" id="pmLaunch">Ra mắt: tuần 9</span>
+            </div>
+            <div class="gantt" id="pmGantt"></div>
+            <div class="g-scale">
+              <span></span>
+              <div class="g-weeks">
+                <span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span>
+                <span>T6</span><span>T7</span><span>T8</span><span>T9</span><span>T10</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="pmDelay">Design trễ 2 tuần</button>
+              <button type="button" id="pmFix">PM xử lý: tách việc, chạy song song</button>
+              <button type="button" id="pmReset">Về ban đầu</button>
+            </div>
+            <div class="verdict" id="pmVerdict">Kế hoạch gốc: ra mắt tuần 9. Bấm nút đầu tiên để xem chuyện gì xảy ra khi một việc trễ.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8 · QC ============ -->
+    <section class="slide" data-rail="QC" data-color="--r-qc" style="--role: var(--r-qc)">
+      <div class="slide-inner">
+        <div class="cols">
+          <div class="col-text">
+            <div class="eyebrow"><span class="num">08</span> <span class="chip">QC / Tester</span></div>
+            <h2>Người được trả lương để phá đồ của đồng nghiệp</h2>
+            <p class="lede">
+              Lập trình viên thử đúng cái họ định làm, và nó chạy. QC thử tất cả những cái
+              họ không nghĩ tới — và phần lớn lỗi nằm đúng ở đó.
+            </p>
+            <div class="facts">
+              <div class="fact"><span>Làm gì</span><div>Nghĩ ra danh sách tình huống cần thử, chạy thử trước khi tới tay khách, báo lỗi kèm cách tái hiện</div></div>
+              <div class="fact"><span>Công cụ</span><div>Test case, bug report trên Jira, Postman để thử API, rồi dần dần là code test tự động (Cypress, Playwright)</div></div>
+              <div class="fact"><span>Nỗi đau</span><div>Tìm ra lỗi thì bị xem là gây khó dễ. Để lọt lỗi ra khách thì bị hỏi sao không thấy. Hiếm khi được khen.</div></div>
+            </div>
+            <div class="note"><b>QC khác QA chỗ nào:</b> QC kiểm cái đã làm xong. QA lo cả quy trình sao cho ít lỗi ngay từ đầu. Ở Việt Nam hai từ này dùng lẫn nhau, đi phỏng vấn nên hỏi lại cho rõ.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo · bạn là QC, thử phá cái form này</h3>
+              <span class="label" id="qcScore">Lỗi tìm được: 0 / 6</span>
+            </div>
+
+            <div class="qc-screen" id="qcScreen"></div>
+
+            <div>
+              <div class="label" style="margin-bottom:7px">Thử từng tình huống</div>
+              <div class="qc-tests" id="qcTests"></div>
+            </div>
+
+            <div class="qc-ea" id="qcEA" style="display:none">
+              <div class="exp"><span class="label">Đáng lẽ phải</span><span id="qcExp"></span></div>
+              <div class="act"><span class="label">Thực tế lại</span><span id="qcAct"></span></div>
+            </div>
+
+            <div class="verdict" id="qcVerdict">
+              Dev đã thử "mua 2 ly", thấy chạy ngon nên báo xong việc. Bấm từng tình huống bên trên xem có đúng là xong không.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9 · DEVOPS INTRO ============ -->
+    <section class="slide" data-rail="DevOps" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">09</span> <span class="chip">DevOps Engineer</span> <span>— vai mình đang làm</span></div>
+          <h2>Code viết xong rồi nằm trên máy lập trình viên.<br>Ai đưa nó ra Internet?</h2>
+        </div>
+
+        <p class="lede">
+          Code chạy được trên máy lập trình viên không có nghĩa là xong. Giữa "code chạy được"
+          và "khách hàng dùng được" còn hai câu hỏi, và trả lời hai câu đó chính là nghề của mình.
+        </p>
+
+        <div class="q-grid">
+          <div class="qcard">
+            <div class="label">Câu hỏi thứ nhất</div>
+            <div class="q">Đưa lên <i>đâu</i>?</div>
+            <div class="a">
+              Không phải cứ có code là ném thẳng ra cho khách. Code phải đi qua vài nơi khác nhau
+              để thử trước, mỗi nơi có mức độ "thật" tăng dần. Những nơi đó gọi là
+              <b>environment</b> — môi trường.
+            </div>
+            <div class="go">↓ Slide sau</div>
+          </div>
+          <div class="qcard">
+            <div class="label">Câu hỏi thứ hai</div>
+            <div class="q">Đưa lên <i>bằng cách nào</i>?</div>
+            <div class="a">
+              Hành động đưa code lên một environment gọi là <b>deploy</b>. Có thể làm tay — một người
+              gõ từng lệnh. Hoặc để máy làm. Khoảng cách giữa hai cách này là lý do nghề DevOps tồn tại.
+            </div>
+            <div class="go">↓ Slide sau nữa</div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Nói ngắn gọn:</b> DevOps là người biến việc "đưa phần mềm tới tay người dùng và giữ cho nó
+          luôn sống" từ một việc làm tay đầy rủi ro thành một cái máy tự động.
+          Không viết tính năng cho khách — mà xây đường ray cho tất cả những người viết tính năng.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10 · ENVIRONMENT ============ -->
+    <section class="slide" data-rail="Environment" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">10</span> Khái niệm 1 · Environment</div>
+          <h2>Cùng một code, chạy ở bốn nơi khác nhau</h2>
+          <p class="lede">
+            <b>Environment</b> (môi trường) là một bản của hệ thống đang chạy ở đâu đó, với dữ liệu riêng
+            và người dùng riêng. Code giống hệt nhau, nhưng hậu quả khi hỏng thì khác nhau một trời một vực.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Hành trình của một tính năng · bấm vào từng môi trường để xem chi tiết</h3>
+            <span class="label" id="envWhere">Bản v2.4 đang ở: Local</span>
+          </div>
+
+          <div class="env-row" id="envRow"></div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="envNext" type="button">▸ Đẩy bản v2.4 sang môi trường kế tiếp</button>
+            <button type="button" id="envReset">Về Local</button>
+          </div>
+
+          <div class="verdict" id="envGate">
+            Bản v2.4 mới viết xong, đang nằm trên máy của bạn dev. Bấm nút trên để đẩy nó đi từng chặng —
+            mỗi chặng có một "cửa" phải qua.
+          </div>
+
+          <div>
+            <div class="label" id="envTitle" style="margin-bottom:8px">Local · máy của lập trình viên</div>
+            <div class="env-detail" id="envDetail"></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Câu "chạy được trên máy tôi mà" từ đâu ra:</b> máy dev có sẵn thư viện, có file cấu hình riêng,
+          dữ liệu thì tự bịa. Production thì không có mấy thứ đó. Nhiệm vụ của DevOps là làm cho bốn
+          môi trường này giống nhau nhất có thể, để điều gì đúng ở Staging cũng đúng ở Production.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11 · DEPLOY: MANUAL vs AUTO ============ -->
+    <section class="slide" data-rail="Deploy" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">11</span> Khái niệm 2 · Deploy</div>
+          <h2>Deploy là gì, và vì sao làm tay lại đáng sợ</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="qcard" style="border-left-color: var(--accent)">
+            <div class="label">Định nghĩa</div>
+            <div class="a" style="font-size:14.5px">
+              <b>Deploy</b> = lấy phiên bản code mới, cài nó lên máy chủ đang phục vụ người dùng,
+              rồi chuyển người dùng sang phiên bản đó — tốt nhất là không ai kịp nhận ra.
+            </div>
+          </div>
+          <div class="qcard" style="border-left-color: var(--line-strong)">
+            <div class="label">Không phải là</div>
+            <div class="a" style="font-size:14.5px">
+              Không phải "lưu file". Không phải "gửi code cho ai đó". Deploy là <b>thay thứ đang chạy
+              thật</b> bằng thứ khác, trong lúc khách vẫn đang dùng. Đó là chỗ rủi ro nằm.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Demo · cùng một bản v2.4, hai cách đưa lên production</h3>
+            <div class="btn-row">
+              <button class="btn-primary" id="raceGo" type="button">▸ Chạy cả hai cùng lúc</button>
+              <button type="button" id="raceReset">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="race">
+            <div class="race-col manual">
+              <div class="race-head">
+                <b>Làm tay</b>
+                <span class="clock" id="clkM">00:00</span>
+              </div>
+              <div class="label">Một người gõ từng lệnh · <span id="handCount">0</span> thao tác tay</div>
+              <div class="race-steps" id="stepsM"></div>
+              <div class="downbar" id="downM">● Web đang lỗi 500 — khách không đặt hàng được</div>
+            </div>
+
+            <div class="race-col auto">
+              <div class="race-head">
+                <b>Tự động</b>
+                <span class="clock" id="clkA">00:00</span>
+              </div>
+              <div class="label">Máy làm theo kịch bản viết sẵn · 1 thao tác tay</div>
+              <div class="race-steps" id="stepsA"></div>
+              <div class="downbar" id="downA">&nbsp;</div>
+            </div>
+          </div>
+
+          <div class="sb-wrap">
+            <table class="scoreboard" id="scoreboard">
+              <thead>
+                <tr><th>So sánh</th><th>Làm tay</th><th>Tự động</th></tr>
+              </thead>
+              <tbody id="sbBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12 · PIPELINE DEMO ============ -->
+    <section class="slide" data-rail="Pipeline" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="eyebrow"><span class="num">12</span> Demo chính · CI/CD Pipeline</div>
+          <h2>Bấm Deploy và xem cái máy đó chạy</h2>
+          <p class="lede">Đây là thứ mình dựng và trông coi hằng ngày. Chọn một kịch bản rồi bấm Deploy.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Pipeline · nhánh <span class="mono">main</span> → production</h3>
+            <div class="seg" role="group" aria-label="Chọn kịch bản">
+              <button type="button" class="opsMode" data-mode="ok" aria-pressed="true">Mọi thứ ổn</button>
+              <button type="button" class="opsMode" data-mode="fail" aria-pressed="false">Có bug lọt vào</button>
+              <button type="button" class="opsMode" data-mode="spike" aria-pressed="false">Khách tăng đột biến</button>
+            </div>
+          </div>
+
+          <div class="pipe" id="opsPipe"></div>
+
+          <div class="grid-2">
+            <div class="term" id="opsTerm" style="min-height:188px"></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <div class="label" style="margin-bottom:7px">Số server đang chạy</div>
+                <div class="servers" id="opsServers"></div>
+                <div class="mono" style="color:var(--muted);margin-top:6px" id="opsSrvLabel">2 server · tải 40%</div>
+              </div>
+              <div class="verdict" id="opsVerdict">Chưa deploy lần nào. Chọn kịch bản rồi bấm nút bên dưới.</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="opsGo" type="button">▸ Deploy lên production</button>
+            <button type="button" id="opsReset">Đặt lại</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 13 · DEVOPS DAY ============ -->
+    <section class="slide" data-rail="Ngày làm việc" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">13</span> Thực tế công việc</div>
+          <h2>Một ngày của mình thật ra trông như thế này</h2>
+          <p class="lede">Nói thật cả phần hay lẫn phần dở, để bạn quyết định dựa trên thứ có thật.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Phần mình thích</h3><span class="label">Vì sao nên theo</span></div>
+            <div class="facts">
+              <div class="fact"><span>Tác động</span><div>Sửa một chỗ, cả 50 kỹ sư trong công ty deploy nhanh hơn. Đòn bẩy rất lớn.</div></div>
+              <div class="fact"><span>Rõ kết quả</span><div>Thời gian deploy, số lần sập, hóa đơn cloud — đều là con số, nói là chứng minh được.</div></div>
+              <div class="fact"><span>Nhu cầu</span><div>Công ty nào có sản phẩm chạy trên mạng cũng cần. Chuyển ngành dễ hơn nhiều vai khác.</div></div>
+              <div class="fact"><span>Lộ trình</span><div>Đi tiếp được sang SRE, Platform Engineer, Cloud Architect, Security.</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Phần mình không thích</h3><span class="label">Biết trước đi</span></div>
+            <div class="facts">
+              <div class="fact"><span>Trực</span><div>Có ca on-call. Hệ thống sập 2 giờ sáng thì dậy. Lương cao có phần tiền này trong đó.</div></div>
+              <div class="fact"><span>Áp lực</span><div>Làm tốt thì không ai nhận ra. Sai một lần thì cả công ty biết.</div></div>
+              <div class="fact"><span>Học mãi</span><div>Công cụ đổi liên tục. Thứ học năm nay, 3 năm nữa có thể không còn ai dùng.</div></div>
+              <div class="fact"><span>Khó vào</span><div>Ít vị trí fresher thuần DevOps. Đa số vào qua đường dev hoặc IT support rồi chuyển.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><b>~40%</b><span>Tự động hóa &amp; xây pipeline, hạ tầng mới</span></div>
+          <div class="stat"><b>~25%</b><span>Hỗ trợ các team dev gỡ vướng khi deploy</span></div>
+          <div class="stat"><b>~20%</b><span>Giám sát, xử lý sự cố, tối ưu chi phí cloud</span></div>
+          <div class="stat"><b>~15%</b><span>Bảo mật, backup, họp và viết tài liệu</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 14 · ROADMAP ============ -->
+    <section class="slide" data-rail="Lộ trình" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">14</span> Nếu bạn muốn thử</div>
+          <h2>Lộ trình 12 tháng, học buổi tối là đủ</h2>
+          <p class="lede">
+            Thứ tự quan trọng hơn tốc độ. Đừng nhảy vào Kubernetes trước khi dùng được Linux —
+            đó là lỗi phổ biến nhất của người mới.
+          </p>
+        </div>
+
+        <div class="road">
+          <div class="road-step">
+            <div class="when">Tháng 1–2</div>
+            <div class="what"><b>Linux và dòng lệnh</b><span>Nền móng. Mọi server bạn gặp sau này đều là Linux.</span></div>
+            <div class="tools"><span>bash</span><span>ssh</span><span>systemd</span><span>cron</span><span>quyền file</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 2–3</div>
+            <div class="what"><b>Mạng và Git</b><span>Hiểu gói tin đi từ trình duyệt tới server bằng đường nào.</span></div>
+            <div class="tools"><span>DNS</span><span>HTTP/HTTPS</span><span>TCP</span><span>firewall</span><span>git</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 4–5</div>
+            <div class="what"><b>Docker</b><span>Đóng gói ứng dụng để chạy ở đâu cũng giống nhau. Bước này đổi hẳn cách nghĩ.</span></div>
+            <div class="tools"><span>Dockerfile</span><span>docker compose</span><span>registry</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 6–7</div>
+            <div class="what"><b>CI/CD</b><span>Đúng cái pipeline bạn vừa bấm ở slide 12. Tự dựng một cái cho project của mình.</span></div>
+            <div class="tools"><span>GitHub Actions</span><span>GitLab CI</span><span>Jenkins</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 8–9</div>
+            <div class="what"><b>Cloud</b><span>Chọn AWS trước vì nhiều việc nhất ở Việt Nam. Có bậc free để nghịch.</span></div>
+            <div class="tools"><span>EC2</span><span>S3</span><span>RDS</span><span>IAM</span><span>VPC</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 10–11</div>
+            <div class="what"><b>Hạ tầng bằng code</b><span>Khai báo hạ tầng trong file, không bấm tay trên web console nữa.</span></div>
+            <div class="tools"><span>Terraform</span><span>Ansible</span></div>
+          </div>
+          <div class="road-step">
+            <div class="when">Tháng 12+</div>
+            <div class="what"><b>Giám sát và Kubernetes</b><span>Biết hệ thống đang ốm trước khi khách biết. K8s để sau cùng, có lý do.</span></div>
+            <div class="tools"><span>Prometheus</span><span>Grafana</span><span>ELK</span><span>Kubernetes</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 15 · START ============ -->
+    <section class="slide" data-rail="Bắt đầu" data-color="--r-ops" style="--role: var(--r-ops)">
+      <div class="slide-inner">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="eyebrow"><span class="num">15</span> Kết</div>
+          <h2>Ba việc làm được ngay tuần này</h2>
+          <p class="lede">Không cần đăng ký khóa học nào. Không tốn đồng nào. Mục tiêu là xem bạn có thấy thích không.</p>
+        </div>
+
+        <div class="final-list">
+          <div class="final-item">
+            <div class="k">1</div>
+            <div>
+              <b>Cài Ubuntu trong máy ảo và sống với nó 3 buổi tối</b>
+              <span>Dùng VirtualBox hoặc WSL nếu bạn xài Windows. Tập tạo file, phân quyền, cài một web server nginx rồi mở nó trong trình duyệt. Nếu khúc này thấy chán, DevOps có thể không hợp — biết sớm vẫn tốt hơn.</span>
+            </div>
+          </div>
+          <div class="final-item">
+            <div class="k">2</div>
+            <div>
+              <b>Đóng gói một trang web tĩnh bằng Docker rồi chạy nó</b>
+              <span>Một file <span class="mono">Dockerfile</span> chừng 5 dòng, một lệnh <span class="mono">docker run</span>. Lần đầu thấy nó chạy được ở máy khác mà không cài gì thêm là lúc nhiều người quyết định theo nghề này.</span>
+            </div>
+          </div>
+          <div class="final-item">
+            <div class="k">3</div>
+            <div>
+              <b>Đẩy nó lên GitHub và viết một GitHub Action tự deploy</b>
+              <span>Miễn phí hoàn toàn. Khi bạn <span class="mono">git push</span> và thấy trang web tự cập nhật mà không đụng tay — bạn vừa tự dựng cái pipeline ở slide 12, ở quy mô nhỏ nhất.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Và hỏi mình bất cứ lúc nào.</b> Phần khó nhất của nghề này không phải công cụ —
+          công cụ nào cũng có tài liệu. Phần khó là biết nên học cái gì trước, và cái gì bỏ qua được.
+          Chỗ đó mình rút ngắn cho bạn được.
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="rail" aria-label="Điều hướng slide">
+    <div class="rail-steps" id="railSteps"></div>
+    <div class="rail-nav">
+      <span class="count" id="railCount">1 / 12</span>
+      <button type="button" id="navPrev" aria-label="Slide trước">←</button>
+      <button type="button" id="navNext" aria-label="Slide sau">Tiếp →</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var current = 0;
+
+  /* ---------------- navigation ---------------- */
+
+  var railSteps = document.getElementById("railSteps");
+  var railCount = document.getElementById("railCount");
+
+  slides.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rail-step";
+    b.textContent = s.dataset.rail;
+    b.style.setProperty("--rc", "var(" + s.dataset.color + ")");
+    b.addEventListener("click", function () { go(i); });
+    railSteps.appendChild(b);
+  });
+  var railBtns = Array.prototype.slice.call(railSteps.children);
+
+  function go(i) {
+    if (i < 0 || i >= slides.length || i === current) return;
+    slides[current].classList.remove("is-active");
+    slides[i].classList.add("is-active");
+    slides[i].scrollTop = 0;
+    current = i;
+    sync();
+  }
+
+  function sync() {
+    railBtns.forEach(function (b, i) {
+      b.setAttribute("aria-current", i === current ? "true" : "false");
+    });
+    railCount.textContent = (current + 1) + " / " + slides.length;
+    document.getElementById("navPrev").disabled = current === 0;
+    document.getElementById("navNext").disabled = current === slides.length - 1;
+    var b = railBtns[current];
+    if (b) b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+  }
+
+  document.getElementById("navPrev").addEventListener("click", function () { go(current - 1); });
+  document.getElementById("navNext").addEventListener("click", function () { go(current + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { go(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(current - 1); }
+    else if (e.key === "Home") { go(0); }
+    else if (e.key === "End") { go(slides.length - 1); }
+  });
+
+  var tx = 0, ty = 0;
+  document.addEventListener("touchstart", function (e) {
+    tx = e.changedTouches[0].clientX; ty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      go(dx < 0 ? current + 1 : current - 1);
+    }
+  }, { passive: true });
+
+  sync();
+
+  /* ---------------- helpers ---------------- */
+
+  function wait(ms) {
+    return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 60) : ms); });
+  }
+
+  function termLine(el, text, cls) {
+    var span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text + "\n";
+    el.appendChild(span);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  /* ---------------- 3 · frontend ---------------- */
+
+  var feBtn = document.getElementById("feBtn");
+  var feCode = document.getElementById("feCode");
+  var feRadius = document.getElementById("feRadius");
+  var feSize = document.getElementById("feSize");
+  var feText = document.getElementById("feText");
+  var feColors = document.getElementById("feColors");
+
+  var FE_COLORS = ["#2F4BE0", "#17805F", "#C2392C", "#8C52A8", "#B07A0B", "#15161C"];
+  var feColor = FE_COLORS[0];
+
+  FE_COLORS.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw";
+    b.style.background = c;
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.setAttribute("aria-label", "Màu " + c);
+    b.addEventListener("click", function () {
+      feColor = c;
+      Array.prototype.forEach.call(feColors.children, function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      feRender();
+    });
+    feColors.appendChild(b);
+  });
+
+  function feRender() {
+    feBtn.style.background = feColor;
+    feBtn.style.borderRadius = feRadius.value + "px";
+    feBtn.style.fontSize = feSize.value + "px";
+    feBtn.textContent = feText.value || "Nút";
+    feCode.textContent =
+      ".btn-dat-ve {\n" +
+      "  background: " + feColor + ";\n" +
+      "  border-radius: " + feRadius.value + "px;\n" +
+      "  font-size: " + feSize.value + "px;\n" +
+      "  color: #FFFFFF;\n" +
+      "}";
+  }
+
+  [feRadius, feSize, feText].forEach(function (el) {
+    el.addEventListener("input", feRender);
+  });
+  feRender();
+
+  /* ---------------- 4 · backend ---------------- */
+
+  var beGo = document.getElementById("beGo");
+  var beTerm = document.getElementById("beTerm");
+  var beNodes = [document.getElementById("beN1"), document.getElementById("beN2"), document.getElementById("beN3")];
+  var beArrows = [document.getElementById("beA1"), document.getElementById("beA2")];
+  var beBusy = false;
+
+  function beClear() {
+    beNodes.forEach(function (n) { n.classList.remove("lit"); });
+    beArrows.forEach(function (a) { a.classList.remove("lit"); });
+  }
+
+  beGo.addEventListener("click", async function () {
+    if (beBusy) return;
+    beBusy = true;
+    beGo.disabled = true;
+    beTerm.textContent = "";
+    beClear();
+
+    var user = document.getElementById("beUser").value || "(trống)";
+    var pass = document.getElementById("bePass").value;
+    var ok = pass === "123456";
+
+    beNodes[0].classList.add("lit");
+    termLine(beTerm, "[trình duyệt] người dùng bấm nút Đăng nhập", "dim");
+    await wait(420);
+
+    termLine(beTerm, "POST /api/login");
+    termLine(beTerm, '{ "email": "' + user + '", "password": "' + pass.replace(/./g, "•") + '" }', "dim");
+    beArrows[0].classList.add("lit");
+    await wait(520);
+
+    beNodes[1].classList.add("lit");
+    termLine(beTerm, "[backend] nhận request, kiểm tra định dạng email ... ok", "dim");
+    await wait(420);
+
+    beArrows[1].classList.add("lit");
+    beNodes[2].classList.add("lit");
+    termLine(beTerm, "[database] SELECT * FROM users WHERE email = '" + user + "'", "dim");
+    await wait(520);
+
+    if (ok) {
+      termLine(beTerm, "[backend] so khớp mật khẩu đã mã hoá ... trùng", "dim");
+      await wait(380);
+      termLine(beTerm, "200 OK", "ok");
+      termLine(beTerm, '{ "token": "eyJhbGciOi...", "name": "Mai" }', "ok");
+      await wait(300);
+      termLine(beTerm, "[trình duyệt] lưu token, chuyển sang trang chủ", "dim");
+    } else {
+      termLine(beTerm, "[backend] so khớp mật khẩu đã mã hoá ... KHÔNG trùng", "warn");
+      await wait(380);
+      termLine(beTerm, "401 Unauthorized", "bad");
+      termLine(beTerm, '{ "error": "Email hoặc mật khẩu không đúng" }', "bad");
+      await wait(300);
+      termLine(beTerm, "[trình duyệt] chỉ biết là sai, không biết sai ở đâu — đó là cố ý", "dim");
+    }
+
+    beGo.disabled = false;
+    beBusy = false;
+  });
+
+  /* ---------------- 5 · design ---------------- */
+
+  var dzStage = document.getElementById("dzStage");
+  var dzNotes = document.getElementById("dzNotes");
+  var dzB = document.getElementById("dzBefore");
+  var dzA = document.getElementById("dzAfter");
+
+  var RAW =
+    '<div class="dz-raw">' +
+    '<h4>Đặt phòng</h4>' +
+    '<p>Khách sạn Biển Xanh - Đà Nẵng</p>' +
+    '<p>Phòng Deluxe hướng biển</p>' +
+    '<p>Nhận phòng: 12/12/2026</p>' +
+    '<p>Trả phòng: 15/12/2026</p>' +
+    '<p>Số đêm: 3</p>' +
+    '<p>Số khách: 2 người lớn</p>' +
+    '<p>Giá phòng: 1.200.000đ/đêm</p>' +
+    '<p>Thuế và phí: 360.000đ</p>' +
+    '<p>Tổng cộng: 3.960.000đ</p>' +
+    '<p>Hủy miễn phí trước 10/12/2026</p>' +
+    '<p><button type="button">Xác nhận đặt phòng</button> <button type="button">Hủy</button></p>' +
+    '</div>';
+
+  var GOOD =
+    '<div class="dz-good">' +
+      '<div>' +
+        '<div class="label">Xác nhận đặt phòng</div>' +
+        '<div style="font-size:19px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">Khách sạn Biển Xanh</div>' +
+        '<div style="font-size:13px;color:var(--muted)">Phòng Deluxe hướng biển · Đà Nẵng</div>' +
+      '</div>' +
+      '<div class="price">3.960.000<small> đ · đã gồm thuế phí</small></div>' +
+      '<div class="rows">' +
+        '<div><span>Nhận phòng</span><span>T6, 12/12 · 14:00</span></div>' +
+        '<div><span>Trả phòng</span><span>CN, 15/12 · 12:00</span></div>' +
+        '<div><span>3 đêm · 2 khách</span><span>1.200.000đ × 3</span></div>' +
+      '</div>' +
+      '<div style="font-size:12.5px;color:var(--go);font-weight:600">✓ Hủy miễn phí tới hết 10/12</div>' +
+      '<div style="display:flex;gap:8px">' +
+        '<button type="button" class="btn-primary" style="flex:1;padding:11px">Xác nhận đặt phòng</button>' +
+        '<button type="button">Hủy</button>' +
+      '</div>' +
+    '</div>';
+
+  var NOTES_B = [
+    ["!", "Mười một dòng chữ cùng cỡ — mắt không biết nhìn đâu trước"],
+    ["!", "Giá tổng 3.960.000đ nằm lẫn giữa các dòng phụ"],
+    ["!", "Hai nút trông giống hệt nhau, dễ bấm nhầm Hủy"],
+    ["!", "Ngày tháng dạng 12/12/2026, phải tự tính ra là thứ mấy"]
+  ];
+  var NOTES_A = [
+    ["✓", "Giá tổng to nhất màn hình — đó là thứ khách tìm đầu tiên"],
+    ["✓", "Thông tin gom thành nhóm, có đường kẻ phân tách"],
+    ["✓", "Nút chính nổi bật, nút phụ lùi lại — không bấm nhầm"],
+    ["✓", "Thêm thứ trong tuần và giờ nhận phòng, khỏi phải tra lịch"],
+    ["✓", "Chính sách hủy để màu xanh: đây là thứ làm khách yên tâm bấm"]
+  ];
+
+  function dzRender(after) {
+    dzStage.innerHTML = after ? GOOD : RAW;
+    dzNotes.innerHTML = "";
+    (after ? NOTES_A : NOTES_B).forEach(function (n) {
+      var d = document.createElement("div");
+      d.className = "dz-change";
+      d.innerHTML = '<i>' + n[0] + '</i><div>' + n[1] + '</div>';
+      dzNotes.appendChild(d);
+    });
+    dzB.setAttribute("aria-pressed", after ? "false" : "true");
+    dzA.setAttribute("aria-pressed", after ? "true" : "false");
+  }
+  dzB.addEventListener("click", function () { dzRender(false); });
+  dzA.addEventListener("click", function () { dzRender(true); });
+  dzRender(false);
+
+  /* ---------------- 6 · PO ---------------- */
+
+  var PO_ITEMS = [
+    { t: "Đăng nhập bằng Google", d: "Bớt một bước điền form, ai cũng dùng", v: 5, c: 2 },
+    { t: "Đổi giao diện sang nền tối", d: "Nhiều người xin, nhưng không ai bỏ app vì thiếu", v: 2, c: 3 },
+    { t: "Thanh toán bằng ví MoMo", d: "70% khách Việt trả bằng ví, hiện phải dùng thẻ", v: 5, c: 4 },
+    { t: "Sửa lỗi app văng khi mạng yếu", d: "Đang mất 3% đơn hàng mỗi ngày vì lỗi này", v: 5, c: 1 },
+    { t: "Chat hỗ trợ trong app", d: "Hay, nhưng tổng đài hiện tại vẫn kham được", v: 3, c: 5 },
+    { t: "Hiệu ứng động khi mở app", d: "Trông xịn hơn trong video quảng cáo", v: 1, c: 2 }
+  ];
+  var poPicked = [];
+  var PO_CAP = 10;
+  var poList = document.getElementById("poList");
+  var poMeter = document.getElementById("poMeter");
+  var poCap = document.getElementById("poCap");
+  var poVerdict = document.getElementById("poVerdict");
+
+  PO_ITEMS.forEach(function (it, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "po-item";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML =
+      '<div><div class="t">' + it.t + '</div><div class="d">' + it.d + '</div></div>' +
+      '<div class="po-meta"><span class="tag">giá trị <b>' + it.v + '</b></span>' +
+      '<span class="tag">tốn <b>' + it.c + '</b></span></div>';
+    b.addEventListener("click", function () {
+      var at = poPicked.indexOf(i);
+      if (at >= 0) poPicked.splice(at, 1); else poPicked.push(i);
+      b.setAttribute("aria-pressed", at >= 0 ? "false" : "true");
+      poUpdate();
+    });
+    poList.appendChild(b);
+  });
+
+  function poUpdate() {
+    var cost = 0, val = 0;
+    poPicked.forEach(function (i) { cost += PO_ITEMS[i].c; val += PO_ITEMS[i].v; });
+    poCap.textContent = "Đã dùng " + cost + "/" + PO_CAP;
+    poMeter.classList.toggle("over", cost > PO_CAP);
+    poMeter.firstElementChild.style.width = Math.min(100, (cost / PO_CAP) * 100) + "%";
+
+    var v = poVerdict;
+    v.className = "verdict";
+    if (poPicked.length === 0) {
+      v.innerHTML = "Chọn vài mục bên trên. Mỗi mục có <b>giá trị</b> cho người dùng và <b>chi phí</b> thời gian dev.";
+      return;
+    }
+    if (cost > PO_CAP) {
+      v.className = "verdict bad";
+      v.textContent = "Vượt " + (cost - PO_CAP) + " điểm. Đội sẽ làm không kịp — phải bỏ bớt. Đây là lúc PO phải nói không.";
+      return;
+    }
+    var bugPicked = poPicked.indexOf(3) >= 0;
+    var momo = poPicked.indexOf(2) >= 0;
+    var fluff = poPicked.indexOf(5) >= 0 || poPicked.indexOf(1) >= 0;
+
+    if (val >= 15 && bugPicked && momo) {
+      v.className = "verdict ok";
+      v.textContent = "Lựa chọn tốt: " + val + " điểm giá trị trong " + cost + " điểm chi phí. Bạn sửa lỗi đang mất tiền trước, rồi mở thêm cách thanh toán. Đúng thứ tự một PO nên chọn.";
+    } else if (!bugPicked) {
+      v.className = "verdict warn";
+      v.textContent = "Được " + val + " điểm giá trị, nhưng bạn bỏ qua lỗi văng app — nó chỉ tốn 1 điểm mà đang làm mất 3% đơn mỗi ngày. Việc rẻ nhất lại đắt nhất nếu không làm.";
+    } else if (fluff) {
+      v.className = "verdict warn";
+      v.textContent = val + " điểm giá trị với " + cost + " điểm chi phí. Bạn đang tiêu thời gian cho thứ 'trông xịn' trong khi còn việc tác động trực tiếp tới doanh thu.";
+    } else {
+      v.className = "verdict ok";
+      v.textContent = val + " điểm giá trị, " + cost + "/" + PO_CAP + " điểm chi phí. Hợp lý. Còn " + (PO_CAP - cost) + " điểm trống — có muốn lấp không?";
+    }
+  }
+
+  /* ---------------- 7 · PM ---------------- */
+
+  var PM_BASE = [
+    { n: "Thiết kế", start: 0, len: 2, color: "var(--r-design)" },
+    { n: "Frontend", start: 2, len: 3, color: "var(--r-fe)" },
+    { n: "Backend", start: 2, len: 3, color: "var(--r-be)" },
+    { n: "Kiểm thử", start: 5, len: 2, color: "var(--r-pm)" },
+    { n: "Hạ tầng", start: 5, len: 1, color: "var(--r-ops)" },
+    { n: "Ra mắt", start: 8, len: 1, color: "var(--ink)" }
+  ];
+  var pmGantt = document.getElementById("pmGantt");
+  var pmVerdict = document.getElementById("pmVerdict");
+  var pmLaunch = document.getElementById("pmLaunch");
+
+  function pmDraw(tasks) {
+    pmGantt.innerHTML = "";
+    tasks.forEach(function (t) {
+      var row = document.createElement("div");
+      row.className = "g-row";
+      row.innerHTML =
+        '<span>' + t.n + '</span>' +
+        '<div class="g-track"><div class="g-bar" style="left:' + (t.start * 10) + '%;width:' +
+        (t.len * 10) + '%;background:' + t.color + '">' + t.len + 'tu</div></div>';
+      pmGantt.appendChild(row);
+    });
+    var last = tasks[tasks.length - 1];
+    pmLaunch.textContent = "Ra mắt: tuần " + (last.start + 1);
+  }
+
+  function clone(a) { return a.map(function (x) { return Object.assign({}, x); }); }
+
+  document.getElementById("pmDelay").addEventListener("click", function () {
+    var t = clone(PM_BASE);
+    t[0].len = 4;
+    t[1].start = 4; t[2].start = 4;
+    t[3].start = 7; t[4].start = 7;
+    t[5].start = 10;
+    pmDraw(t);
+    pmVerdict.className = "verdict bad";
+    pmVerdict.textContent = "Thiết kế trễ 2 tuần → frontend và backend phải chờ → kiểm thử dồn lại → ra mắt lùi từ tuần 9 sang tuần 11. Một việc trễ, năm việc trễ theo.";
+  });
+
+  document.getElementById("pmFix").addEventListener("click", function () {
+    var t = clone(PM_BASE);
+    t[0].len = 4;
+    t[1].start = 3; t[1].len = 3;
+    t[2].start = 2; t[2].len = 3;
+    t[3].start = 6; t[3].len = 2;
+    t[4].start = 5; t[4].len = 1;
+    t[5].start = 8;
+    pmDraw(t);
+    pmVerdict.className = "verdict ok";
+    pmVerdict.textContent = "PM xử lý: tách thiết kế thành 2 phần, giao phần xong trước cho frontend bắt đầu sớm; backend không phụ thuộc thiết kế nên cho chạy luôn từ tuần 3. Ra mắt tuần 9 — giữ được hạn.";
+  });
+
+  document.getElementById("pmReset").addEventListener("click", function () {
+    pmDraw(clone(PM_BASE));
+    pmVerdict.className = "verdict";
+    pmVerdict.textContent = "Kế hoạch gốc: ra mắt tuần 9. Bấm nút đầu tiên để xem chuyện gì xảy ra khi một việc trễ.";
+  });
+
+  pmDraw(clone(PM_BASE));
+
+  /* ---------------- 8 · QC ---------------- */
+
+  var QC_TESTS = [
+    {
+      t: "Mua 2 ly (cách dev đã thử)", qty: "2", code: "—", total: "50.000đ",
+      st: "ok", stx: "✓ Đặt hàng thành công · đơn #88412", bad: 0,
+      exp: "Tổng 50.000đ, đặt được", act: "Tổng 50.000đ, đặt được",
+      note: "Đây là tình huống duy nhất lập trình viên thử qua. Nó chạy đúng, nên bạn ấy tin là đã xong việc."
+    },
+    {
+      t: "Bỏ trống ô số lượng", qty: "(trống)", code: "—", total: "—",
+      st: "idle", stx: "Vui lòng nhập số lượng", bad: 0,
+      exp: "Báo lỗi, không cho đặt", act: "Báo lỗi, không cho đặt",
+      note: "Chỗ này dev có nghĩ tới. QC không chỉ đi bới lỗi — ghi nhận cái chạy đúng cũng là một phần việc."
+    },
+    {
+      t: "Nhập số lượng 0", qty: "0", code: "—", total: "0đ",
+      st: "bad", stx: "✓ Đặt hàng thành công · đơn #88413", bad: 1,
+      exp: "Chặn lại, số lượng tối thiểu là 1", act: "Đặt thành công. Bếp nhận một đơn không có gì để pha.",
+      note: "Lỗi thật. Đơn rác lọt vào hệ thống, nhân viên bếp nhìn đơn 0 ly và không hiểu phải làm gì."
+    },
+    {
+      t: "Nhập số lượng −5", qty: "−5", code: "—", total: "−125.000đ",
+      st: "bad", stx: "✓ Đặt hàng thành công · chờ hoàn tiền", bad: 1,
+      exp: "Chặn số âm ngay từ ô nhập", act: "Tổng tiền âm — cổng thanh toán sẽ CHUYỂN TIỀN CHO KHÁCH",
+      note: "Loại lỗi làm mất tiền thật. Nghe buồn cười nhưng đã xảy ra ở nhiều hệ thống thương mại điện tử thật."
+    },
+    {
+      t: "Nhập 9999 ly", qty: "9999", code: "—", total: "249.975.000đ",
+      st: "bad", stx: "✓ Đặt hàng thành công · đơn #88414", bad: 1,
+      exp: "Báo kho chỉ còn 50 ly", act: "Nhận đơn 9999 ly mà không hỏi kho một câu",
+      note: "Code không kiểm tra tồn kho. Quán nhận một đơn không đời nào giao nổi, và khách thì đã trả tiền."
+    },
+    {
+      t: 'Gõ chữ "hai" thay vì số', qty: "hai", code: "—", total: "NaN đ",
+      st: "bad", stx: "✓ Đặt hàng thành công · đơn #88415", bad: 1,
+      exp: "Ô này chỉ cho nhập số", act: 'Tổng tiền hiện "NaN đ" và vẫn đặt được',
+      note: "NaN nghĩa là 'không phải một con số'. Khách nhìn thấy chữ này là mất niềm tin ngay, dù mọi thứ khác chạy tốt."
+    },
+    {
+      t: "Dán mã GIAM50 hai lần", qty: "2", code: "GIAM50 × 2", total: "0đ",
+      st: "bad", stx: "✓ Đặt hàng thành công · thu 0đ", bad: 1,
+      exp: "Mỗi đơn chỉ nhận một mã giảm giá", act: "Giảm chồng hai lần, tổng về 0đ",
+      note: "Lỗi này không ai gặp khi dùng bình thường. Phải cố tình nghĩ xấu mới ra — đó chính là kỹ năng của QC."
+    },
+    {
+      t: "Bấm Đặt hàng 3 lần thật nhanh", qty: "2", code: "—", total: "50.000đ × 3",
+      st: "bad", stx: "✓ Tạo 3 đơn #88416 #88417 #88418", bad: 1,
+      exp: "Một lần bấm, một đơn hàng", act: "Ba đơn, trừ tiền khách ba lần",
+      note: "Mạng chậm thì ai cũng bấm lại. Dev test trên máy mình mạng nhanh nên không bao giờ gặp cảnh này."
+    }
+  ];
+
+  var qcScreen = document.getElementById("qcScreen");
+  var qcTests = document.getElementById("qcTests");
+  var qcScore = document.getElementById("qcScore");
+  var qcVerdict = document.getElementById("qcVerdict");
+  var qcEA = document.getElementById("qcEA");
+  var qcFound = {};
+
+  function qcDraw(T) {
+    qcScreen.innerHTML =
+      '<span class="qt">Cà phê sữa đá</span>' +
+      '<div class="qc-rows">' +
+        "<div><span>Số lượng</span><span>" + (T ? T.qty : "—") + "</span></div>" +
+        "<div><span>Đơn giá</span><span>25.000đ</span></div>" +
+        "<div><span>Mã giảm giá</span><span>" + (T ? T.code : "—") + "</span></div>" +
+      "</div>" +
+      '<div class="qc-total' + (T && T.bad ? " bad" : "") + '"><span>Tổng tiền</span><span>' +
+        (T ? T.total : "—") + "</span></div>" +
+      '<div class="qc-status ' + (T ? T.st : "idle") + '">' +
+        (T ? T.stx : "Chưa thử tình huống nào") + "</div>";
+  }
+
+  QC_TESTS.forEach(function (T, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "qc-test";
+    b.innerHTML = "<i>○</i><span>" + T.t + "</span>";
+    b.addEventListener("click", function () { qcRun(i, b); });
+    qcTests.appendChild(b);
+  });
+
+  function qcRun(i, el) {
+    var T = QC_TESTS[i];
+    qcDraw(T);
+
+    el.classList.toggle("failed", !!T.bad);
+    el.classList.toggle("passed", !T.bad);
+    el.querySelector("i").textContent = T.bad ? "✗" : "✓";
+
+    qcEA.style.display = "";
+    qcEA.classList.toggle("clean", !T.bad);
+    document.getElementById("qcExp").textContent = T.exp;
+    document.getElementById("qcAct").textContent = T.act;
+
+    if (T.bad && !qcFound[i]) {
+      qcFound[i] = 1;
+      qcScore.textContent = "Lỗi tìm được: " + Object.keys(qcFound).length + " / 6";
+    }
+
+    qcVerdict.className = "verdict " + (T.bad ? "bad" : "ok");
+    qcVerdict.textContent = T.note;
+
+    if (Object.keys(qcFound).length === 6) {
+      qcVerdict.className = "verdict ok";
+      qcVerdict.innerHTML = T.note +
+        "<br><br><b>Đủ 6 lỗi, trên một cái form có 2 ô nhập.</b> Dev không kém — bạn ấy chỉ thử đúng con đường mình đã nghĩ ra. " +
+        "Việc của QC là đi những con đường còn lại. Và mấy phép thử lặp đi lặp lại này về sau sẽ được viết thành code chạy tự động — " +
+        "đó chính là 248 bài test bạn sẽ thấy ở slide pipeline.";
+    }
+  }
+
+  qcDraw(null);
+
+  /* ---------------- 10 · environments ---------------- */
+
+  var ENVS = [
+    {
+      name: "Local", sub: "Máy của lập trình viên", c: "var(--muted)", host: "localhost:3000",
+      rows: [
+        ["Chạy ở đâu", "Ngay trên laptop của người đang viết code đó"],
+        ["Ai dùng", "Đúng một người: chính bạn dev ấy"],
+        ["Dữ liệu", "Vài dòng tự bịa — 3 sản phẩm, 1 khách tên 'test test'"],
+        ["Hỏng thì sao", "Không ai biết. Khởi động lại là xong.", 1],
+        ["Ai đưa code lên", "Không cần ai cho phép, lưu file là chạy"]
+      ]
+    },
+    {
+      name: "Development", sub: "dev · sân tập của cả đội", c: "var(--accent)", host: "dev.shop.vn",
+      rows: [
+        ["Chạy ở đâu", "Một server nhỏ, rẻ tiền của công ty"],
+        ["Ai dùng", "Cả đội dev, để ghép code của nhiều người lại với nhau"],
+        ["Dữ liệu", "Dữ liệu giả, bị xoá sạch và tạo lại mỗi đêm"],
+        ["Hỏng thì sao", "Chuyện thường ngày. Sập mấy lần một ngày là bình thường.", 1],
+        ["Ai đưa code lên", "Bất kỳ dev nào, tự động mỗi lần push code"]
+      ]
+    },
+    {
+      name: "Staging", sub: "bản nháp giống hệt thật", c: "var(--warn)", host: "staging.shop.vn",
+      rows: [
+        ["Chạy ở đâu", "Server dựng giống production nhất có thể, chỉ nhỏ hơn"],
+        ["Ai dùng", "QA kiểm thử, PO nghiệm thu, Designer soát lại giao diện"],
+        ["Dữ liệu", "Bản sao dữ liệu thật đã che tên, số điện thoại, số thẻ"],
+        ["Hỏng thì sao", "Khách không ảnh hưởng, nhưng cả đội QA ngồi chơi.", 1],
+        ["Ai đưa code lên", "Tự động, sau khi code được review và test qua"]
+      ]
+    },
+    {
+      name: "Production", sub: "prod · hàng thật, tiền thật", c: "var(--stop)", host: "shop.vn",
+      rows: [
+        ["Chạy ở đâu", "Hệ thống thật: nhiều server, có dự phòng, có backup"],
+        ["Ai dùng", "Khách hàng thật, đang trả tiền thật, ngay lúc này"],
+        ["Dữ liệu", "Dữ liệu thật của khách. Xoá nhầm là mất luôn."],
+        ["Hỏng thì sao", "Mất doanh thu từng phút, khách bỏ đi, có khi lên báo.", 1],
+        ["Ai đưa code lên", "Có kiểm soát: cần người duyệt, và luôn có đường lùi"]
+      ]
+    }
+  ];
+
+  var ENV_GATES = [
+    "Cửa 1 · Local → Development — Code được đẩy lên Git và gộp với code của 6 người khác. Đây là lần đầu biết code bạn có cãi nhau với code người khác không.",
+    "Cửa 2 · Development → Staging — Chạy 248 bài test tự động, cộng thêm một người đọc lại code. Không qua thì quay về sửa, không được đi tiếp.",
+    "Cửa 3 · Staging → Production — QA test tay trên dữ liệu giống thật, PO bấm nghiệm thu. Cửa này máy không tự quyết được: phải có người chịu trách nhiệm bấm duyệt.",
+    "Đã tới Production. Giờ mới có khách thật dùng. Và đây cũng là lúc đồng hồ trực on-call bắt đầu chạy — nếu nó sập lúc 2 giờ sáng, người được gọi là mình."
+  ];
+
+  var envRow = document.getElementById("envRow");
+  var envDetail = document.getElementById("envDetail");
+  var envTitle = document.getElementById("envTitle");
+  var envWhere = document.getElementById("envWhere");
+  var envGate = document.getElementById("envGate");
+  var envNextBtn = document.getElementById("envNext");
+  var envSel = 0;
+  var envAt = 0;
+
+  ENVS.forEach(function (e, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "env-card";
+    b.style.setProperty("--ec", e.c);
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.innerHTML =
+      '<span class="badge">▸ bản v2.4</span>' +
+      '<span class="en">' + e.name + '</span>' +
+      '<span class="eu">' + e.sub + '</span>' +
+      '<span class="eh">' + e.host + '</span>';
+    b.addEventListener("click", function () { envSelect(i); });
+    envRow.appendChild(b);
+  });
+  var envCards = Array.prototype.slice.call(envRow.children);
+
+  function envSelect(i) {
+    envSel = i;
+    var e = ENVS[i];
+    envCards.forEach(function (c, k) { c.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+    envTitle.textContent = e.name + " · " + e.sub;
+    envTitle.style.color = e.c;
+    envDetail.innerHTML = "";
+    e.rows.forEach(function (r) {
+      var d = document.createElement("div");
+      d.className = "ed" + (r[2] ? " risk" : "");
+      d.innerHTML = "<span>" + r[0] + "</span><span>" + r[1] + "</span>";
+      envDetail.appendChild(d);
+    });
+  }
+
+  function envMark() {
+    envCards.forEach(function (c, k) { c.classList.toggle("here", k === envAt); });
+    envWhere.textContent = "Bản v2.4 đang ở: " + ENVS[envAt].name;
+    envNextBtn.disabled = envAt >= ENVS.length - 1;
+    envNextBtn.textContent = envAt >= ENVS.length - 1
+      ? "✓ Đã ra tới khách hàng"
+      : "▸ Đẩy bản v2.4 sang " + ENVS[envAt + 1].name;
+  }
+
+  envNextBtn.addEventListener("click", function () {
+    if (envAt >= ENVS.length - 1) return;
+    envGate.className = "verdict warn";
+    envGate.textContent = ENV_GATES[envAt];
+    envAt++;
+    envMark();
+    envSelect(envAt);
+    if (envAt === ENVS.length - 1) {
+      setTimeout(function () {
+        envGate.className = "verdict bad";
+        envGate.textContent = ENV_GATES[3];
+      }, reduce ? 0 : 900);
+    }
+  });
+
+  document.getElementById("envReset").addEventListener("click", function () {
+    envAt = 0;
+    envMark();
+    envSelect(0);
+    envGate.className = "verdict";
+    envGate.textContent = "Bản v2.4 mới viết xong, đang nằm trên máy của bạn dev. Bấm nút trên để đẩy nó đi từng chặng — mỗi chặng có một \"cửa\" phải qua.";
+  });
+
+  envSelect(0);
+  envMark();
+
+  /* ---------------- 10 · deploy: manual vs auto ---------------- */
+
+  var MANUAL = [
+    { t: 'Nhắn cả team: "mình deploy nhé, đừng ai push gì"', m: 3, hand: 1 },
+    { t: "SSH vào thẳng server production", m: 1, hand: 1 },
+    { t: "git pull bản v2.4 về", m: 2, hand: 1 },
+    { t: "Cài thư viện mới (npm install)", m: 6, hand: 1 },
+    { t: "Build ngay trên server đang phục vụ khách", m: 8, hand: 1 },
+    { t: "Mở file cấu hình sửa tay cho khớp", m: 4, hand: 1 },
+    { t: "Restart service", m: 2, hand: 1 },
+    { t: "✗ Quên chạy migration database → web trả lỗi 500", m: 5, bad: 1, down: 1 },
+    { t: "Khách gọi tổng đài báo không đặt hàng được", m: 3, bad: 1, down: 1 },
+    { t: "Chạy migration, restart lại lần nữa", m: 7, hand: 1, down: 1 },
+    { t: "Tự mở web bấm thử từng trang xem có sống không", m: 4, hand: 1 },
+    { t: 'Nhắn team "xong rồi, push tiếp được"', m: 1, hand: 1 }
+  ];
+
+  var AUTO = [
+    { t: 'Dev bấm nút "Merge" trên GitHub', m: 0.2, hand: 1 },
+    { t: "Máy tự lấy code, build trong môi trường sạch", m: 1 },
+    { t: "Tự chạy 248 bài test — qua hết mới đi tiếp", m: 1.2 },
+    { t: "Tự chạy migration, dựng bản mới chạy song song bản cũ", m: 0.6 },
+    { t: "Health check đạt mới chuyển khách sang, rồi tắt bản cũ", m: 0.2 }
+  ];
+
+  var SCORE = [
+    ["Tổng thời gian", "46 phút", "3 phút 12 giây"],
+    ["Số thao tác gõ tay", "10 lệnh", "1 cú bấm chuột"],
+    ["Thời gian web lỗi", "15 phút", "0 giây"],
+    ["Ai làm được", "Chỉ người thuộc server", "Bất kỳ ai trong đội"],
+    ["Quay lại bản cũ", "Lục tìm, khoảng 30 phút", "1 lệnh, dưới 60 giây"],
+    ["Làm lúc 2 giờ sáng", "Rất dễ sai một bước", "Y hệt như ban ngày"],
+    ["Deploy 3 lần/tuần, 1 năm", "≈ 120 giờ", "≈ 8 giờ"]
+  ];
+
+  var stepsM = document.getElementById("stepsM");
+  var stepsA = document.getElementById("stepsA");
+  var clkM = document.getElementById("clkM");
+  var clkA = document.getElementById("clkA");
+  var downM = document.getElementById("downM");
+  var handCount = document.getElementById("handCount");
+  var sbBody = document.getElementById("sbBody");
+  var raceGo = document.getElementById("raceGo");
+  var raceBusy = false;
+
+  function fmtClock(mins) {
+    var tot = Math.round(mins * 60);
+    var mm = Math.floor(tot / 60), ss = tot % 60;
+    return (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+  function fmtDur(m) { return m < 1 ? Math.round(m * 60) + "s" : m + "p"; }
+
+  function renderSteps(el, steps) {
+    el.innerHTML = "";
+    steps.forEach(function (s) {
+      var d = document.createElement("div");
+      d.className = "race-step" + (s.hand ? " hand" : "");
+      d.dataset.s = "idle";
+      d.innerHTML = '<i>' + (s.bad ? "✗" : (s.hand ? "✋" : "▸")) + '</i>' +
+        '<div>' + s.t + '</div><span class="m">' + fmtDur(s.m) + '</span>';
+      el.appendChild(d);
+    });
+  }
+
+  function animClock(el, from, to, ms) {
+    return new Promise(function (res) {
+      if (reduce) { el.textContent = fmtClock(to); return res(); }
+      var t0 = performance.now();
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / ms);
+        el.textContent = fmtClock(from + (to - from) * p);
+        if (p < 1) requestAnimationFrame(tick); else res();
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  async function runCol(steps, el, clk, down, countHands) {
+    var t = 0, hands = 0;
+    for (var i = 0; i < steps.length; i++) {
+      var s = steps[i], node = el.children[i];
+      node.dataset.s = s.bad ? "bad" : "run";
+      if (down) down.classList.toggle("on", !!s.down);
+      await animClock(clk, t, t + s.m, Math.max(230, Math.min(950, s.m * 170)));
+      t += s.m;
+      node.dataset.s = s.bad ? "bad" : "done";
+      if (s.hand && countHands) { hands++; handCount.textContent = hands; }
+    }
+    if (down) down.classList.remove("on");
+    return t;
+  }
+
+  function raceReset() {
+    renderSteps(stepsM, MANUAL);
+    renderSteps(stepsA, AUTO);
+    clkM.textContent = "00:00";
+    clkA.textContent = "00:00";
+    downM.classList.remove("on");
+    handCount.textContent = "0";
+    sbBody.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">Bấm “Chạy cả hai cùng lúc” để xem kết quả.</td></tr>';
+  }
+
+  raceGo.addEventListener("click", async function () {
+    if (raceBusy) return;
+    raceBusy = true;
+    raceGo.disabled = true;
+    raceReset();
+
+    await Promise.all([
+      runCol(MANUAL, stepsM, clkM, downM, true),
+      runCol(AUTO, stepsA, clkA, null, false)
+    ]);
+
+    sbBody.innerHTML = "";
+    SCORE.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + r[0] + '</td><td class="m">' + r[1] + '</td><td class="a">' + r[2] + "</td>";
+      sbBody.appendChild(tr);
+    });
+
+    raceGo.disabled = false;
+    raceBusy = false;
+  });
+
+  document.getElementById("raceReset").addEventListener("click", function () {
+    if (!raceBusy) raceReset();
+  });
+
+  raceReset();
+
+  /* ---------------- 11 · devops pipeline ---------------- */
+
+  var STAGES = [
+    { n: "Lấy code mới", s: "git checkout" },
+    { n: "Build", s: "đóng gói Docker" },
+    { n: "Chạy test", s: "248 bài kiểm tra" },
+    { n: "Deploy", s: "đưa lên server" },
+    { n: "Kiểm tra sức khoẻ", s: "health check" }
+  ];
+  var opsPipe = document.getElementById("opsPipe");
+  var opsTerm = document.getElementById("opsTerm");
+  var opsVerdict = document.getElementById("opsVerdict");
+  var opsServers = document.getElementById("opsServers");
+  var opsSrvLabel = document.getElementById("opsSrvLabel");
+  var opsGo = document.getElementById("opsGo");
+  var opsMode = "ok";
+  var opsBusy = false;
+
+  STAGES.forEach(function (st, i) {
+    var d = document.createElement("div");
+    d.className = "stage-box";
+    d.dataset.state = "idle";
+    d.innerHTML = '<span class="n">0' + (i + 1) + '</span><span class="s">' + st.n +
+      '</span><span class="st" data-st>chờ</span>';
+    opsPipe.appendChild(d);
+  });
+  var opsBoxes = Array.prototype.slice.call(opsPipe.children);
+
+  function setStage(i, state, text) {
+    opsBoxes[i].dataset.state = state;
+    opsBoxes[i].querySelector("[data-st]").textContent = text;
+  }
+
+  function drawServers(count, load) {
+    opsServers.innerHTML = "";
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement("div");
+      s.className = "srv" + (load > 80 ? " hot" : "");
+      s.style.height = Math.max(16, Math.min(56, load * 0.56)) + "px";
+      s.textContent = load + "%";
+      opsServers.appendChild(s);
+    }
+    opsSrvLabel.textContent = count + " server · tải " + load + "%";
+  }
+  drawServers(2, 40);
+
+  Array.prototype.forEach.call(document.querySelectorAll(".opsMode"), function (b) {
+    b.addEventListener("click", function () {
+      if (opsBusy) return;
+      opsMode = b.dataset.mode;
+      Array.prototype.forEach.call(document.querySelectorAll(".opsMode"), function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      opsReset();
+    });
+  });
+
+  function opsReset() {
+    opsBoxes.forEach(function (_, i) { setStage(i, "idle", "chờ"); });
+    opsTerm.textContent = "";
+    opsVerdict.className = "verdict";
+    opsVerdict.textContent = "Chưa deploy lần nào. Chọn kịch bản rồi bấm nút bên dưới.";
+    drawServers(2, 40);
+  }
+  document.getElementById("opsReset").addEventListener("click", function () {
+    if (!opsBusy) opsReset();
+  });
+
+  async function runStage(i, ms, lines) {
+    setStage(i, "run", "đang chạy");
+    for (var k = 0; k < lines.length; k++) {
+      termLine(opsTerm, lines[k][0], lines[k][1]);
+      await wait(ms / lines.length);
+    }
+  }
+
+  opsGo.addEventListener("click", async function () {
+    if (opsBusy) return;
+    opsBusy = true;
+    opsGo.disabled = true;
+    opsReset();
+
+    termLine(opsTerm, "$ git push origin main", "dim");
+    await wait(400);
+    termLine(opsTerm, "→ pipeline #1847 bắt đầu tự động", "dim");
+    await wait(300);
+
+    await runStage(0, 600, [["Lấy commit a3f9c21 từ nhánh main", null]]);
+    setStage(0, "ok", "xong 4s");
+
+    await runStage(1, 900, [
+      ["docker build -t shop-api:a3f9c21 .", null],
+      ["Đóng gói xong, ảnh nặng 184 MB", "dim"]
+    ]);
+    setStage(1, "ok", "xong 62s");
+
+    if (opsMode === "fail") {
+      await runStage(2, 1100, [
+        ["Đang chạy 248 bài test ...", null],
+        ["246 pass · 2 FAIL", "bad"],
+        ["✗ checkout_test.py: tính sai tiền ship khi đơn > 500k", "bad"]
+      ]);
+      setStage(2, "fail", "rớt");
+      setStage(3, "idle", "bị chặn");
+      setStage(4, "idle", "bị chặn");
+      await wait(400);
+      termLine(opsTerm, "⛔ Pipeline dừng. Không deploy.", "bad");
+      termLine(opsTerm, "→ Slack #dev-alerts: @nam bản build của bạn rớt test", "warn");
+      termLine(opsTerm, "→ Production vẫn đang chạy bản cũ a1b2c33, khách không bị ảnh hưởng", "ok");
+      opsVerdict.className = "verdict ok";
+      opsVerdict.innerHTML = "<b>Đây mới là lúc DevOps có giá trị nhất.</b> Bug đã bị chặn lại trước khi tới khách. Không có pipeline, bản lỗi này đã lên production và tính sai tiền ship cho mọi đơn trên 500k.";
+      opsGo.disabled = false;
+      opsBusy = false;
+      return;
+    }
+
+    await runStage(2, 1000, [
+      ["Đang chạy 248 bài test ...", null],
+      ["248 pass · 0 fail", "ok"]
+    ]);
+    setStage(2, "ok", "xong 71s");
+
+    await runStage(3, 1000, [
+      ["Đưa bản mới lên song song với bản cũ (rolling update)", null],
+      ["server-1 đã nhận bản mới", "dim"],
+      ["server-2 đã nhận bản mới", "dim"]
+    ]);
+    setStage(3, "ok", "xong 38s");
+
+    if (opsMode === "spike") {
+      await runStage(4, 700, [["GET /health → 200 OK", "ok"]]);
+      setStage(4, "ok", "xong 6s");
+      await wait(500);
+      termLine(opsTerm, "⚠ Cảnh báo: lưu lượng tăng 6× — có livestream bán hàng", "warn");
+      drawServers(2, 94);
+      await wait(700);
+      termLine(opsTerm, "CPU 94%, thời gian phản hồi 2.8s (bình thường 0.3s)", "warn");
+      await wait(600);
+      termLine(opsTerm, "→ Auto-scaling kích hoạt: thêm server ...", null);
+      drawServers(4, 72);
+      await wait(700);
+      drawServers(6, 38);
+      termLine(opsTerm, "6 server đang chạy · CPU 38% · phản hồi 0.3s", "ok");
+      await wait(500);
+      termLine(opsTerm, "→ Hết giờ cao điểm sẽ tự thu về 2 server để khỏi tốn tiền", "dim");
+      opsVerdict.className = "verdict ok";
+      opsVerdict.innerHTML = "<b>Không ai phải thức canh.</b> Hệ thống tự thêm server khi đông khách và tự bớt khi vắng. Mình chỉ viết trước cái quy tắc: 'CPU quá 70% thì thêm máy'.";
+    } else {
+      await runStage(4, 900, [
+        ["GET /health → 200 OK", "ok"],
+        ["Chuyển toàn bộ lưu lượng sang bản mới", null],
+        ["Tắt bản cũ", "dim"]
+      ]);
+      setStage(4, "ok", "xong 9s");
+      await wait(300);
+      termLine(opsTerm, "✓ Deploy thành công · tổng 3 phút 4 giây · không gián đoạn", "ok");
+      opsVerdict.className = "verdict ok";
+      opsVerdict.innerHTML = "<b>Từ lúc dev bấm push tới khi khách dùng được: 3 phút.</b> Không ai SSH vào server, không ai copy file bằng tay, và trong suốt quá trình web không có một giây nào ngừng chạy.";
+    }
+
+    opsGo.disabled = false;
+    opsBusy = false;
+  });
+})();
+</script>
+</body>
+</html>

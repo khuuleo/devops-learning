@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 03 — Linux là gì và cài Linux | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+
+.tok{padding:2px 6px;border-radius:10px;transition:background .3s,outline-color .3s,color .3s;color:#e9edf8;outline:2px solid transparent}
+.tok.hl{background:#ffb54726;outline-color:var(--orange)}
+.ipbox.empty{border-color:var(--orange)!important}
+
+
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---- phần thực hành ---- */
+
+.tok{padding:2px 6px;border-radius:10px;transition:background .3s,outline-color .3s,color .3s;color:#e9edf8;outline:2px solid transparent}
+.tok.hl{background:#ffb54726;outline-color:var(--orange)}
+.ipbox.empty{border-color:var(--orange)!important}
+
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu tháng 2: tháng này chỉ LÀM QUEN với Linux, chưa học sâu. Mục tiêu buổi đầu: mỗi người có một máy Linux của riêng mình và không sợ màn hình đen. Hỏi học viên: 'Bạn nghĩ server của Shopee chạy Windows hay gì?'">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Tuần 05 · Bài 03</span><span class="tag t-green">Linux cơ bản · làm quen</span></div>
+  <div class="cover-title rise" style="--d:.15s">Linux là gì<br>&amp; cài Linux</div>
+  <div class="cover-sub rise" style="--d:.3s">Có một máy Linux của riêng mình và “nói chuyện” với nó bằng lệnh</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 3 buổi (B13–B15)</div><div class="card">🎬 Demo: cài Ubuntu trước lớp · SSH vào máy người dạy</div><div class="card">🧩 12 câu · 18 bước LAB</div>
+  </div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> bước tiếp / trang tiếp · <span class="kbd">R</span> chạy lại hoạt hình · <span class="kbd">N</span> ghi chú người dạy · thanh dưới: chế độ &amp; tốc độ</div>
+</section>
+
+<section class="slide" data-notes="Nối với Nhập môn 3 (Hệ điều hành và Linux cho người mới). Chỉ ôn lướt 4 ý, không giảng lại.">
+  <div class="kicker">Khởi động</div>
+  <h2>Nhớ lại · Bài này để làm gì?</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.1fr">
+    <div>
+      <div class="card rise" style="--d:.1s;margin-bottom:10px"><h3>🔁 Đã biết</h3><p class="small">• <b>Hệ điều hành</b> là “người quản lý” đứng giữa bạn và phần cứng (Nhập môn 3)<br>• Có Windows, macOS và <b>Linux</b><br>• Server nói chuyện qua mạng: <b>SSH dùng port 22</b> (Bài 02)<br>• Terminal: gõ lệnh thay cho bấm chuột (Tuần 01)</p></div>
+      <div class="analogy rise" style="--d:.3s">Tháng này giống tuần đầu đi làm ở một văn phòng mới: chưa cần làm giỏi, chỉ cần <b>biết phòng nào ở đâu, ai được vào đâu</b>, và dám tự đi lại.</div>
+    </div>
+    <div class="card rise" style="--d:.5s;border-color:var(--green)">
+      <h3>🎯 Sau bài này bạn có thể</h3>
+      <p>① Giải thích Linux là gì, vì sao DevOps dùng Linux</p>
+      <p>② <b>Tự cài một máy Ubuntu</b> trên máy tính của mình</p>
+      <p>③ Đọc được dấu nhắc <code>hocvien@ubuntu:~$</code></p>
+      <p>④ Gõ lệnh đúng cấu trúc <b>lệnh · tuỳ chọn · đối số</b>, tự tra trợ giúp</p>
+      <p>⑤ <b>SSH</b> vào một máy khác và thoát ra</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-anim="kernel" data-notes="Dừng ở từng bước: (1) phần cứng chỉ là đồ vật, (2) nhân Linux điều khiển phần cứng, (3) ứng dụng nói chuyện với nhân, (4) nhiều 'hãng' đóng gói cùng một nhân thành bản phân phối, (5) ta chọn Ubuntu vì phổ biến, nhiều tài liệu.">
+  <div class="kicker">Phần 1 · Linux là gì</div>
+  <h2>Linux = <em>nhân</em> + bản phân phối</h2>
+  <div class="stage" style="height:330px">
+    <div class="node reveal" data-step="1" style="left:330px;top:250px;width:500px;height:66px;flex-direction:row;gap:12px;font-size:16px"><span class="ico">🖥️</span>Phần cứng: CPU · RAM · ổ đĩa · card mạng</div>
+    <div class="node reveal" id="kKernel" data-step="2" style="left:390px;top:150px;width:380px;height:78px;flex-direction:row;gap:12px;font-size:17px;border-color:var(--green)"><span class="ico">🐧</span><div>Nhân Linux (<b>kernel</b>)<div class="sub">điều khiển phần cứng</div></div></div>
+    <div class="node reveal" data-step="3" style="left:430px;top:56px;width:300px;height:72px;flex-direction:row;gap:12px;font-size:15px"><span class="ico">🧑‍💻</span><div>Shell &amp; ứng dụng<div class="sub">Terminal, Nginx, Docker…</div></div></div>
+    <div class="node reveal" id="dUbuntu" data-step="4" style="left:20px;top:40px;width:200px;height:70px"><span class="ico" style="font-size:22px">🟠</span>Ubuntu<span class="sub">phổ biến nhất</span></div>
+    <div class="node reveal" data-step="4" style="left:20px;top:150px;width:200px;height:70px"><span class="ico" style="font-size:22px">🌀</span>Debian<span class="sub">ổn định</span></div>
+    <div class="node reveal" data-step="4" style="left:940px;top:40px;width:200px;height:70px"><span class="ico" style="font-size:22px">🎩</span>Red Hat · Rocky<span class="sub">doanh nghiệp</span></div>
+    <div class="node reveal" data-step="4" style="left:940px;top:150px;width:200px;height:70px"><span class="ico" style="font-size:22px">🏔️</span>Alpine<span class="sub">siêu nhẹ (Docker)</span></div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="analogy reveal" data-step="4" style="margin-top:8px">Nhân Linux như <b>động cơ</b>; Ubuntu, Debian, Red Hat như các <b>hãng xe</b>: cùng loại động cơ, khác thân vỏ, nội thất và cách bảo hành.</div>
+</section>
+
+<section class="slide" data-notes="Không cần số liệu chính xác: chỉ cần học viên nhớ 'phần lớn server trên Internet chạy Linux'. Nhấn mạnh: DevOps làm việc với bản SERVER, không có giao diện.">
+  <div class="kicker">Phần 1 · Linux là gì</div>
+  <h2>Vì sao DevOps phải biết Linux?</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.1s"><h3>🌍 Ở khắp nơi</h3><p class="small">Phần lớn server trên Internet và trên “mây” (cloud) đều chạy Linux.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>💸 Miễn phí</h3><p class="small">Mã nguồn mở: không tốn tiền bản quyền cho hàng trăm server.</p></div>
+    <div class="card pop" style="--d:.4s"><h3>🧱 Ổn định</h3><p class="small">Server Linux có thể chạy liên tục nhiều tháng không cần khởi động lại.</p></div>
+    <div class="card pop" style="--d:.55s"><h3>⌨️ Điều khiển bằng lệnh</h3><p class="small">Mọi việc làm bằng lệnh nên dễ <b>tự động hoá</b>, điều khiển từ xa.</p></div>
+  </div>
+  <div class="card rise" style="--d:.7s;margin-top:18px;border-color:var(--green)"><h3>⬛ DevOps dùng bản <b>không có giao diện</b></h3><p class="small">Server không có chuột, không có cửa sổ, chỉ có màn hình chữ. Ta nói chuyện với nó qua <b>Terminal</b>.</p></div>
+  <div class="analogy rise" style="--d:.9s;margin-top:12px">Linux với server giống <b>phần mềm kế toán</b> với phòng kế toán: công ty nào cũng dùng, nên ai làm nghề cũng phải biết.</div>
+</section>
+
+<section class="slide" data-anim="ways" data-notes="Tháng này dùng cách 1 (máy ảo trên Mac). Cách 3 (thuê server) để giai đoạn sau. Ở bước 3, chip đi từ laptop lên cloud: đó là SSH, sẽ học ở cuối bài.">
+  <div class="kicker">Phần 2 · Cài Linux</div>
+  <h2>3 cách để có một máy Linux</h2>
+  <div class="stage" style="height:300px">
+    <div class="node reveal" data-step="1" id="wVM" style="left:0;top:20px;width:340px;height:220px;justify-content:flex-start;padding-top:14px"><span class="ico">💻</span>Máy thật của bạn (Mac)<span class="sub">phần mềm ảo hoá: Multipass / UTM</span>
+      <div class="node" style="position:relative;margin-top:14px;width:210px;height:92px;border-color:var(--green);border-style:dashed"><span class="ico" style="font-size:24px">🟠</span>Máy ảo Ubuntu<span class="sub">CPU · RAM · ổ đĩa “mượn”</span></div></div>
+    <div class="node reveal" data-step="2" id="wWSL" style="left:410px;top:20px;width:340px;height:220px;justify-content:flex-start;padding-top:14px"><span class="ico">💻</span>Máy cài thẳng Linux<span class="sub">vd laptop cũ cài Ubuntu</span>
+      <div class="node" style="position:relative;margin-top:14px;width:210px;height:92px;border-color:var(--green)"><span class="ico" style="font-size:24px">🟠</span>Ubuntu<span class="sub">dùng trực tiếp, không cần máy ảo</span></div></div>
+    <div class="node reveal" data-step="3" id="wCloud" style="left:820px;top:20px;width:340px;height:220px"><span class="ico" style="font-size:40px">☁️</span>Server thuê trên cloud<span class="sub">(VPS · AWS · Google Cloud…)</span><span class="sub" style="margin-top:8px">có IP public, chạy 24/7</span></div>
+    <div class="anc" id="wA" style="left:170px;top:270px"></div><div class="anc" id="wB" style="left:990px;top:270px"></div>
+    <div class="mover chip c" id="wChip">🔑 SSH</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid3" style="margin-top:6px">
+    <div class="analogy reveal" data-step="1" style="font-size:14px"><b>Máy ảo</b> như một phòng làm việc dựng tạm bằng vách ngăn trong văn phòng: hỏng thì dỡ đi dựng lại, không ảnh hưởng phòng chính.</div>
+    <div class="card reveal" data-step="2"><p class="small">✅ Tháng này: <b>Mac → máy ảo Multipass</b> (máy Linux thì dùng luôn). Miễn phí, cài hỏng thì cài lại.</p></div>
+    <div class="card reveal" data-step="3"><p class="small">⏭️ Server thuê để dành cho giai đoạn sau: tốn phí và cần chú ý bảo mật.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-anim="install" data-notes="Giải thích 5 bước của việc cài một hệ điều hành bất kỳ. Ở bước 6: Multipass gộp cả 5 bước vào một lệnh, đó là sức mạnh của tự động hoá (thứ DevOps làm hằng ngày).">
+  <div class="kicker">Phần 2 · Cài Linux</div>
+  <h2>Cài một máy Linux gồm những bước nào?</h2>
+  <div class="stage" style="height:200px;margin-top:10px">
+    <div class="wire" style="left:110px;right:110px;top:62px"></div>
+    <div class="node" id="i1" style="left:0;top:20px;width:200px;height:84px"><span class="ico">💿</span>① Tải bản cài<span class="sub">file ISO / image</span></div>
+    <div class="node" id="i2" style="left:240px;top:20px;width:200px;height:84px"><span class="ico">📦</span>② Tạo máy ảo<span class="sub">chọn CPU, RAM, ổ đĩa</span></div>
+    <div class="node" id="i3" style="left:480px;top:20px;width:200px;height:84px"><span class="ico">⚙️</span>③ Khởi động &amp; cài<span class="sub">chép Linux vào ổ đĩa</span></div>
+    <div class="node" id="i4" style="left:720px;top:20px;width:200px;height:84px"><span class="ico">👤</span>④ Tạo user<span class="sub">tên + mật khẩu</span></div>
+    <div class="node" id="i5" style="left:960px;top:20px;width:200px;height:84px"><span class="ico">✅</span>⑤ Đăng nhập<span class="sub">thấy dấu nhắc lệnh</span></div>
+    <div class="mover chip" id="iChip">💿 Ubuntu 24.04</div>
+  </div>
+  <div class="caption">&nbsp;</div>
+  <div class="grid2" style="margin-top:14px;grid-template-columns:1fr 1.15fr">
+    <div class="card reveal" data-step="2"><h3>🧮 Nên cấp bao nhiêu cho máy ảo?</h3><p class="small">2 CPU · 2 GB RAM · 10–20 GB ổ đĩa là đủ để học. Máy ảo <b>mượn</b> tài nguyên của máy thật, nên đừng cấp quá nửa RAM máy bạn.</p></div>
+    <div class="card reveal" data-step="6" style="border-color:var(--green)"><h3>⚡ Với Multipass: 1 lệnh làm hết 5 bước</h3>
+<pre class="code" style="margin-top:6px"><span class="g">$</span> multipass launch --name ubuntu-cua-toi
+<span class="c">Launched: ubuntu-cua-toi</span>
+<span class="g">$</span> multipass shell ubuntu-cua-toi
+<span class="k">ubuntu@ubuntu-cua-toi</span>:~$</pre></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Chuyển sang máy người dạy, làm theo KICH-BAN-DEMO.md Phần 1 (thư mục '2 Demo'). Vừa chạy vừa chỉ lại từng bước ở slide trước.">
+  <div class="kicker">🎬 Demo trực tiếp 1</div>
+  <h2>Cài Ubuntu ngay trước lớp</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.1fr">
+    <div class="card rise" style="--d:.1s">
+      <h3>🖥️ Người dạy chạy</h3>
+      <div class="cmd"><span>multipass launch --name demo-lop</span></div>
+      <div class="cmd"><span>multipass list</span></div>
+      <div class="cmd"><span>multipass shell demo-lop</span></div>
+      <div class="cmd"><span>cat /etc/os-release</span></div>
+      <p class="small muted">Thư mục: <code>Demo/Bài 03 - Cài Ubuntu và SSH</code></p>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>👀 Học viên quan sát</h3>
+      <p class="small">① Máy ảo được tạo trong ~1–2 phút: đúng 5 bước ở slide trước, chỉ là tự động<br>② Dấu nhắc lệnh đổi từ máy Mac sang <code>ubuntu@demo-lop:~$</code>: ta đã “bước vào” Linux<br>③ <code>cat /etc/os-release</code> cho biết đây là Ubuntu bản nào<br>④ Gõ <code>exit</code> để quay về máy Mac; máy ảo vẫn chạy</p>
+    </div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:16px">Giống mở một sổ kế toán mới trên phần mềm: vài cú bấm là có “sổ trắng” đầy đủ danh mục, sẵn sàng ghi chép.</div>
+</section>
+
+<section class="slide" data-anim="prompt" data-notes="Đây là thứ học viên nhìn thấy hằng ngày. Dừng ở từng phần, hỏi: 'Nhìn dấu nhắc, bạn biết mình là ai, đang ở máy nào, ở thư mục nào?'">
+  <div class="kicker">Phần 3 · Terminal</div>
+  <h2>Đọc <em>dấu nhắc lệnh</em>: bạn là ai, đang ở đâu?</h2>
+  <div class="card" style="text-align:center;padding:26px 10px;margin-top:6px">
+    <div class="mono" id="pLine" style="font-size:46px;font-weight:700;letter-spacing:.01em"><span class="tok" id="pU">hocvien</span><span class="tok" id="pAt">@ubuntu-lop</span><span class="tok" id="pDir">:~</span><span class="tok" id="pSym">$</span><span class="mono" style="color:#6c7aa6"> _</span></div>
+  </div>
+  <div class="caption" style="margin-top:12px">&nbsp;</div>
+  <div class="grid4" style="margin-top:10px">
+    <div class="card reveal" data-step="1"><h3 style="color:var(--orange)">hocvien</h3><p class="small">Tên <b>user</b> đang đăng nhập. Kiểm tra bằng <code>whoami</code>.</p></div>
+    <div class="card reveal" data-step="2"><h3 style="color:var(--cyan)">@ubuntu-lop</h3><p class="small">Tên <b>máy</b> (hostname). Rất quan trọng khi SSH vào nhiều server: nhìn là biết đang ở máy nào. Lệnh: <code>hostname</code>.</p></div>
+    <div class="card reveal" data-step="3"><h3 style="color:var(--green)">:~</h3><p class="small"><b>Thư mục hiện tại</b>. <code>~</code> = thư mục nhà của bạn (<code>/home/hocvien</code>). Lệnh: <code>pwd</code>.</p></div>
+    <div class="card reveal" data-step="4"><h3 style="color:var(--purple)">$ hoặc #</h3><p class="small"><code>$</code> = user thường. <code>#</code> = <b>root</b> (toàn quyền): thấy <code>#</code> thì phải gõ cẩn thận gấp đôi!</p></div>
+  </div>
+  <div class="analogy reveal" data-step="5" style="margin-top:12px">Như dòng đầu trang của phần mềm kế toán: “Người dùng: Lan · Đơn vị: Chi nhánh HN · Đang mở: Sổ cái · Quyền: Nhân viên”.</div>
+</section>
+
+<section class="slide" data-anim="cmdparts" data-notes="Nhấn mạnh 3 phần và DẤU CÁCH giữa chúng. Lỗi hay gặp nhất của người mới: viết dính 'ls-l' hoặc viết hoa 'LS'.">
+  <div class="kicker">Phần 3 · Terminal</div>
+  <h2>Một câu lệnh có <em>3 phần</em></h2>
+  <div class="card" style="text-align:center;padding:22px 10px">
+    <div class="mono" style="font-size:44px;font-weight:700"><span style="color:#6c7aa6">$ </span><span class="tok" id="cCmd">ls</span> <span class="tok" id="cOpt">-l</span> <span class="tok" id="cArg">/etc</span></div>
+    <div class="mono reveal" data-step="5" style="font-size:30px;font-weight:700;margin-top:14px"><span style="color:#6c7aa6">$ </span><span style="color:var(--orange)">cp</span> <span style="color:var(--cyan)">-r</span> <span style="color:var(--green)">baocao baocao-sao-luu</span></div>
+  </div>
+  <div class="caption" style="margin-top:10px">&nbsp;</div>
+  <div class="grid3" style="margin-top:8px">
+    <div class="card reveal" data-step="1"><h3 style="color:var(--orange)">① Lệnh: làm gì?</h3><p class="small"><code>ls</code> = liệt kê (list). Luôn đứng đầu, viết <b>chữ thường</b>.</p></div>
+    <div class="card reveal" data-step="2"><h3 style="color:var(--cyan)">② Tuỳ chọn: làm thế nào?</h3><p class="small">Bắt đầu bằng <code>-</code> hoặc <code>--</code>. <code>-l</code> = hiện chi tiết (long). Ví dụ khác: <code>-a</code> = hiện cả file ẩn.</p></div>
+    <div class="card reveal" data-step="3"><h3 style="color:var(--green)">③ Đối số: làm với cái gì?</h3><p class="small"><code>/etc</code> = thư mục cần liệt kê. Có thể có 0, 1 hay nhiều đối số.</p></div>
+  </div>
+<pre class="code reveal" data-step="4" style="margin-top:10px;font-size:12.5px">drwxr-xr-x 2 root root 4096 Jan 10 09:12 apt
+-rw-r--r-- 1 root root   13 Jan 10 09:12 hostname       <span class="c"># ← kết quả: danh sách chi tiết trong /etc</span></pre>
+  <div class="analogy reveal" data-step="5" style="margin-top:10px">Như một lệnh cho nhân viên: “<b>Sao chép</b> (lệnh) · <b>toàn bộ, kể cả thư mục con</b> (tuỳ chọn) · <b>hồ sơ báo cáo sang hồ sơ dự phòng</b> (đối số)”.</div>
+</section>
+
+<section class="slide" data-notes="Cho học viên thử ngay trên máy mình từng phím. Tab là phím quan trọng nhất: vừa nhanh vừa tránh gõ sai.">
+  <div class="kicker">Phần 3 · Terminal</div>
+  <h2>Không nhớ lệnh? <em>Tự tra</em> &amp; 3 phím cứu cánh</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.15fr">
+    <div>
+      <div class="card rise" style="--d:.1s;margin-bottom:10px"><h3>📖 <code>man ls</code></h3><p class="small">Sách hướng dẫn đầy đủ của lệnh. Dùng mũi tên để cuộn, gõ <span class="kbd">q</span> để thoát.</p></div>
+      <div class="card rise" style="--d:.4s"><h3>🔎 Tìm trên Google</h3><p class="small">“linux lệnh xem dung lượng ổ đĩa”: hoàn toàn bình thường, dân chuyên cũng làm vậy!</p></div>
+    </div>
+    <div class="card rise" style="--d:.55s">
+      <h3>⌨️ 3 phím cứu cánh</h3>
+      <table>
+        <tr><td style="width:120px"><span class="kbd">Tab</span></td><td class="small"><b>Tự điền</b> tên lệnh/file. Gõ <code>cat /etc/os-r</code> rồi Tab. Bấm 2 lần: liệt kê gợi ý.</td></tr>
+        <tr><td><span class="kbd">↑</span> <span class="kbd">↓</span></td><td class="small">Gọi lại lệnh đã gõ trước đó, khỏi gõ lại.</td></tr>
+        <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">C</span></td><td class="small"><b>Dừng</b> lệnh đang chạy (vd <code>ping</code> chạy mãi).</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="analogy rise" style="--d:.8s;margin-top:16px"><b>Tab</b> giống ô <b>tự gợi ý</b> khi gõ tên khách hàng trong phần mềm kế toán: gõ vài chữ đầu, máy điền nốt.</div>
+</section>
+
+<section class="slide" data-notes="Gặp lỗi là bình thường. Dạy học viên ĐỌC thông báo lỗi thay vì hoảng. Bốn lỗi này chiếm phần lớn lỗi của người mới.">
+  <div class="kicker">Phần 3 · Terminal</div>
+  <h2>Gặp lỗi? <em>Đọc kỹ</em> dòng báo lỗi</h2>
+  <div class="grid2">
+    <div class="card rise" style="--d:.1s"><pre class="code" style="font-size:13px"><span class="g">$</span> LS
+<span class="r">LS: command not found</span></pre><p class="small" style="margin-top:6px">❌ <b>Không có lệnh này</b>: gõ sai, viết hoa (Linux <b>phân biệt hoa/thường</b>), hoặc chưa cài phần mềm.</p></div>
+    <div class="card rise" style="--d:.25s"><pre class="code" style="font-size:13px"><span class="g">$</span> cat baocao.txt
+<span class="r">cat: baocao.txt: No such file or directory</span></pre><p class="small" style="margin-top:6px">❌ <b>Không có file</b> ở đây: sai tên, hoặc bạn đang đứng sai thư mục (xem <code>pwd</code>).</p></div>
+    <div class="card rise" style="--d:.4s"><pre class="code" style="font-size:13px"><span class="g">$</span> cat /etc/shadow
+<span class="r">cat: /etc/shadow: Permission denied</span></pre><p class="small" style="margin-top:6px">🔒 <b>Không đủ quyền</b>: file chỉ root mới đọc được. Sẽ học kỹ ở Bài 05 (user &amp; quyền).</p></div>
+    <div class="card rise" style="--d:.55s"><pre class="code" style="font-size:13px"><span class="g">$</span> ls-l
+<span class="r">ls-l: command not found</span></pre><p class="small" style="margin-top:6px">❌ <b>Thiếu dấu cách</b> giữa lệnh và tuỳ chọn: Linux hiểu <code>ls-l</code> là tên một lệnh khác.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:14px">Thông báo lỗi như <b>phiếu trả lại chứng từ</b> có ghi lý do: đọc lý do là biết phải sửa chỗ nào.</div>
+</section>
+
+<section class="slide" data-anim="ssh" data-notes="Nối với Bài 02: SSH là dịch vụ ở port 22, chạy trên TCP. Lần đầu kết nối luôn có câu hỏi fingerprint: gõ đầy đủ 'yes'. Khi gõ mật khẩu, màn hình KHÔNG hiện gì (kể cả dấu *): đó là bình thường.">
+  <div class="kicker">Phần 4 · Điều khiển từ xa</div>
+  <h2><em>SSH</em>: gõ lệnh trên máy ở xa</h2>
+  <div class="grid2" style="grid-template-columns:1.05fr 1fr;gap:18px">
+    <div>
+      <div class="stage" style="height:180px">
+        <div class="wire" style="left:150px;width:270px;top:62px"></div>
+        <div class="node" id="sA" style="left:0;top:20px;width:150px;height:84px"><span class="ico">💻</span>Máy bạn</div>
+        <div class="node" id="sB" style="left:420px;top:20px;width:150px;height:84px"><span class="ico">🖥️</span>Máy server<span class="sub">port 22</span></div>
+        <div class="mover chip c" id="sChip">🔑</div>
+      </div>
+      <div class="caption" style="min-height:52px">&nbsp;</div>
+      <div class="analogy reveal" data-step="5" style="font-size:14.5px">Như <b>gọi điện vào tổng đài nội bộ</b> của chi nhánh khác: xác nhận đúng số (fingerprint), đọc mật khẩu, rồi ra lệnh từ xa như đang ngồi ở đó.</div>
+    </div>
+    <pre class="code" id="sTerm" style="height:330px;font-size:13.5px;white-space:pre-wrap"></pre>
+  </div>
+</section>
+
+<section class="slide" data-notes="Làm theo KICH-BAN-DEMO.md Phần 2. Bật 'Đăng nhập từ xa' (Remote Login) trên Mac và tạo tài khoản khách 'hocvien' TRƯỚC giờ học. Sau buổi học nhớ tắt Remote Login.">
+  <div class="kicker">🎬 Demo trực tiếp 2</div>
+  <h2>Cả lớp SSH vào máy người dạy</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.1fr">
+    <div class="card rise" style="--d:.1s">
+      <h3>💻 Học viên gõ</h3>
+      <div class="cmd"><span>ssh hocvien@__IP__</span></div>
+      <p class="small muted">IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15" style="font-family:var(--mono);font-size:14px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;width:150px;outline:none"></p>
+      <div class="cmd"><span>whoami</span></div>
+      <div class="cmd"><span>hostname</span></div>
+      <div class="cmd"><span>exit</span></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>👀 Cả lớp nhìn màn hình người dạy</h3>
+      <div class="cmd"><span>who</span></div>
+      <p class="small">① Mỗi học viên SSH vào là có thêm <b>một dòng</b>, kèm IP máy họ<br>② Dấu nhắc của học viên đổi sang <b>tên máy người dạy</b>: lệnh gõ ở máy mình nhưng <b>chạy trên máy người dạy</b><br>③ <code>exit</code> xong, dòng đó biến mất khỏi <code>who</code></p>
+    </div>
+  </div>
+  <div class="card rise" style="--d:.5s;margin-top:14px"><p class="small">ℹ️ Máy người dạy là macOS, “họ hàng” của Linux (cùng gốc Unix) nên các lệnh cơ bản giống nhau. Khi đi làm, bạn sẽ SSH vào server Linux theo đúng cách này.</p></div>
+</section>
+
+<section class="slide" data-notes="Hỏi lại 5 câu trong thẻ, rồi chuyển sang file '3 Lab - Trắc nghiệm và LAB'.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>🐧 Linux</h3><p class="small">Nhân (kernel) + bản phân phối. Ta dùng <b>Ubuntu</b>. DevOps làm việc với bản <b>server</b> (không giao diện).</p></div>
+    <div class="card pop" style="--d:.15s"><h3>💿 Cài Linux</h3><p class="small">Tải bản cài → tạo máy ảo → cài → tạo user → đăng nhập. Mac: <code>multipass</code>; máy Linux: dùng luôn.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>⌨️ Dấu nhắc</h3><p class="small"><code>user@máy:thư-mục$</code>. <code>~</code> = nhà của bạn. <code>$</code> user thường, <code>#</code> root.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>🧩 Câu lệnh</h3><p class="small"><b>lệnh · tuỳ chọn · đối số</b>, cách nhau bằng dấu cách, phân biệt hoa/thường. Tra: <code>man</code>, hoặc hỏi Google.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card rise" style="--d:.5s"><h3>🔑 SSH</h3><p class="small"><code>ssh user@ip</code> · port 22 · lần đầu gõ <code>yes</code> · mật khẩu không hiện chữ · <code>exit</code> để thoát. Dấu nhắc cho biết bạn đang ở máy nào.</p></div>
+    <div class="card rise" style="--d:.7s;border-color:var(--orange)"><h3>➡️ Tiếp theo</h3><p class="small">Sang <b>phần thực hành</b> ngay sau trang này: tự cài Ubuntu, luyện gõ lệnh, SSH. Tuần sau (Bài 04): đi tham quan <b>cây thư mục</b> của Linux.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt cho học viên biết các lệnh này tồn tại. KHÔNG dạy hôm nay.">
+  <div class="kicker">Để dành</div>
+  <h2>Những thứ để học sau</h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>📊 Xem sức khoẻ máy</h3><p class="small"><code>uptime</code> (máy bật bao lâu) · <code>free -h</code> (RAM) · <code>df -h</code> (ổ đĩa). Học ở tháng 2, bài “Tiến trình”.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>⌨️ Thêm vài phím tắt</h3><p class="small"><code>history</code> (danh sách lệnh đã gõ) · <span class="kbd">Ctrl</span>+<span class="kbd">L</span> (xoá màn hình).</p></div>
+    <div class="card rise" style="--d:.4s"><h3>🔒 Vì sao bị từ chối?</h3><p class="small">Lỗi <code>Permission denied</code>: ai được đọc file nào. Học ở <b>Bài 05</b>.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>🐧 Các “hãng xe” khác</h3><p class="small">Debian, Rocky, Alpine… Biết tên là đủ. Tháng này chỉ dùng <b>Ubuntu</b>.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Ngày đầu đi làm, chỉ cần biết <b>bàn mình ở đâu, gọi ai khi cần</b>. Các phòng ban khác tìm hiểu dần.</div>
+</section>
+
+<section class="slide divider" data-notes="Dùng sau phần lý thuyết của từng buổi: B13 → Phần 1, B14 → Phần 2, B15 → Phần 3. Đạt quiz ≥ 70% rồi mới làm LAB.">
+  <div class="cover-badge rise"><span class="tag t-green">Phần thực hành</span><span class="tag t-orange">Bài 03</span></div>
+  <div class="cover-title rise" style="--d:.15s">Cài Linux &amp; làm quen<br>Trắc nghiệm &amp; LAB</div>
+  <div class="cover-sub rise" style="--d:.3s">Tự tay cài, tự tay gõ, tự đọc lỗi: chưa cần giỏi, chỉ cần quen</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">🧩 3 bộ trắc nghiệm · 12 câu</div><div class="card">🧪 6 LAB · 18 bước</div><div class="card">🏆 6 bài tập về nhà</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) để hiện đúng lệnh · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Hỏi học viên dùng máy gì để chọn đúng hệ điều hành. Điền IP máy người dạy cho Phần 3.">
+  <div class="kicker">Khởi động</div>
+  <h2>Bản đồ buổi thực hành</h2>
+  <div class="grid3" style="grid-template-columns:1.2fr 1fr 1fr">
+    <div class="rise" style="--d:.1s">
+      <div class="card" style="margin-bottom:10px;cursor:pointer" data-goto="3"><span class="tag t-cyan">Phần 1 · B13</span> <b>💿 Cài Ubuntu &amp; làm quen máy mới</b><p class="small muted">Trắc nghiệm 4 câu · LAB 1A, 1B</p></div>
+      <div class="card" style="margin-bottom:10px;cursor:pointer" data-goto="6"><span class="tag t-orange">Phần 2 · B14</span> <b>⌨️ Terminal &amp; cấu trúc câu lệnh</b><p class="small muted">Trắc nghiệm 4 câu · LAB 2A, 2B, 2C</p></div>
+      <div class="card" style="cursor:pointer" data-goto="10"><span class="tag t-purple">Phần 3 · B15</span> <b>🔑 SSH vào máy người dạy</b><p class="small muted">Trắc nghiệm 4 câu · LAB 3</p></div>
+    </div>
+    <div class="card rise" style="--d:.3s">
+      <h3>🧰 Học viên cần</h3>
+      <p class="small" data-os="mac">🍎 Máy Mac còn trống ≥ 10 GB ổ đĩa, có Internet để tải Ubuntu.</p>
+      <p class="small" data-os="linux">🐧 Máy bạn đã chạy Linux: bỏ qua LAB 1A, mở Terminal là bắt đầu được.</p>
+      <p class="small" style="margin-top:10px">✍️ Tự gõ lệnh, đừng copy ở lần đầu. Làm xong bước nào thì tick ✅.</p>
+      <p class="small" style="margin-top:10px">📒 Mở “Sổ tay lệnh Linux”: mỗi lệnh mới ghi <b>lệnh · ý nghĩa · ví dụ</b>.</p>
+    </div>
+    <div class="card rise" style="--d:.5s;border-color:var(--orange)">
+      <h3>🖥️ Người dạy (Phần 3)</h3>
+      <p class="small">Chạy <code>bash kiem-tra-truoc-gio-hoc.sh</code> trong thư mục <code>Demo/Bài 03 - Cài Ubuntu và SSH</code>, rồi điền IP:</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="small">IP người dạy:</span><input class="ipbox" spellcheck="false" placeholder="192.168.1.15" style="font-family:var(--mono);font-size:16px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:160px;outline:none"></div>
+      <p class="small" style="margin-top:8px">Tài khoản: <code>hocvien</code> · mật khẩu người dạy cho trên lớp.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Đạt 6/8 rồi làm LAB 1A.">
+  <div class="kicker">Phần 1 · Trắc nghiệm</div>
+  <h2>🧩 Linux là gì &amp; cài Linux: 4 câu</h2>
+  <div class="quiz" id="quiz1"></div>
+</section>
+
+<section class="slide lab" data-notes="Mac: lần đầu tạo máy ảo phải tải Ubuntu (vài trăm MB), có thể mất vài phút. ">
+  <div class="kicker">Phần 1 · LAB 1A</div>
+  <h2>🧪 LAB 1A: Cài Ubuntu trên máy của bạn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· Lệnh trên máy thật của bạn (chưa phải trong Linux)</span></div>
+  <div class="steps">
+    <div class="step" data-id="1A1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Cài phần mềm tạo Linux</label>
+      <div class="cmd note" data-os="mac"><span>Vào multipass.run → Install → macOS → tải file .pkg → mở và bấm Continue tới hết</span></div>
+      <div class="cmd" data-os="mac"><span>multipass version</span></div>
+      <div class="cmd note" data-os="linux"><span>Bạn đã chạy Linux: tick bước này và sang bước 1.4</span></div>
+      <div class="expect" data-os="mac">Terminal in ra số phiên bản (vd <code>multipass 1.x</code>): đã cài xong.</div>
+      <div class="expect" data-os="linux">—</div>
+    </div>
+    <div class="step" data-id="1A2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Tạo máy Ubuntu</label>
+      <div class="cmd" data-os="mac"><span>multipass launch --name ubuntu-cua-toi</span></div>
+      <div class="cmd note" data-os="linux"><span>Bỏ qua</span></div>
+      <div class="expect" data-os="mac">Chờ 1–3 phút. Thấy <code>Launched: ubuntu-cua-toi</code>. Đó là đủ 5 bước cài đặt, được làm tự động.</div>
+      <div class="expect" data-os="linux">—</div>
+    </div>
+    <div class="step" data-id="1A3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Vào máy Ubuntu</label>
+      <div class="cmd" data-os="mac"><span>multipass list</span></div>
+      <div class="cmd" data-os="mac"><span>multipass shell ubuntu-cua-toi</span></div>
+      <div class="cmd note" data-os="linux"><span>Mở Terminal</span></div>
+      <div class="expect" data-os="mac"><code>multipass list</code> thấy máy ở trạng thái <b>Running</b>. Dấu nhắc đổi thành <code>ubuntu@ubuntu-cua-toi:~$</code>.</div>
+      <div class="expect" data-os="linux">Dấu nhắc dạng <code>ten@may:~$</code>.</div>
+    </div>
+    <div class="step" data-id="1A4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Kiểm tra: đây có đúng là Ubuntu?</label>
+      <div class="cmd note" data-os="mac linux"><span>Gõ trong Ubuntu:</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat /etc/os-release</span></div>
+      <div class="expect">Dòng <code>PRETTY_NAME="Ubuntu 24.04… LTS"</code> (bản có thể khác tuỳ máy). 🎉 Bạn đã có một máy Linux của riêng mình!</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Mọi lệnh từ đây trở đi gõ TRONG Ubuntu, nên giống nhau cho mọi người dù dùng Mac hay Linux. So sánh kết quả giữa các học viên: user và hostname khác nhau.">
+  <div class="kicker">Phần 1 · LAB 1B</div>
+  <h2>🧪 LAB 1B: “Hồ sơ” máy Linux mới của bạn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">2</span></span><span class="small muted">· Gõ trong Ubuntu · ghi kết quả vào sổ tay</span></div>
+  <div class="steps">
+    <div class="step" data-id="1B1">
+      <label class="sh"><input type="checkbox"><span class="id">1.5</span> Tôi là ai? Tôi đang ở máy nào?</label>
+      <div class="cmd" data-os="mac linux"><span>whoami</span></div>
+      <div class="cmd" data-os="mac linux"><span>hostname</span></div>
+      <div class="expect">Hai dòng: tên user và tên máy, <b>đúng 2 phần đầu của dấu nhắc</b>. Đối chiếu với dấu nhắc trên màn hình.</div>
+    </div>
+    <div class="step" data-id="1B2">
+      <label class="sh"><input type="checkbox"><span class="id">1.6</span> Tôi đang đứng ở thư mục nào?</label>
+      <div class="cmd" data-os="mac linux"><span>pwd</span></div>
+      <div class="expect"><code>/home/ten-cua-ban</code>: thư mục nhà, chính là dấu <code>~</code> trong dấu nhắc.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Đạt 7/9.">
+  <div class="kicker">Phần 2 · Trắc nghiệm</div>
+  <h2>🧩 Terminal &amp; câu lệnh: 4 câu</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.3: file bắt đầu bằng dấu chấm là file ẩn, chỉ hiện khi có -a. Chỉ cho học viên cột tên file và chữ d ở đầu dòng (thư mục); phần quyền rwx để Bài 05.">
+  <div class="kicker">Phần 2 · LAB 2A</div>
+  <h2>🧪 LAB 2A: Một lệnh, nhiều tuỳ chọn</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="2A2">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Lệnh + đối số</label>
+      <div class="cmd" data-os="mac linux"><span>ls /etc</span></div>
+      <div class="expect">Rất nhiều tên: đó là các file cấu hình của hệ thống. Đối số <code>/etc</code> cho biết <b>xem ở đâu</b>.</div>
+    </div>
+    <div class="step" data-id="2A3">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Thêm tuỳ chọn: -l rồi -a</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls -a</span></div>
+      <div class="expect"><code>-l</code> = xem bản chi tiết (mỗi file một dòng). <code>-a</code> = hiện cả <b>file ẩn</b> (tên bắt đầu bằng dấu chấm, vd <code>.bashrc</code>). Chỉ cần nhớ 2 tuỳ chọn này.</div>
+    </div>
+    <div class="step" data-id="2A4">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Đủ 3 phần: lệnh · tuỳ chọn · đối số</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l /var/log</span></div>
+      <div class="expect">Danh sách chi tiết các file nhật ký. Dòng bắt đầu bằng <code>d</code> là <b>thư mục</b>, bằng <code>-</code> là <b>file</b>. Chi tiết các ký tự khác: Bài 05.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.7: ping trên Linux chạy mãi không dừng. Đây là dịp tốt để luyện Ctrl+C.">
+  <div class="kicker">Phần 2 · LAB 2B</div>
+  <h2>🧪 LAB 2B: Phím cứu cánh</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">2</span></span><span class="small muted">· Gõ trong Ubuntu</span></div>
+  <div class="steps">
+    <div class="step" data-id="2B2">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Tab: tự điền tên</label>
+      <div class="cmd note" data-os="mac linux"><span>Gõ  cat /etc/os-r  rồi bấm Tab (đừng gõ hết)</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Gõ  cat /etc/ho  rồi bấm Tab 2 lần</span></div>
+      <div class="expect">Lần 1: tự điền thành <code>/etc/os-release</code>. Lần 2: có nhiều tên bắt đầu bằng “ho” nên máy <b>liệt kê gợi ý</b> (<code>host.conf hostname hosts</code>…).</div>
+    </div>
+    <div class="step" data-id="2B3">
+      <label class="sh"><input type="checkbox"><span class="id">2.5</span> Ctrl+C: dừng lệnh chạy mãi</label>
+      <div class="cmd" data-os="mac linux"><span>ping 8.8.8.8</span></div>
+      <div class="expect">Trên Linux, ping <b>chạy mãi không dừng</b>. Bấm <span class="kbd">Ctrl</span>+<span class="kbd">C</span> để dừng: hiện bảng thống kê rồi trở về dấu nhắc.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Mục tiêu: học viên ĐỌC thông báo lỗi và nói được nguyên nhân bằng lời. Không có gì nguy hiểm trong các lệnh này.">
+  <div class="kicker">Phần 2 · LAB 2C</div>
+  <h2>🧪 LAB 2C: Cố tình gây lỗi &amp; đọc lỗi</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span><span class="small muted">· Đọc kỹ dòng báo lỗi, ghi lại nguyên nhân</span></div>
+  <div class="steps">
+    <div class="step" data-id="2C1">
+      <label class="sh"><input type="checkbox"><span class="id">2.6</span> Viết hoa</label>
+      <div class="cmd" data-os="mac linux"><span>LS</span></div>
+      <div class="expect"><code>LS: command not found</code> (có thể kèm gợi ý). Linux <b>phân biệt chữ hoa và chữ thường</b>: <code>LS</code> và <code>ls</code> là hai thứ khác nhau.</div>
+    </div>
+    <div class="step" data-id="2C2">
+      <label class="sh"><input type="checkbox"><span class="id">2.7</span> Thiếu dấu cách</label>
+      <div class="cmd" data-os="mac linux"><span>ls-l</span></div>
+      <div class="expect"><code>ls-l: command not found</code>: máy hiểu cả cụm là tên một lệnh. Sửa: <code>ls -l</code>.</div>
+    </div>
+    <div class="step" data-id="2C3">
+      <label class="sh"><input type="checkbox"><span class="id">2.8</span> File không tồn tại</label>
+      <div class="cmd" data-os="mac linux"><span>cat baocao-thang-12.txt</span></div>
+      <div class="expect"><code>No such file or directory</code>: không có file đó <b>ở thư mục đang đứng</b>. Kiểm tra bằng <code>pwd</code> và <code>ls</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Đạt 5/7.">
+  <div class="kicker">Phần 3 · Trắc nghiệm</div>
+  <h2>🧩 SSH: 4 câu</h2>
+  <div class="quiz" id="quiz3"></div>
+</section>
+
+<section class="slide lab" data-notes="Học viên gõ ssh từ terminal của MÁY THẬT (Mac: Terminal), hoặc từ trong Ubuntu đều được. Người dạy chiếu kết quả lệnh who.">
+  <div class="kicker">Phần 3 · LAB 3</div>
+  <h2>🧪 LAB 3: SSH vào máy người dạy</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span><span class="small muted">· IP người dạy: <input class="ipbox" spellcheck="false" placeholder="192.168.1.15" style="font-family:var(--mono);font-size:14px;background:#0b1129;color:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;width:150px;outline:none"></span></div>
+  <div class="steps">
+    <div class="step" data-id="3A1">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Kết nối lần đầu</label>
+      <div class="cmd" data-os="mac linux"><span>ssh hocvien@__IP__</span></div>
+      <div class="expect">Hỏi <code>Are you sure you want to continue connecting (yes/no)?</code> → gõ đủ chữ <b>yes</b>. Rồi gõ mật khẩu: <b>màn hình không hiện gì</b>, cứ gõ rồi Enter.</div>
+    </div>
+    <div class="step" data-id="3A2">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Tôi đang ở máy ai?</label>
+      <div class="cmd" data-os="mac linux"><span>whoami</span></div>
+      <div class="cmd" data-os="mac linux"><span>hostname</span></div>
+      <div class="cmd" data-os="mac linux"><span>who</span></div>
+      <div class="expect"><code>hostname</code> ra <b>tên máy người dạy</b>: lệnh đang chạy ở máy đó. <code>who</code> liệt kê mọi người đang đăng nhập, có cả bạn học.</div>
+    </div>
+    <div class="step" data-id="3A3">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Thoát ra &amp; vào lại</label>
+      <div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="cmd" data-os="mac linux"><span>ssh hocvien@__IP__</span></div>
+      <div class="expect"><code>Connection to … closed.</code>, dấu nhắc trở về máy bạn. Vào lại thì <b>không bị hỏi yes/no nữa</b>: máy bạn đã nhớ “dấu vân tay” của máy người dạy.</div>
+    </div>
+    <div class="step" data-id="3A4">
+      <label class="sh"><input type="checkbox"><span class="id">3.4</span> Lỗi hay gặp: sai mật khẩu</label>
+      <div class="cmd note" data-os="mac linux"><span>Gõ exit, rồi SSH lại và cố tình gõ SAI mật khẩu</span></div>
+      <div class="cmd" data-os="mac linux"><span>ssh hocvien@__IP__</span></div>
+      <div class="expect"><code>Permission denied, please try again.</code>: máy người dạy có trả lời, nhưng mật khẩu sai. Gõ lại đúng mật khẩu là vào được.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. Buổi sau (Bài 04) dành 10 phút cho học viên đọc to bài E-2.">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Bài 03</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Sổ tay lệnh</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghi đủ các lệnh của bài này vào sổ tay theo mẫu <b>lệnh · ý nghĩa · ví dụ đã chạy</b>: whoami, hostname, pwd, ls, cat, ping, ssh, exit.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">8 lệnh. Mỗi lệnh nên dán kèm 1–2 dòng kết quả thật trên máy bạn, sau này tra lại rất nhanh.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Đọc dấu nhắc</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Với mỗi dấu nhắc, ghi user, máy, thư mục, quyền: (a) <code>lan@ketoan-01:~$</code> (b) <code>root@web-server:/etc#</code> (c) <code>ubuntu@demo-lop:/var/log$</code> (d) <code>minh@db-02:~/baocao$</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">(a) lan · ketoan-01 · thư mục nhà · user thường. (b) root · web-server · /etc · <b>root</b> (#). (c) ubuntu · demo-lop · /var/log · user thường. (d) minh · db-02 · /home/minh/baocao · user thường.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Thám tử man</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Mở <code>man ls</code>, dùng phím mũi tên đọc vài dòng đầu. Lệnh <code>ls</code> dùng để làm gì? Bấm <code>q</code> để thoát.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Dòng <b>DESCRIPTION</b> ghi: liệt kê thông tin về file và thư mục. Không cần đọc hết trang <code>man</code>, chỉ cần biết nó là “sách hướng dẫn” và thoát bằng <code>q</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Bảng lỗi của tôi</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Tự tạo ra 4 lỗi khác LAB 2C (vd gõ sai tên lệnh, đối số sai, thư mục không tồn tại…). Lập bảng: lệnh đã gõ · dòng lỗi · nguyên nhân · cách sửa.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ví dụ: <code>cd /khongco</code> → No such file or directory · <code>ls -z</code> → invalid option · <code>pign</code> → command not found. Kỹ năng đọc lỗi dùng mãi về sau.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Tắt rồi mở lại máy</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p><b>Mac:</b> thoát khỏi Ubuntu (<code>exit</code>), tắt máy ảo bằng <code>multipass stop ubuntu-cua-toi</code>, rồi tự mở lại và vào lại, không nhìn hướng dẫn.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>multipass list</code> xem máy đang chạy hay đã tắt (cột State). Vào lại: <code>multipass shell ubuntu-cua-toi</code> (máy tự bật lên).</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Giải thích cho người thân</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Viết 5 câu giải thích cho một người không làm IT: máy ảo là gì, SSH là gì, và vì sao khi SSH vào máy người dạy thì <code>hostname</code> lại ra tên máy người dạy.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ý cần có: máy ảo = máy tính giả lập mượn tài nguyên máy thật · SSH = điều khiển máy khác qua mạng bằng lệnh (port 22), có mật khẩu và được mã hoá · bàn phím ở máy mình, nhưng lệnh chạy ở máy kia nên kết quả là của máy kia.</div></details></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Xem tiến độ. Bước nào chưa tick thì làm ở nhà. Giữ máy ubuntu-cua-toi cho Bài 04.">
+  <div class="kicker">Tổng kết</div>
+  <h2>✅ Bạn đã tự tay làm được</h2>
+  <div class="grid3">
+    <div class="card pop" style="--d:.05s;border-color:#38d5f066"><h3>💿 Phần 1</h3><p class="small">Cài Ubuntu · whoami · hostname · pwd</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="1" style="color:var(--green)">0</b>/6</p></div>
+    <div class="card pop" style="--d:.15s;border-color:#ffb54766"><h3>⌨️ Phần 2</h3><p class="small">ls với tuỳ chọn &amp; đối số · Tab · Ctrl+C · đọc 3 loại lỗi</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="2" style="color:var(--green)">0</b>/8</p></div>
+    <div class="card pop" style="--d:.25s;border-color:#a78bfa66"><h3>🔑 Phần 3</h3><p class="small">SSH lần đầu · who · exit · sai mật khẩu</p><p class="small" style="margin-top:6px">LAB: <b class="prog" data-pre="3" style="color:var(--green)">0</b>/4</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card rise" style="--d:.4s;border-color:var(--orange)"><h3>⚠️ Giữ lại máy Ubuntu của bạn</h3><p class="small">Máy <code>ubuntu-cua-toi</code> dùng tiếp cho cả tháng 2. Muốn tắt máy ảo cho nhẹ máy: <code>multipass stop ubuntu-cua-toi</code>; mở lại: <code>multipass shell ubuntu-cua-toi</code>.</p></div>
+    <div class="card rise" style="--d:.6s"><h3>🔜 Tuần sau: Bài 04</h3><p class="small"><b>Hệ thống thư mục &amp; làm việc với file</b>: tham quan các “phòng” của Linux, đi lại bằng <code>cd</code>, tạo, chép, đổi tên, xoá file, và “truy tìm kho báu”.</p></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai03-lab';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+
+/* ---------- IP người dạy: tự thay __IP__ trong lệnh ---------- */
+$$('.cmd span').forEach(s => { if (s.textContent.includes('__IP__')) s.dataset.tpl = s.textContent; });
+function applyIP(ip){
+  const v = (ip || '').trim();
+  $$('.ipbox').forEach(b => { if (b.value !== v) b.value = v; b.classList.toggle('empty', !v); });
+  $$('.cmd span[data-tpl]').forEach(s => { s.textContent = s.dataset.tpl.replace(/__IP__/g, v || 'IP-NGUOI-DAY'); });
+  store.set('devops-teacher-ip', v);
+}
+$$('.ipbox').forEach(b => b.addEventListener('input', () => applyIP(b.value)));
+applyIP(store.get('devops-teacher-ip', ''));
+
+/* ---------- Hoạt hình ---------- */
+players.kernel = async (P) => {
+  P.plan(5);
+  await P.step('① Dưới cùng là <b>phần cứng</b>: tự nó không biết làm gì');
+  P.show(1); await P.wait(500);
+  await P.step('② <b>Nhân Linux</b> điều khiển phần cứng: cấp RAM, đọc ổ đĩa, gửi gói tin');
+  P.show(2); P.hl('#kKernel', 'good'); await P.wait(500);
+  await P.step('③ Ứng dụng không chạm phần cứng, mà <b>nhờ nhân làm giúp</b>');
+  P.show(3); await P.wait(500);
+  await P.step('④ Nhiều “hãng” đóng gói nhân + phần mềm thành <b>bản phân phối</b>');
+  P.show(4); await P.wait(800);
+  await P.step('⑤ Tháng này ta dùng <b>Ubuntu</b>: phổ biến nhất, nhiều tài liệu nhất');
+  P.hl('#dUbuntu', 'good');
+  P.done('Linux = nhân + bản phân phối. Ta học <b>Ubuntu</b>.');
+};
+
+players.ways = async (P) => {
+  P.plan(3);
+  await P.step('① <b>Máy ảo</b>: một máy tính giả lập chạy bên trong máy thật');
+  P.show(1); P.hl('#wVM'); await P.wait(600);
+  await P.step('② <b>Cài thẳng</b>: máy chạy Linux luôn, không cần máy ảo');
+  P.hl('#wVM', false); P.show(2); P.hl('#wWSL'); await P.wait(600);
+  await P.step('③ <b>Server trên cloud</b>: ở xa, điều khiển qua mạng bằng <b>SSH</b>');
+  P.hl('#wWSL', false); P.show(3);
+  await P.move('#wChip', '#wA', '#wB', { dur:1800 });
+  P.hl('#wCloud', 'good');
+  P.done('Tháng này: Mac dùng <b>máy ảo Multipass</b>.');
+};
+
+players.install = async (P) => {
+  P.plan(6);
+  const cap = ['', '① <b>Tải bản cài</b> Ubuntu (file ISO, như “đĩa cài đặt”)', '② <b>Tạo máy ảo</b>: cấp cho nó CPU, RAM, ổ đĩa', '③ <b>Khởi động &amp; cài</b>: chép Linux vào ổ đĩa ảo', '④ <b>Tạo user</b>: tên đăng nhập và mật khẩu của bạn', '⑤ <b>Đăng nhập</b> lần đầu: thấy dấu nhắc lệnh là xong!'];
+  for (let i = 1; i <= 5; i++){
+    await P.step(cap[i]);
+    if (i === 1) await P.move('#iChip', '#i1', '#i1', { dur:10, dy:-62, text:'💿 Ubuntu 24.04', cls:'chip' });
+    else { P.hl('#i' + (i - 1), 'good'); await P.move('#iChip', '#i' + (i - 1), '#i' + i, { dur:1300, dy:-62 }); }
+    P.hl('#i' + i); P.show(i);
+    await P.wait(400);
+  }
+  P.hl('#i5', 'good');
+  await P.step('⑥ Với <b>Multipass</b>: một lệnh tự làm cả 5 bước');
+  P.show(6);
+  P.done('Cài tay hay cài tự động thì cũng đủ 5 bước này.');
+};
+
+players.prompt = async (P) => {
+  P.plan(5);
+  const t = { u:$('#pU'), at:$('#pAt'), dir:$('#pDir'), sym:$('#pSym') };
+  t.u.textContent = 'hocvien'; t.dir.textContent = ':~'; t.sym.textContent = '$';
+  Object.values(t).forEach(e => { e.style.color = ''; e.classList.remove('hl'); });
+  const go = async (k, el, color, h) => {
+    await P.step(h);
+    Object.values(t).forEach(e => e.classList.remove('hl'));
+    el.classList.add('hl'); el.style.color = color; P.show(k);
+    await P.wait(400);
+  };
+  await go(1, t.u, 'var(--orange)', '① Phần đầu: <b>bạn là ai</b> (tên user)');
+  await go(2, t.at, 'var(--cyan)', '② Sau dấu @: <b>bạn đang ở máy nào</b>');
+  await go(3, t.dir, 'var(--green)', '③ Sau dấu hai chấm: <b>thư mục đang đứng</b> (~ = nhà của bạn)');
+  await go(4, t.sym, 'var(--purple)', '④ Ký tự cuối: <b>$</b> là user thường');
+  await P.step('⑤ Chuyển sang <b>root</b> ở thư mục /etc: dấu nhắc đổi thành <b>#</b>');
+  Object.values(t).forEach(e => e.classList.remove('hl'));
+  t.u.textContent = 'root'; t.dir.textContent = ':/etc'; t.sym.textContent = '#'; t.sym.style.color = 'var(--red)';
+  t.u.classList.add('hl'); t.sym.classList.add('hl'); P.show(5);
+  P.done('Nhìn dấu nhắc là biết: <b>ai · máy nào · ở đâu · quyền gì</b>.');
+};
+
+players.cmdparts = async (P) => {
+  P.plan(5);
+  const parts = [['#cCmd', 'var(--orange)', '① <b>Lệnh</b>: muốn làm gì? (ls = liệt kê)'], ['#cOpt', 'var(--cyan)', '② <b>Tuỳ chọn</b>: làm thế nào? (-l = hiện chi tiết)'], ['#cArg', 'var(--green)', '③ <b>Đối số</b>: làm với cái gì? (/etc)']];
+  $$('#cCmd,#cOpt,#cArg').forEach(e => { e.style.color = ''; e.classList.remove('hl'); });
+  for (let i = 0; i < 3; i++){
+    await P.step(parts[i][2]);
+    $$('#cCmd,#cOpt,#cArg').forEach(e => e.classList.remove('hl'));
+    const el = $(parts[i][0]); el.classList.add('hl'); el.style.color = parts[i][1]; P.show(i + 1);
+    await P.wait(400);
+  }
+  await P.step('④ Nhấn <b>Enter</b>: máy chạy lệnh và in kết quả');
+  $$('#cCmd,#cOpt,#cArg').forEach(e => e.classList.remove('hl')); P.show(4); await P.wait(400);
+  await P.step('⑤ Cùng cấu trúc đó với lệnh khác: <b>cp</b> sao chép');
+  P.show(5);
+  P.done('Ba phần, cách nhau bằng <b>dấu cách</b>, viết <b>chữ thường</b>.');
+};
+
+players.ssh = async (P) => {
+  P.plan(5);
+  const term = $('#sTerm');
+  const L = '<span class="g"><span style="color:#2ecc9a;font-weight:700">➜</span>&nbsp; <span style="color:#38d5f0;font-weight:700">~</span></span> ';
+  const R = '<span class="k">hocvien@server-lop</span>:~$ ';
+  let buf = L;
+  const out = s => { buf += s; term.innerHTML = buf; };
+  term.innerHTML = buf;
+  await P.step('① Gõ <code>ssh hocvien@IP</code>: máy bạn gọi tới <b>port 22</b> của server');
+  out('ssh hocvien@192.168.1.15\n');
+  P.hl('#sA');
+  await P.move('#sChip', '#sA', '#sB', { dur:1500, dy:-58, text:'🔑 xin kết nối :22', cls:'chip c' });
+  P.hl('#sB');
+  await P.step('② Lần đầu: server đưa <b>dấu vân tay</b> (fingerprint) để bạn xác nhận');
+  await P.move('#sChip', '#sB', '#sA', { dur:1500, dy:-58, text:'🪪 fingerprint', cls:'chip' });
+  out('<span class="c">The authenticity of host \'192.168.1.15\' can\'t be established.\nED25519 key fingerprint is SHA256:k3Yp…\nAre you sure you want to continue connecting (yes/no)?</span> yes\n');
+  await P.step('③ Gõ <b>mật khẩu</b>: màn hình <b>không hiện gì</b>, kể cả dấu *');
+  out('hocvien@192.168.1.15\'s password: <span class="c">(gõ mà không thấy chữ: bình thường!)</span>\n');
+  await P.move('#sChip', '#sA', '#sB', { dur:1500, dy:-58, text:'🔒 mật khẩu', cls:'chip' });
+  await P.step('④ Vào được! Dấu nhắc đổi thành <b>tên máy server</b>');
+  await P.move('#sChip', '#sB', '#sA', { dur:1500, dy:-58, text:'✅ chào mừng', cls:'chip g' });
+  P.hl('#sB', 'good');
+  out('<span class="c">Welcome to Ubuntu 24.04 LTS</span>\n' + R + 'hostname\nserver-lop\n' + R);
+  await P.step('⑤ Gõ <code>exit</code>: ngắt kết nối, quay về máy mình');
+  out('exit\n<span class="c">logout\nConnection to 192.168.1.15 closed.</span>\n' + L);
+  P.hl('#sB', false); P.hide('#sChip'); P.show(5);
+  P.done('Lệnh gõ ở máy bạn, nhưng <b>chạy trên máy server</b>.');
+};
+
+
+/* ================= PHẦN THỰC HÀNH (trắc nghiệm + LAB) ================= */
+
+
+/* ---------- Tiến độ theo phần ---------- */
+function refreshProg(){
+  $$('.prog').forEach(el => { el.textContent = $$('.step').filter(s => s.dataset.id.startsWith(el.dataset.pre) && labDone[s.dataset.id]).length; });
+}
+$$('.step input[type=checkbox]').forEach(cb => cb.addEventListener('change', refreshProg));
+refreshProg();
+
+/* ---------- Trắc nghiệm ---------- */
+makeQuiz($('#quiz1'), [
+  { q:'<b>Ubuntu</b> là gì?', o:['Một bản phân phối Linux (nhân Linux + bộ phần mềm đóng gói sẵn)','Một phần mềm diệt virus','Tên khác của Windows','Một ngôn ngữ lập trình'], a:0, e:'Ubuntu, Debian, Red Hat, Alpine… là các “hãng xe” khác nhau dùng chung “động cơ” Linux.' },
+  { q:'<b>Máy ảo</b> là gì?', o:['Một ổ cứng gắn ngoài','Một máy tính bị hỏng','Một máy tính giả lập chạy bên trong máy thật, mượn CPU/RAM/ổ đĩa của máy thật','Một máy tính trên mặt trăng'], a:2, e:'Máy ảo như phòng dựng bằng vách ngăn: hỏng thì dỡ đi dựng lại, máy thật không bị ảnh hưởng.' },
+  { q:'Trên Mac, lệnh nào tạo một máy Ubuntu ảo?', o:['multipass shell','multipass launch --name ubuntu-cua-toi','sudo reboot','ping ubuntu'], a:1, e:'multipass launch tạo máy mới (đặt tên bằng --name). multipass shell là để vào máy đã có.' },
+  { q:'Thứ tự đúng các bước cài một máy Linux?', o:['Tạo user → tải bản cài → tắt máy','Cài → tải bản cài → tạo máy ảo','Đăng nhập → tạo user → cài','Tải bản cài → tạo máy ảo → khởi động &amp; cài → tạo user → đăng nhập'], a:3, e:'Multipass làm tự động cả 5 bước này chỉ bằng lệnh multipass launch.' }
+]);
+
+makeQuiz($('#quiz2'), [
+  { q:'Dấu nhắc <code>lan@ketoan-pc:~$</code>. User đang đăng nhập là ai?', o:['~','ketoan-pc','lan','root'], a:2, e:'Phần trước dấu @ là tên user. Sau @ là tên máy.' },
+  { q:'Dấu nhắc kết thúc bằng <code>#</code> (vd <code>root@server:/etc#</code>) nghĩa là gì?', o:['Đang là root: toàn quyền, phải gõ thật cẩn thận','Mất kết nối','Bàn phím bị lỗi','Đang ở chế độ ghi chú'], a:0, e:'$ = user thường, # = root. Thấy # thì kiểm tra kỹ trước khi Enter.' },
+  { q:'Vì sao lệnh <code>ls-l</code> báo <code>command not found</code>?', o:['Phải là root mới chạy được','Do mất mạng','Máy chưa cài ls','Thiếu dấu cách giữa lệnh và tuỳ chọn'], a:3, e:'Không có dấu cách, máy hiểu “ls-l” là tên một lệnh, mà lệnh đó không tồn tại.' },
+  { q:'Lệnh <code>ping 8.8.8.8</code> chạy mãi không dừng. Làm sao để dừng?', o:['Tắt máy','Bấm Ctrl+C','Gõ stop','Đợi 1 tiếng'], a:1, e:'Ctrl+C gửi tín hiệu dừng tới lệnh đang chạy. Đây là phím dùng nhiều nhất.' }
+]);
+
+makeQuiz($('#quiz3'), [
+  { q:'<b>SSH</b> dùng để làm gì?', o:['Gửi email','Điều khiển một máy khác từ xa bằng dòng lệnh, qua kết nối được mã hoá','Tải phim','Cài Windows'], a:1, e:'SSH = Secure Shell: mở một phiên dòng lệnh trên máy ở xa, dữ liệu được mã hoá.' },
+  { q:'Lần đầu SSH vào một máy, bạn bị hỏi <code>Are you sure you want to continue connecting (yes/no)?</code>. Câu hỏi này để làm gì?', o:['Không có ý nghĩa gì','Hỏi có muốn trả phí không','Xác nhận “dấu vân tay” của máy đích, để chắc chắn đúng máy bạn muốn vào','Hỏi có muốn tắt máy không'], a:2, e:'Máy bạn ghi nhớ dấu vân tay; lần sau nếu khác đi (có thể bị giả mạo) SSH sẽ cảnh báo.' },
+  { q:'Gõ mật khẩu SSH mà màn hình <b>không hiện chữ hay dấu *</b>. Chuyện gì xảy ra?', o:['Bình thường: đó là cách bảo mật, cứ gõ rồi Enter','SSH bị lỗi, phải cài lại','Phải gõ bằng chuột','Bàn phím hỏng'], a:0, e:'Linux không hiện cả số ký tự của mật khẩu để người đứng cạnh không đoán được độ dài.' },
+  { q:'Muốn thoát khỏi máy đang SSH vào, quay về máy mình, gõ?', o:['Ctrl+Z','shutdown','quit()','exit'], a:3, e:'exit đóng phiên làm việc. Tuyệt đối không gõ shutdown trên máy người khác!' }
+]);
+
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

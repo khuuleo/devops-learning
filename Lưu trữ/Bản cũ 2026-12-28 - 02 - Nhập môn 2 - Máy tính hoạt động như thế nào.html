@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Máy tính hoạt động như thế nào?</title>
+<style>
+:root{--bg:#EDEDF1;--surface:#fff;--ink:#15161C;--ink2:#3A3D4A;--muted:#63667A;--line:#D3D4DE;--cpu:#C4470F;--ram:#2F4BE0;--disk:#17805F;--gpu:#8C52A8;--on:#fff;--cpuw:#FBE5DB;--ramw:#E4E8FD;--diskw:#DCF0E8;--gpuw:#EFE3F5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F16;--surface:#191B27;--ink:#EDEEF4;--ink2:#C3C6D4;--muted:#9094A8;--line:#2A2D3E;--cpu:#FF8A5C;--ram:#7B8DFF;--disk:#4ECFA2;--gpu:#C08FDA;--on:#0E0F16;--cpuw:#33201A;--ramw:#1E2447;--diskw:#0F2A24;--gpuw:#2A1E33}}
+:root[data-theme="dark"]{--bg:#0E0F16;--surface:#191B27;--ink:#EDEEF4;--ink2:#C3C6D4;--muted:#9094A8;--line:#2A2D3E;--cpu:#FF8A5C;--ram:#7B8DFF;--disk:#4ECFA2;--gpu:#C08FDA;--on:#0E0F16;--cpuw:#33201A;--ramw:#1E2447;--diskw:#0F2A24;--gpuw:#2A1E33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;display:flex}
+.slide{display:none;flex:1;overflow-y:auto;padding:28px 22px 12px}
+.slide.on{display:block}
+.in{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.slide.on .rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0}.lede{font-size:clamp(16px,2vw,19px);color:var(--ink2);max-width:60ch}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;border-top:4px solid var(--c,var(--line))}
+.card .ic{font-size:34px;display:block;margin-bottom:6px}
+.card p{color:var(--ink2);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--c);color:var(--on)}
+.eg{margin-top:10px;font-size:14px;color:var(--muted)}
+button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 14px}
+button:hover{border-color:var(--ink2)}button:focus-visible{outline:2px solid var(--ram);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+/* ram demo */
+.cells{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.cells i{height:26px;border-radius:3px;background:var(--line);transition:background .25s,transform .25s}
+.cells i.f{background:var(--ram);transform:scaleY(1.1)}.cells.full i.f{background:var(--cpu)}
+.chip{width:64px;height:64px;border-radius:10px;background:var(--cpu);display:grid;place-items:center;font-size:28px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 10px var(--cpuw)}}
+/* flow dot */
+.mv{position:relative;height:60px}
+.mv .b{position:absolute;top:8px;width:84px;text-align:center;font-weight:700;font-size:13px;padding:10px 0;border-radius:8px;color:var(--on)}
+.mv .d{position:absolute;top:22px;left:90px;width:16px;height:16px;border-radius:50%;background:var(--ink);animation:mv 2.4s ease-in-out infinite}
+@keyframes mv{0%{left:90px;opacity:0}15%{opacity:1}80%{opacity:1}100%{left:calc(100% - 190px);opacity:0}}
+/* gpu */
+.dots{display:grid;gap:4px}
+.dots i{aspect-ratio:1;border-radius:3px;background:var(--c);animation:tw 1.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{0%,100%{opacity:.18}50%{opacity:1}}
+.fan{animation:spin 1s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bolt{animation:flash 1.1s steps(2) infinite}@keyframes flash{50%{opacity:.35}}
+/* flow */
+.stations{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.st{flex:1;min-width:120px;text-align:center;padding:14px 8px;border:2px solid var(--line);border-radius:10px;background:var(--surface);transition:all .3s;opacity:.55}
+.st .ic{font-size:30px;display:block}.st b{font-size:14px}
+.st.act{opacity:1;border-color:var(--c);background:var(--cw);transform:translateY(-6px)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .6s}
+.cap{min-height:48px;font-size:17px}
+.q button{display:block;width:100%;text-align:left;margin-top:8px}
+.q button.ok{background:var(--diskw);border-color:var(--disk)}.q button.no{background:var(--cpuw);border-color:var(--cpu)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.dotsnav{display:flex;gap:7px}.dotsnav b{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}.dotsnav b.on{background:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<section class="slide on"><div class="in" style="min-height:70vh;justify-content:center">
+<div class="eyebrow rise" style="--i:0">Dành cho người mới</div>
+<h1 class="rise" style="--i:1">Máy tính hoạt động<br>như thế nào?</h1>
+<p class="lede rise" style="--i:2">Không cần biết gì về IT. Mình sẽ coi chiếc máy tính như một nhà bếp, rồi gặp từng “nhân viên” bên trong.</p>
+<div class="row rise" style="--i:3;font-size:44px"><span>🧑‍🍳</span><span>🍽️</span><span>🗄️</span><span>🎨</span><span>🔌</span></div>
+<div class="rise" style="--i:4"><button class="pri" data-go="1">Bắt đầu →</button></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Toàn cảnh</div>
+<h2 class="rise" style="--i:1">Máy tính giống một nhà bếp</h2>
+<div class="grid">
+<div class="card rise" style="--i:2;--c:var(--cpu)"><span class="ic">🧑‍🍳</span><h3>CPU = Đầu bếp</h3><p>Đọc công thức, nấu từng bước.</p></div>
+<div class="card rise" style="--i:3;--c:var(--ram)"><span class="ic">🍽️</span><h3>RAM = Mặt bàn bếp</h3><p>Nơi để nguyên liệu đang dùng.</p></div>
+<div class="card rise" style="--i:4;--c:var(--disk)"><span class="ic">🗄️</span><h3>Ổ lưu trữ = Tủ kho</h3><p>Cất mọi thứ lâu dài.</p></div>
+<div class="card rise" style="--i:5;--c:var(--gpu)"><span class="ic">🎨</span><h3>GPU = Phụ bếp bày món</h3><p>Chuyên làm cho món ăn đẹp mắt.</p></div>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">CPU và RAM</div>
+<h2 class="rise" style="--i:1">Bộ não và mặt bàn làm việc</h2>
+<div class="grid">
+<div class="card rise" style="--i:2;--c:var(--cpu)"><span class="tag">CPU</span><p style="margin-top:8px">Làm mọi phép tính, hàng tỷ lần mỗi giây.</p><p class="eg">Ví dụ: tính điểm khi bạn chơi game.</p></div>
+<div class="card rise" style="--i:3;--c:var(--ram)"><span class="tag">RAM</span><p style="margin-top:8px">Trí nhớ tạm, rất nhanh, nhưng mất hết khi tắt máy.</p><p class="eg">Ví dụ: các tab đang mở.</p></div>
+</div>
+<div class="panel rise" style="--i:4">
+<div class="row"><div class="chip">🧠</div><b>Thử đi: bạn mở bao nhiêu tab?</b></div>
+<div class="row" id="tabs"><button data-n="2">1 tab</button><button data-n="8">5 tab</button><button data-n="16">20 tab</button></div>
+<div class="cells" id="ram"></div>
+<p id="ramtxt" class="lede">Bấm một nút để xem mặt bàn RAM đầy lên thế nào.</p>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Ổ lưu trữ và GPU</div>
+<h2 class="rise" style="--i:1">Tủ kho và họa sĩ</h2>
+<div class="panel rise" style="--i:2">
+<div class="row"><span class="tag" style="--c:var(--disk)">Ổ lưu trữ</span><span class="lede" style="font-size:15px">Cất ảnh, phim, ứng dụng, kể cả khi tắt máy.</span></div>
+<div class="mv"><div class="b" style="left:0;background:var(--disk)">🗄️ Ổ lưu trữ</div><div class="d"></div><div class="b" style="right:0;background:var(--ram)">🍽️ RAM</div></div>
+<p class="eg" style="margin:0">Mở một tấm ảnh = chép nó từ tủ kho ra mặt bàn.</p>
+</div>
+<div class="panel rise" style="--i:3">
+<div class="row"><span class="tag" style="--c:var(--gpu)">GPU</span><span class="lede" style="font-size:15px">Vẽ hình ảnh. Nhiều người làm việc đơn giản cùng lúc.</span></div>
+<div class="grid" style="grid-template-columns:1fr 2fr;gap:18px">
+<div><b style="font-size:13px">CPU: ít người, làm việc khó</b><div class="dots" id="cd" style="grid-template-columns:repeat(2,1fr);--c:var(--cpu);margin-top:8px;max-width:90px"></div></div>
+<div><b style="font-size:13px">GPU: rất nhiều người, mỗi người một điểm ảnh</b><div class="dots" id="gd" style="grid-template-columns:repeat(18,1fr);--c:var(--gpu);margin-top:8px"></div></div>
+</div></div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Những bộ phận thầm lặng</div>
+<h2 class="rise" style="--i:1">Không có chúng, máy không chạy</h2>
+<div class="grid">
+<div class="card rise" style="--i:2"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Mạch điện"><g fill="none" stroke="var(--ram)" stroke-width="3" stroke-dasharray="6 6"><path d="M6 12h30v20h22M6 32h16v22h36M30 6v20"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1s" repeatCount="indefinite"/></path></g></svg><h3>Bo mạch chủ</h3><p>Tấm mạch lớn gắn mọi linh kiện và truyền dữ liệu giữa chúng, như sàn bếp và lối đi.</p></div>
+<div class="card rise" style="--i:3"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Tia điện"><path class="bolt" d="M36 4 14 36h16l-4 24 24-34H34z" fill="var(--cpu)"/></svg><h3>Nguồn điện</h3><p>Đổi điện ổ cắm thành điện phù hợp cho từng linh kiện, như gas cho căn bếp.</p></div>
+<div class="card rise" style="--i:4"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Quạt"><g class="fan" fill="var(--disk)"><path d="M32 32C26 14 38 8 38 20zM32 32C50 26 56 38 44 38zM32 32C38 50 26 56 26 44zM32 32C14 38 8 26 20 26z"/></g></svg><h3>Tản nhiệt</h3><p>Quạt giữ máy mát. Quá nóng thì máy chạy chậm hoặc hỏng.</p></div>
+</div></div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Ghép lại với nhau</div>
+<h2 class="rise" style="--i:1">Bạn bấm mở game, chuyện gì xảy ra?</h2>
+<div class="stations rise" style="--i:2" id="st">
+<div class="st" style="--c:var(--disk);--cw:var(--diskw)"><span class="ic">🗄️</span><b>Ổ lưu trữ</b></div>
+<div class="st" style="--c:var(--ram);--cw:var(--ramw)"><span class="ic">🍽️</span><b>RAM</b></div>
+<div class="st" style="--c:var(--cpu);--cw:var(--cpuw)"><span class="ic">🧑‍🍳</span><b>CPU</b></div>
+<div class="st" style="--c:var(--gpu);--cw:var(--gpuw)"><span class="ic">🎨</span><b>GPU</b></div>
+<div class="st" style="--c:var(--ink2);--cw:var(--surface)"><span class="ic">🖥️</span><b>Màn hình</b></div>
+</div>
+<div class="bar rise" style="--i:3"><i id="pg"></i></div>
+<p class="cap rise" style="--i:3" id="cap">Bấm nút để xem từng bước.</p>
+<div class="rise" style="--i:4"><button class="pri" id="run">▶ Chạy thử</button></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="eyebrow rise">Thử sức</div>
+<h2 class="rise" style="--i:1">Bạn đoán được bộ phận nào?</h2>
+<div class="grid" id="quiz"></div>
+</div></section>
+
+</div>
+<div class="nav"><button id="prev">← Trước</button><div class="dotsnav" id="dn"></div><button id="next" class="pri">Sau →</button></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),n=0,dn=document.getElementById('dn');
+S.forEach(function(_,i){var b=document.createElement('b');b.onclick=function(){go(i)};dn.appendChild(b)});
+function go(i){n=Math.max(0,Math.min(S.length-1,i));S.forEach(function(s,k){s.classList.toggle('on',k===n);dn.children[k].classList.toggle('on',k===n)});S[n].scrollTop=0}
+document.getElementById('prev').onclick=function(){go(n-1)};
+document.getElementById('next').onclick=function(){go(n+1)};
+document.querySelector('[data-go]').onclick=function(){go(1)};
+document.onkeydown=function(e){if(e.key==='ArrowRight'||e.key===' ')go(n+1);if(e.key==='ArrowLeft')go(n-1)};
+var x0=null;document.ontouchstart=function(e){x0=e.touches[0].clientX};
+document.ontouchend=function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>70)go(n+(d<0?1:-1));x0=null};
+go(0);
+/* RAM demo */
+var ram=document.getElementById('ram'),i;
+for(i=0;i<16;i++)ram.appendChild(document.createElement('i'));
+var msg={2:'Mặt bàn còn trống nhiều: máy chạy mượt.',8:'Bàn hơi đầy nhưng vẫn ổn.',16:'Bàn kín chỗ! Máy phải dọn bớt, nên bắt đầu ì ạch.'};
+document.getElementById('tabs').onclick=function(e){var v=+e.target.getAttribute('data-n');if(!v)return;
+[].forEach.call(ram.children,function(c,k){c.className=k<v?'f':''});ram.className='cells'+(v===16?' full':'');
+document.getElementById('ramtxt').textContent=msg[v]};
+/* GPU dots */
+function dots(id,c,max){var el=document.getElementById(id);for(var k=0;k<c;k++){var d=document.createElement('i');d.style.setProperty('--d',(Math.random()*max).toFixed(2)+'s');el.appendChild(d)}}
+dots('cd',4,1.4);dots('gd',72,1.4);
+/* flow */
+var caps=['Bạn bấm vào game. Ổ lưu trữ lấy dữ liệu game ra.','Dữ liệu được chép sang RAM, để sẵn trên mặt bàn.','CPU đọc lệnh và tính toán luật chơi.','GPU vẽ từng khung hình.','Hình ảnh hiện lên màn hình. Xong, và tất cả diễn ra trong chớp mắt!'];
+var st=document.querySelectorAll('#st .st'),pg=document.getElementById('pg'),cap=document.getElementById('cap'),tm=[];
+document.getElementById('run').onclick=function(){tm.forEach(clearTimeout);tm=[];
+st.forEach(function(s){s.classList.remove('act')});pg.style.width='0';
+caps.forEach(function(t,k){tm.push(setTimeout(function(){st.forEach(function(s,j){s.classList.toggle('act',j===k)});pg.style.width=((k+1)*20)+'%';cap.textContent=t},k*1500))})};
+/* quiz */
+var Q=[['Mở rất nhiều tab, máy bắt đầu ì ạch. Nghi ngờ bộ phận nào?',['CPU','RAM','Nguồn'],1,'RAM đầy nên máy phải xoay xở.'],
+['Bạn chơi game 3D, hình giật. Ai chịu trách nhiệm vẽ hình?',['GPU','Ổ lưu trữ','Tản nhiệt'],0,'GPU chuyên vẽ hình ảnh.'],
+['Tắt máy rồi, ảnh gia đình vẫn còn. Nằm ở đâu?',['RAM','Ổ lưu trữ','CPU'],1,'Chỉ ổ lưu trữ giữ dữ liệu khi tắt máy.']];
+var qz=document.getElementById('quiz');
+Q.forEach(function(q){var c=document.createElement('div');c.className='card q';c.innerHTML='<h3>'+q[0]+'</h3>';
+q[1].forEach(function(o,k){var b=document.createElement('button');b.textContent=o;b.onclick=function(){
+[].forEach.call(c.querySelectorAll('button'),function(x){x.className=''});b.className=k===q[2]?'ok':'no';
+var r=c.querySelector('.eg');if(!r){r=document.createElement('p');r.className='eg';c.appendChild(r)}
+r.textContent=(k===q[2]?'Đúng rồi! ':'Chưa đúng. ')+q[3]};c.appendChild(b)});qz.appendChild(c)});
+})();
+</script>
+</body>
+</html>

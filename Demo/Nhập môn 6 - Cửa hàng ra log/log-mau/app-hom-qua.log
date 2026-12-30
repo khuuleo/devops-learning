@@ -1,0 +1,110 @@
+2026-12-27 08:05:37 INFO GET /san-pham/banh-mi 200 khach=lan
+2026-12-27 08:07:21 INFO GET /trang-chu 200 khach=tuan
+2026-12-27 08:14:18 INFO POST /thanh-toan 200 don=DH1010 khach=lan
+2026-12-27 08:20:55 WARN GET /san-pham/tra-sua 200 cham 5.4s khach=tuan
+2026-12-27 08:23:08 INFO GET /san-pham/ca-phe 200 khach=an
+2026-12-27 08:27:03 WARN GET /san-pham/banh-bao 200 cham 5.6s khach=tuan
+2026-12-27 08:33:43 INFO POST /gio-hang 200 them ca-phe khach=hoa
+2026-12-27 08:36:25 INFO GET /trang-chu 200 khach=minh
+2026-12-27 08:40:07 INFO GET /trang-chu 200 khach=minh
+2026-12-27 08:44:06 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-27 08:47:27 INFO GET /san-pham/banh-mi 200 khach=minh
+2026-12-27 08:50:47 INFO GET /san-pham/banh-bao 200 khach=minh
+2026-12-27 08:56:13 INFO POST /gio-hang 200 them tra-sua khach=tuan
+2026-12-27 09:02:32 INFO GET /trang-chu 200 khach=tuan
+2026-12-27 09:03:48 INFO POST /gio-hang 200 them banh-mi khach=hoa
+2026-12-27 09:07:11 INFO GET /san-pham/tra-sua 200 khach=an
+2026-12-27 09:12:59 INFO GET /san-pham/ca-phe 200 khach=lan
+2026-12-27 09:15:36 INFO GET /trang-chu 200 khach=lan
+2026-12-27 09:17:48 INFO GET /san-pham/banh-mi 200 khach=lan
+2026-12-27 09:24:10 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-27 09:31:00 INFO POST /thanh-toan 200 don=DH1011 khach=minh
+2026-12-27 09:34:11 INFO POST /thanh-toan 200 don=DH1012 khach=minh
+2026-12-27 09:39:44 INFO GET /trang-chu 200 khach=lan
+2026-12-27 09:43:41 INFO GET /san-pham/ca-phe 200 khach=an
+2026-12-27 09:50:39 INFO GET /san-pham/banh-mi 200 khach=minh
+2026-12-27 09:54:57 INFO GET /san-pham/banh-bao 200 khach=minh
+2026-12-27 10:01:17 INFO POST /gio-hang 200 them banh-bao khach=lan
+2026-12-27 10:07:51 INFO GET /san-pham/tra-sua 200 khach=an
+2026-12-27 10:14:24 INFO POST /thanh-toan 200 don=DH1013 khach=minh
+2026-12-27 10:14:51 WARN GET /san-pham/ca-phe 200 cham 3.4s khach=minh
+2026-12-27 10:15:45 WARN GET /san-pham/tra-sua 200 cham 3.5s khach=hoa
+2026-12-27 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan
+2026-12-27 10:17:14 WARN ngan-hang: Error ket noi, thu lai khach=tuan
+2026-12-27 10:18:01 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan
+2026-12-27 10:18:29 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-27 10:19:22 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan
+2026-12-27 10:19:56 INFO POST /thanh-toan 200 don=DH1014 khach=tuan
+2026-12-27 10:20:51 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh
+2026-12-27 10:21:50 INFO POST /thanh-toan 200 don=DH1015 khach=minh
+2026-12-27 10:22:44 ERROR POST /thanh-toan 500 thanh toan that bai khach=an
+2026-12-27 10:23:38 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan
+2026-12-27 10:24:00 WARN ngan-hang: Error ket noi, thu lai khach=an
+2026-12-27 10:24:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan
+2026-12-27 10:25:21 WARN GET /san-pham/banh-bao 200 cham 6.4s khach=tuan
+2026-12-27 10:25:56 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan
+2026-12-27 10:26:46 ERROR POST /thanh-toan 500 thanh toan that bai khach=an
+2026-12-27 10:27:07 WARN ngan-hang: Error ket noi, thu lai khach=hoa
+2026-12-27 10:27:29 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh
+2026-12-27 10:28:09 ERROR POST /thanh-toan 500 thanh toan that bai khach=hoa
+2026-12-27 10:29:06 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan
+2026-12-27 10:29:53 WARN ngan-hang: Error ket noi, thu lai khach=lan
+2026-12-27 10:30:52 INFO POST /thanh-toan 200 don=DH1016 khach=minh
+2026-12-27 10:31:46 INFO POST /thanh-toan 200 don=DH1017 khach=minh
+2026-12-27 10:32:45 ERROR POST /thanh-toan 500 thanh toan that bai khach=an
+2026-12-27 10:33:27 WARN ngan-hang: Error ket noi, thu lai khach=minh
+2026-12-27 10:33:59 WARN GET /san-pham/ca-phe 200 cham 4.3s khach=minh
+2026-12-27 10:34:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan
+2026-12-27 10:35:13 INFO GET /trang-chu 200 khach=an
+2026-12-27 10:41:34 INFO GET /trang-chu 200 khach=lan
+2026-12-27 10:48:23 INFO GET /trang-chu 200 khach=hoa
+2026-12-27 10:53:41 INFO POST /thanh-toan 200 don=DH1018 khach=hoa
+2026-12-27 10:58:47 INFO GET /trang-chu 200 khach=lan
+2026-12-27 11:04:29 INFO GET /trang-chu 200 khach=an
+2026-12-27 11:07:03 INFO GET /trang-chu 200 khach=lan
+2026-12-27 11:09:23 INFO POST /gio-hang 200 them banh-mi khach=hoa
+2026-12-27 11:11:31 INFO POST /thanh-toan 200 don=DH1019 khach=tuan
+2026-12-27 11:15:18 INFO GET /san-pham/banh-bao 200 khach=tuan
+2026-12-27 11:19:19 INFO POST /gio-hang 200 them ca-phe khach=tuan
+2026-12-27 11:20:25 INFO GET /trang-chu 200 khach=lan
+2026-12-27 11:25:17 INFO GET /san-pham/tra-sua 200 khach=hoa
+2026-12-27 11:27:56 INFO GET /trang-chu 200 khach=an
+2026-12-27 11:29:03 INFO POST /thanh-toan 200 don=DH1020 khach=hoa
+2026-12-27 11:36:03 INFO GET /san-pham/ca-phe 200 khach=tuan
+2026-12-27 11:39:57 WARN GET /san-pham/tra-sua 200 cham 4.6s khach=hoa
+2026-12-27 11:42:05 INFO POST /thanh-toan 200 don=DH1021 khach=hoa
+2026-12-27 11:44:37 INFO POST /thanh-toan 200 don=DH1022 khach=tuan
+2026-12-27 11:46:13 INFO GET /san-pham/tra-sua 200 khach=hoa
+2026-12-27 11:47:18 INFO GET /trang-chu 200 khach=hoa
+2026-12-27 11:53:59 INFO GET /trang-chu 200 khach=hoa
+2026-12-27 11:58:26 INFO GET /san-pham/ca-phe 200 khach=an
+2026-12-27 12:02:45 INFO POST /gio-hang 200 them banh-bao khach=an
+2026-12-27 12:09:44 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-27 12:10:55 INFO POST /thanh-toan 200 don=DH1023 khach=lan
+2026-12-27 12:14:06 INFO GET /san-pham/banh-bao 200 khach=tuan
+2026-12-27 12:16:46 INFO GET /trang-chu 200 khach=tuan
+2026-12-27 12:19:54 INFO POST /gio-hang 200 them tra-sua khach=hoa
+2026-12-27 12:25:14 INFO POST /gio-hang 200 them banh-mi khach=tuan
+2026-12-27 12:31:44 INFO GET /san-pham/banh-mi 200 khach=lan
+2026-12-27 12:34:05 ERROR GET /anh/logo.png 404 khong tim thay file
+2026-12-27 12:39:18 INFO GET /san-pham/banh-mi 200 khach=an
+2026-12-27 12:44:31 INFO GET /san-pham/tra-sua 200 khach=tuan
+2026-12-27 12:50:37 INFO GET /san-pham/tra-sua 200 khach=hoa
+2026-12-27 12:55:44 INFO POST /gio-hang 200 them tra-sua khach=hoa
+2026-12-27 12:59:15 INFO POST /thanh-toan 200 don=DH1024 khach=lan
+2026-12-27 13:05:14 INFO GET /san-pham/ca-phe 200 khach=lan
+2026-12-27 13:12:04 WARN GET /san-pham/banh-mi 200 cham 6.0s khach=tuan
+2026-12-27 13:18:01 INFO POST /thanh-toan 200 don=DH1025 khach=hoa
+2026-12-27 13:20:55 INFO GET /trang-chu 200 khach=tuan
+2026-12-27 13:23:59 WARN GET /san-pham/banh-mi 200 cham 6.2s khach=lan
+2026-12-27 13:27:04 INFO GET /trang-chu 200 khach=an
+2026-12-27 13:31:37 INFO GET /trang-chu 200 khach=tuan
+2026-12-27 13:33:03 INFO GET /trang-chu 200 khach=hoa
+2026-12-27 13:37:49 INFO GET /san-pham/banh-bao 200 khach=minh
+2026-12-27 13:41:03 INFO GET /san-pham/banh-bao 200 khach=an
+2026-12-27 13:46:34 INFO POST /thanh-toan 200 don=DH1026 khach=minh
+2026-12-27 13:49:36 INFO GET /san-pham/banh-mi 200 khach=tuan
+2026-12-27 13:53:14 INFO GET /trang-chu 200 khach=an
+2026-12-27 13:59:26 INFO POST /gio-hang 200 them ca-phe khach=an
+2026-12-27 14:02:28 INFO GET /san-pham/ca-phe 200 khach=minh
+2026-12-27 14:09:02 INFO POST /gio-hang 200 them banh-mi khach=minh

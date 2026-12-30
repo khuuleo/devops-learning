@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Nhập môn 6 — Terminal nâng cao | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.analogy::before{content:"💡 Liên tưởng: "}
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:5px 0}
+/* chat */
+.chatbox{background:#050816;border:1px solid var(--line);border-radius:16px;padding:14px 16px;height:420px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;opacity:0;transform:translateY(8px);animation:bIn .5s forwards}
+.bub.me{align-self:flex-end;background:#1d3a7a;border:1px solid #4f8cff77;font-family:var(--mono)}
+.bub.pc{align-self:flex-start;background:#18223f;border:1px solid var(--line);font-family:var(--mono);white-space:pre-wrap}
+.bub.err{border-color:var(--red);color:#ffc2c2}
+.bub .who{display:block;font-family:var(--font);font-size:12px;color:var(--muted);margin-bottom:2px}
+@keyframes bIn{to{opacity:1;transform:none}}
+/* prompt */
+.pr-big{font-family:var(--mono);font-size:40px;text-align:center;margin:26px 0 6px;letter-spacing:.01em}
+.pr-big .pp{border-radius:8px;padding:0 4px;transition:.5s}
+.pr-big .pp.on{background:#ffb54733;outline:2px solid var(--orange)}
+.cur{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* parts */
+.cp-big{font-family:var(--mono);font-size:46px;text-align:center;margin:30px 0 70px;font-weight:700}
+.cpx{position:relative;display:inline-block}
+.glb{position:absolute;left:50%;top:100%;margin-top:10px;transform:translateX(-50%);font-style:normal;font-family:var(--font);font-size:15px;font-weight:700;white-space:nowrap;line-height:1.3;text-align:center;color:#fff}
+.glb small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.glb.reveal{transform:translateX(-50%) translateY(10px)}.glb.reveal.shown{transform:translateX(-50%)}
+.cpx{border-radius:10px;padding:2px 10px;transition:.5s}
+.cpx.c1{background:#4f8cff33;outline:2px solid var(--blue);color:#9cc2ff}
+.cpx.c2{background:#ffb54730;outline:2px solid var(--orange);color:#ffd79a}
+.cpx.c3{background:#2ecc9a2a;outline:2px solid var(--green);color:#8ff0cc}
+.cp-lb{display:flex;justify-content:center;gap:60px;margin-top:12px;text-align:center;font-weight:700;font-size:16px}
+.cp-lb small{font-weight:400;color:var(--muted)}
+/* nav tree */
+.tw{position:absolute;left:0;top:0}.tw line{stroke:#3a4a80;stroke-width:3;stroke-dasharray:8 7}
+.tw line.reveal{opacity:0}.tw line.reveal.shown{opacity:1}
+.pin{font-size:30px;filter:drop-shadow(0 4px 8px #000)}
+.term{position:absolute;background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px;line-height:1.6;color:#e9edf8;overflow:auto}
+.term.static{position:relative}
+.term .l{opacity:0;animation:bIn .4s forwards;white-space:pre-wrap}
+.term .p{color:var(--green)}.term .e{color:#ff9c9c}.term .m{color:var(--muted)}.term .k{color:var(--orange);font-weight:700}
+.cmdrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cmdrow span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14.5px}
+/* simulator */
+.sim{background:#050816;border:1px solid var(--line);border-radius:14px;padding:12px 14px;height:470px;display:flex;flex-direction:column;font-family:var(--mono);font-size:14.5px}
+.sim-out{flex:1;overflow:auto;line-height:1.6;white-space:pre-wrap}
+.sim-out .p{color:var(--green)}.sim-out .e{color:#ff9c9c}.sim-out .m{color:var(--muted)}.sim-out .d{color:#9cc2ff;font-weight:700}
+.sim-in{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.sim-pr{color:var(--green);white-space:nowrap}
+#simIn{flex:1;background:transparent;border:0;outline:none;color:#fff;font-family:var(--mono);font-size:15px}
+.mis div{font-size:14.5px;padding:5px 8px;border-radius:8px;margin:3px 0;color:#cbd3ef}
+.mis div.ok{background:#2ecc9a22;color:#bdf3df}
+.mis div.ok::before{content:"✅ "}.mis div:not(.ok)::before{content:"⬜ "}
+/* keys */
+.keyc{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kbd.big{font-size:18px;padding:6px 12px;min-width:92px;text-align:center}
+.keyc small{color:var(--muted);font-size:13.5px}
+/* lỗi */
+.errt{margin-top:8px}.errt td{font-size:15px;padding:9px 12px;vertical-align:middle}
+.er{cursor:pointer}.er:hover{background:#ffffff08}
+.er .ea{display:none}.er.on .eh{display:none}.er.on .ea{display:inline;animation:bIn .5s forwards}
+.eh{color:var(--muted);font-style:italic}
+/* bảng lệnh */
+.ntab td,.ntab th{font-size:14.5px;padding:6px 10px}
+.ntab td:last-child{color:var(--muted)}
+/* luyện tập */
+.prac-top{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.prac-top .muted{flex:1;font-size:15px}
+.prac-score{font-size:18px;white-space:nowrap}.prac-score b{color:var(--green);font-size:22px}
+.prac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:230px}
+.pq .qn{font-size:13px;color:var(--cyan);font-weight:700}
+.pq .qt{font-size:14.5px;line-height:1.45}
+.pq .ops{display:flex;flex-wrap:wrap;gap:6px}
+.pq .ops .btn{padding:5px 10px;font-size:13.5px}
+.btn.right{background:#2ecc9a33!important;border-color:var(--green)!important}
+.btn.wrong{background:#ff6b6b2a!important;border-color:var(--red)!important}
+.fbx{font-size:13px;line-height:1.45;color:#cfd6ef}
+.pq.ok{border-color:#2ecc9a88}.pq.no{border-color:#ff6b6b88}
+
+/* ---------- Buổi 2: vi ---------- */
+.vi-scr{background:#050816;border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:15px;height:250px;display:flex;flex-direction:column;overflow:hidden;outline:none}
+.vi-live{height:300px;cursor:text}
+.vi-live:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f033}
+.vi-buf{flex:1;padding:10px 14px;line-height:1.6;white-space:pre;overflow:hidden;color:#e9edf8}
+.vi-buf .tl{color:#4f6db8}
+.vi-buf .cur{background:var(--green);color:#050816}
+.vi-st{min-height:30px;padding:4px 14px;border-top:1px solid #1b2546;color:#cfd6ee;font-weight:700;white-space:pre}
+.vi-st.ins{color:var(--orange)}
+.vi-st.err{color:#ff9c9c}
+.vi-off{display:flex;align-items:center;justify-content:center;flex:1;color:var(--muted);font-family:var(--font);font-size:15px;text-align:center;padding:20px}
+
+.dpath{position:absolute;font-family:var(--mono);font-size:16px;background:#0b1129;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;color:#e9edf8;line-height:1.5}
+.dpath.abs{border-color:var(--green)}.dpath.abs b{color:var(--green)}
+.dpath.rel{border-color:var(--orange)}.dpath.rel b{color:var(--orange)}
+.dpath .m{color:var(--muted);font-family:var(--font);font-size:13.5px}
+
+/* ===== Nhập môn 6 ===== */
+.nkbook,.lsbook,.ghpaper,.dcfile,.lclines{position:absolute;background:#0b1129;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:13.5px}
+.nkhead{font-family:var(--font);font-weight:700;font-size:14.5px;padding:7px 12px;border-bottom:1px solid var(--line);background:#121a3a;display:flex;justify-content:space-between}
+.nkhead .m,.m{color:var(--muted);font-weight:400}
+.nklines{padding:6px 10px}
+.lg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.75;padding:0 6px;border-radius:6px;transition:background .4s,opacity .4s,outline .4s}
+.lg .lv{font-weight:700}
+.lg.INFO .lv{color:#8fd3ff}.lg.WARN .lv{color:var(--orange)}.lg.ERROR .lv{color:#ff8f8f}
+.lg.ERROR{background:#ff6b6b14}
+.lg.hl{background:#38d5f02a;outline:1px solid var(--cyan)}
+.lg.good{background:#2ecc9a2a;outline:1px solid var(--green)}
+.lg.bad{background:#ff6b6b33;outline:1px solid var(--red)}
+.lg.dim{opacity:.25}
+.lg.new{animation:bIn .5s forwards}
+.nkparts{margin:8px auto 0;text-align:center;font-family:var(--mono);font-size:19px}
+.nkparts .pp{display:inline-block;padding:3px 8px;border-radius:8px}
+.nkparts .p1{background:#4f8cff33;outline:2px solid var(--blue)}
+.nkparts .p2{background:#ff6b6b33;outline:2px solid var(--red)}
+.nkparts .p3{background:#ffb54730;outline:2px solid var(--orange)}
+.nkparts .p4{background:#2ecc9a2a;outline:2px solid var(--green)}
+.nkparts{display:flex;justify-content:center;gap:8px}.nkparts>div{display:flex;flex-direction:column;align-items:center;gap:6px}.nkparts b{font-family:var(--font);font-size:15px}
+.dcfile{padding:4px 6px}.dcfile .lg{font-size:11.5px;line-height:1.6}
+.dcfile .gap{color:var(--muted);text-align:center;font-family:var(--font);font-size:12.5px;line-height:1.7}
+.lclines{padding:6px 8px}.lclines .lg{font-size:12.5px}
+.lcleg{position:absolute;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.lsbook #lsList{padding:6px 12px}
+.lsbook .hi{display:flex;gap:12px;line-height:1.8;padding:0 6px;border-radius:6px;transition:.4s}
+.lsbook .hi .n{color:var(--muted);min-width:22px;text-align:right}
+.lsbook .hi.hl{background:#38d5f02a;outline:1px solid var(--cyan)}
+.lsbook .hi.good{background:#2ecc9a2a;outline:1px solid var(--green)}
+.ghpaper #ghBody{padding:8px 12px;line-height:1.7;white-space:pre-wrap;font-size:13px}
+.ghpaper.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.ghpaper.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33}
+.ghpaper.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33}
+.tree{background:#0b1129;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);white-space:pre;line-height:1.55;font-size:13.5px}
+.term.mini{font-size:12.5px;padding:6px 10px;line-height:1.5}
+.term .l .ERR,.sim-out .ERR{color:#ff8f8f;font-weight:700}
+.term .l .WRN,.sim-out .WRN{color:var(--orange);font-weight:700}
+.term .l .INF,.sim-out .INF{color:#8fd3ff}
+.sim-srch{font-size:13.5px;color:var(--orange);min-height:0}
+.sim-srch:not(:empty){padding:4px 0 2px}
+.simin{flex:1;background:transparent;border:0;outline:none;color:#fff;font-family:var(--mono);font-size:15px}
+.sim-out .hlw{background:#ffb54744;color:#fff;border-radius:3px}
+.lvl-INFO{color:#8fd3ff;font-weight:700}.lvl-WARN{color:var(--orange);font-weight:700}.lvl-ERROR{color:#ff8f8f;font-weight:700}
+.term .l.e .lvl-ERROR{color:#ffb3b3}
+#s1Out,#s2Out{font-size:13.5px}
+
+.ar{color:#2ecc9a;font-weight:700;font-size:1.1em}.ar.bad{color:#ff6b6b}.dr{color:#38d5f0;font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu: 'Hai buổi trước anh đã đi lại trong máy và làm việc với file. Hôm nay anh làm đúng việc DevOps làm mỗi ngày: trực ca, đọc nhật ký của một cửa hàng online.' Cả bài học trên máy Mac, máy Linux gõ y hệt. Hình ảnh cả bài: log = sổ nhật ký chung của kế toán, ghi mọi việc theo thời gian.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-orange">Nhập môn 6 · 2 buổi</span></div>
+  <div class="cover-title rise" style="--d:.15s">Terminal<br>nâng cao</div>
+  <div class="cover-sub rise" style="--d:.3s">Trực ca cho một cửa hàng online: đọc, theo dõi, lọc nhật ký, và gõ lệnh nhanh hơn</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 2 buổi × 90 phút</div><div class="card">📒 Một hình ảnh: sổ nhật ký</div><div class="card">🏪 Cửa hàng giả ghi log liên tục</div><div class="card">🧪 6 LAB trên máy bạn</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Ôn nhanh 5 phút: học viên tự mở Terminal, cd vào so-tay-devops, cat lenh.txt, vi lenh.txt rồi :q!. Hỏi: 'Ở công ty cũ, anh ghi sổ nhật ký chung thế nào?' (mỗi nghiệp vụ một dòng, theo thứ tự thời gian). App cũng y như vậy.">
+  <div class="kicker">Buổi 1 · Mở đầu</div>
+  <h2>Hôm nay bạn là <em>người trực ca</em></h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Nhập môn 5 đã có</h3><ul class="ul">
+      <li>🧭 <code>pwd</code> <code>ls</code> <code>cd</code> · đường dẫn <code>~</code> <code>..</code></li>
+      <li>📄 <code>cat</code> đọc file · <code>touch</code> <code>cp</code> <code>mv</code> <code>rm</code></li>
+      <li>✍️ <code>vi</code>: <span class="kbd">i</span> · <span class="kbd">Esc</span> · <code>:wq</code> · <code>:q!</code></li>
+      <li>⌨️ Tab · ↑ · <b>Ctrl+C</b> để dừng</li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>📒 Đọc một dòng <b>log</b> (nhật ký của app)</li>
+      <li>👀 Xem <b>đầu</b>, <b>cuối</b> file dài: <code>head</code> <code>tail</code></li>
+      <li>📺 <b>Theo dõi trực tiếp</b> log đang ghi: <code>tail -f</code></li>
+      <li>🔎 <b>Lọc</b> dòng có chữ cần tìm và <b>đếm</b>: <code>grep</code> <code>|</code> <code>wc -l</code></li>
+      <li>🔧 Sửa file cấu hình bằng <code>vi</code> và thấy log đổi theo</li></ul></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">Kế toán có <b>sổ nhật ký chung</b>: mỗi nghiệp vụ một dòng, theo thứ tự thời gian. App cũng có sổ như vậy, gọi là <b>log</b>. Có lỗi, DevOps mở sổ ra đọc đầu tiên.</div>
+</section>
+
+<section class="slide" data-anim="nhatky" data-notes="Mỗi bước dừng lại hỏi: 'Nếu là sổ kế toán, dòng này ghi gì?'. Nhấn mạnh 3 mức độ: INFO (bình thường), WARN (đáng để ý), ERROR (hỏng). Bước 4 đọc một dòng theo 4 phần từ trái sang phải. Bước 5: sổ quá dài, không ai đọc từng dòng: cần lệnh.">
+  <div class="kicker">Buổi 1 · Phần 1 · Log là gì</div>
+  <h2>Mỗi việc trong cửa hàng = <em>một dòng nhật ký</em></h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="node" id="nkShop" style="left:0;top:20px;width:230px;height:110px"><span class="ico">🏪</span>Cửa hàng online<span class="sub">Bánh mì Sang</span></div>
+    <div class="node" id="nkWho" style="left:0;top:170px;width:230px;height:110px"><span class="ico" id="nkIco">🧑</span><span id="nkAct">Khách hàng</span><span class="sub" id="nkSub">đang chờ…</span></div>
+    <div class="nkbook" id="nkBook" style="left:300px;top:0;width:860px;height:300px">
+      <div class="nkhead">📒 log/app.log <span class="m" id="nkCount">0 dòng</span></div>
+      <div class="nklines" id="nkLines"></div>
+    </div>
+    <div class="mover chip" id="nkChip">✍️</div>
+  </div>
+  <div class="nkparts reveal" data-step="4">
+    <div><span class="pp p1">2026-12-28 10:16:37</span><b>🕐 lúc nào</b></div><div><span class="pp p2">ERROR</span><b>🚦 mức độ</b></div><div><span class="pp p3">POST /thanh-toan</span><b>📌 việc gì</b></div><div><span class="pp p4">500 thanh toan that bai khach=lan</span><b>📝 kết quả, ai</b></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Phát file sinh-log.sh: bấm nút tải trên trang này, hoặc người dạy AirDrop từ thư mục Demo/Nhập môn 6. Giải thích: script này là một cửa hàng GIẢ. Nó chỉ tạo và ghi vào thư mục ~/cua-hang, không động tới file khác. Ctrl+C là đóng cửa hàng. Chưa cần đọc hiểu script.">
+  <div class="kicker">Buổi 1 · Chuẩn bị</div>
+  <h2>Mở một <em>cửa hàng giả</em> trên máy bạn</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px">
+    <div>
+      <div class="card rise" style="--d:.1s"><h3>📦 sinh-log.sh làm gì?</h3><ul class="ul small">
+        <li>Tạo thư mục <code>~/cua-hang</code>, có sẵn nhật ký <b>hôm qua</b> và <b>2 ngày cũ</b></li>
+        <li>Cứ <b>2 giây</b> lại ghi thêm <b>1 dòng</b> vào <code>log/app.log</code>, như khách đang mua thật</li>
+        <li>Đọc file cấu hình <code>cua-hang.conf</code>: sửa <code>bat</code> thành <code>tat</code> là thanh toán hỏng</li>
+        <li>Chỉ làm việc trong <code>~/cua-hang</code>, không xoá gì. <b>Ctrl+C</b> = đóng cửa hàng</li></ul></div>
+      <div class="card rise" style="--d:.3s;margin-top:12px"><h3>⬇️ Lấy file</h3>
+        <p class="small">Bấm nút dưới, file vào thư mục <b>Tải về</b> (Downloads). Không tải được thì nhờ người dạy gửi qua AirDrop.</p>
+        <button class="btn" id="dlKit" style="margin-top:8px">⬇️ Tải sinh-log.sh</button> <span class="small muted" id="dlMsg"></span></div>
+    </div>
+    <div class="rise" style="--d:.5s">
+      <div class="term static" style="height:150px"><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">~</span></span> bash ~/Downloads/sinh-log.sh</div><div class="l">🏪 Cửa hàng Bánh mì Sang đã mở cửa.</div><div class="l">   Nhật ký: /Users/sang/cua-hang/log/app.log</div><div class="l">   Bấm Ctrl+C để đóng cửa hàng.</div><div class="l"><span class="k">🟢 Đang bán hàng... đã ghi 12 dòng (thanh_toan=bat)</span></div></div>
+      <div class="tree small" style="margin-top:12px"><b>~/cua-hang/</b>
+├── cua-hang.conf          <span class="m">← bảng nội quy (cấu hình)</span>
+└── log/
+    ├── app.log            <span class="m">← sổ hôm nay, đang ghi</span>
+    ├── app-hom-qua.log    <span class="m">← sổ hôm qua, 110 dòng</span>
+    └── cu/
+        ├── app-2026-12-25.log
+        └── app-2026-12-26.log</div>
+      <div class="analogy" style="margin-top:12px">Cửa sổ Terminal đang chạy script là <b>quầy bán hàng</b>: để nó chạy. Mở <b>cửa sổ thứ hai</b> (⌘N) để làm người trực ca.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-anim="doc" data-notes="Đây là 4 cách đọc sổ. Hỏi trước mỗi bước: 'Muốn biết sáng nay mở cửa thế nào thì đọc đầu hay cuối sổ?'. tail -f là quan trọng nhất với DevOps: ngồi cạnh nhân viên ghi sổ, họ ghi dòng nào mình đọc dòng ấy. Ctrl+C chỉ là THÔI NHÌN, cửa hàng vẫn chạy.">
+  <div class="kicker">Buổi 1 · Phần 2 · Đọc sổ</div>
+  <h2>Đọc cả sổ, trang đầu, trang cuối, hay <em>xem trực tiếp</em></h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="dcfile" id="dcFile" style="left:0;top:0;width:430px;height:322px"></div>
+    <div class="term" id="dcTerm" style="left:460px;top:0;width:700px;height:322px"></div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+  <div class="cmdrow">
+    <span class="reveal" data-step="1"><code>cat</code> cả sổ</span>
+    <span class="reveal" data-step="2"><code>head -n 5</code> 5 dòng đầu</span>
+    <span class="reveal" data-step="3"><code>tail -n 5</code> 5 dòng cuối</span>
+    <span class="reveal" data-step="4"><code>tail -f</code> xem trực tiếp · <span class="kbd">Ctrl+C</span> thôi xem</span>
+  </div>
+</section>
+
+<section class="slide" data-anim="cauhinh" data-notes="Ví dụ thật nhất của buổi: DevOps sửa một dòng cấu hình, rồi NHÌN LOG để biết hậu quả. Dùng đúng 4 thứ vi đã học. Nhấn mạnh: nhật ký thì chỉ ĐỌC, không sửa; file cấu hình mới là thứ mình sửa.">
+  <div class="kicker">Buổi 1 · Phần 3 · vi + tail -f</div>
+  <h2>Sửa một dòng cấu hình, <em>nhìn log</em> đổi theo</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:6px">
+    <div>
+      <div class="small muted" style="margin-bottom:4px">🪟 Cửa sổ 2 · <code>vi cua-hang.conf</code></div>
+      <div class="vi-scr" id="chScr" style="height:200px"><div class="vi-buf" id="chBuf"></div><div class="vi-st" id="chSt"></div></div>
+      <div class="card reveal" data-step="1" style="margin-top:10px"><p class="small">📋 <b>File cấu hình</b> = <b>bảng nội quy</b> dán trong bếp. App làm theo bảng đó. Sửa bảng là app đổi cách làm.</p></div>
+    </div>
+    <div>
+      <div class="small muted" style="margin-bottom:4px">🪟 Cửa sổ 3 · <code>tail -f log/app.log</code></div>
+      <div class="term static" id="chTerm" style="height:300px"></div>
+    </div>
+  </div>
+  <div class="caption" style="margin-top:8px">&nbsp;</div>
+</section>
+
+<section class="slide" data-anim="loc" data-notes="Liên tưởng Excel: grep giống bộ lọc (Filter) trên cột, wc -l giống hàm COUNT, dấu | là chuyền tay kết quả sang người kế tiếp. Bước 2: grep phân biệt chữ hoa/thường, đây là lỗi người mới hay gặp. Bước 5–6: grep -r lục nội dung cả tủ; find chỉ tìm theo TÊN file.">
+  <div class="kicker">Buổi 1 · Phần 4 · Lọc &amp; đếm</div>
+  <h2><em>grep</em> lọc dòng, <em>|</em> chuyền tay, <em>wc -l</em> đếm</h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="lclines" id="lcLines" style="left:0;top:0;width:560px;height:250px"></div>
+    <div class="node" id="lcPipe" style="left:600px;top:20px;width:150px;height:96px"><span class="ico">🧪</span>| ống nối<span class="sub">chuyền tay</span></div>
+    <div class="node" id="lcCount" style="left:600px;top:150px;width:150px;height:96px"><span class="ico" id="lcNum">🔢</span>wc -l<span class="sub">đếm dòng</span></div>
+    <div class="term" id="lcTerm" style="left:780px;top:0;width:380px;height:322px"></div>
+    <div class="mover chip" id="lcChip">3 dòng</div>
+    <div class="lcleg" style="left:0;top:262px;width:560px">
+      <span class="reveal" data-step="1">🔦 <b>grep ERROR</b> = bộ lọc (Filter) trong Excel</span>
+      <span class="reveal" data-step="4">🔢 <b>wc -l</b> = hàm COUNT</span>
+    </div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Máy mô phỏng có cửa hàng chạy thật: cứ 2 giây app.log thêm 1 dòng. Học viên làm theo nhiệm vụ. Nhiệm vụ cuối: người dạy bấm 'Gây sự cố' lúc học viên đang tail -f, để học viên tự phát hiện. Máy này hiểu dấu | giữa các lệnh.">
+  <div class="kicker">Buổi 1 · Tự thử</div>
+  <h2>Tự thử: <em>trực ca</em> trên máy mô phỏng</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px">
+    <div class="sim">
+      <div class="sim-out" id="s1Out"></div>
+      <div class="sim-srch" id="s1Srch"></div>
+      <div class="sim-in"><span class="sim-pr" id="s1Pr"></span><input id="s1In" class="simin" spellcheck="false" autocomplete="off" aria-label="Gõ lệnh"></div>
+    </div>
+    <div>
+      <div class="card" style="padding:10px 14px"><h3>🎯 Nhiệm vụ</h3><div class="mis" id="s1Mis"></div></div>
+      <p class="small muted" style="margin-top:8px">Hiểu: <code>pwd ls cd cat head tail grep wc find clear</code>, dấu <code>|</code>. <span class="kbd">Ctrl+C</span> dừng <code>tail -f</code>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn" id="s1Bug">💥 Gây sự cố: tắt thanh toán</button><button class="btn" id="s1Fix">🔧 Sửa lại</button><button class="btn" id="s1CC">⌃C</button><button class="btn" id="s1Reset">↻ Làm lại</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Nhập môn 6 - Cửa hàng ra log/KICH-BAN-DEMO.md, phần 1. Chiếu 3 cửa sổ Terminal cạnh nhau. Học viên đọc to mỗi dòng ERROR vừa hiện. Cuối demo cho học viên đoán con số trước khi chạy wc -l.">
+  <div class="kicker">🎬 Demo · Buổi 1</div>
+  <h2>Demo: <em>3 cửa sổ</em>, một cửa hàng</h2>
+  <div class="grid3" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🪟 1 · Quầy bán hàng</h3><ol class="ul small">
+      <li><code>bash sinh-log.sh</code></li>
+      <li>Để yên, nhìn số dòng tăng dần</li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>🪟 2 · Người trực ca</h3><ol class="ul small">
+      <li><code>cd ~/cua-hang</code></li>
+      <li><code>tail -n 5 log/app.log</code></li>
+      <li><code>vi cua-hang.conf</code>: <code>bat</code> → <code>tat</code>, <code>:wq</code></li>
+      <li><code>grep ERROR log/app.log | wc -l</code>, chờ 20 giây, chạy lại</li>
+      <li><code>vi cua-hang.conf</code>: sửa lại <code>bat</code></li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>🪟 3 · Màn hình theo dõi</h3><ol class="ul small">
+      <li><code>tail -f ~/cua-hang/log/app.log</code></li>
+      <li>Thấy dòng <b>ERROR</b> hiện ra ngay sau khi sửa <code>tat</code></li>
+      <li>Sửa lại <code>bat</code>: lỗi ngừng</li>
+      <li><span class="kbd">Ctrl+C</span> thôi theo dõi</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Ca trực thật cũng vậy: một màn hình luôn chạy <code>tail -f</code>, có chữ <b>ERROR</b> là để ý. Hỏi “bao nhiêu lỗi?” thì <code>grep</code> rồi <code>wc -l</code>, không ai đếm bằng tay.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra để dán vào sổ tay. Không cần thuộc. Cột cuối là hình ảnh để nhớ.">
+  <div class="kicker">Buổi 1 · Bảng tra</div>
+  <h2>Đọc và lọc nhật ký: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Việc</th><th>Lệnh</th><th>Ví dụ</th><th>Hình ảnh</th></tr>
+    <tr><td>Đọc cả file (file ngắn)</td><td><code>cat</code></td><td><code>cat cua-hang.conf</code></td><td>đọc cả sổ</td></tr>
+    <tr><td>Vài dòng đầu</td><td><code>head -n 5</code></td><td><code>head -n 5 log/app-hom-qua.log</code></td><td>trang đầu sổ</td></tr>
+    <tr><td>Vài dòng cuối</td><td><code>tail -n 5</code></td><td><code>tail -n 5 log/app.log</code></td><td>trang cuối sổ</td></tr>
+    <tr><td>Xem trực tiếp, dòng mới hiện ngay</td><td><code>tail -f</code></td><td><code>tail -f log/app.log</code> · <span class="kbd">Ctrl+C</span> thôi xem</td><td>ngồi cạnh người ghi sổ</td></tr>
+    <tr><td>Sửa file cấu hình</td><td><code>vi</code></td><td><code>vi cua-hang.conf</code> → <span class="kbd">i</span> … <span class="kbd">Esc</span> <code>:wq</code></td><td>sửa bảng nội quy</td></tr>
+    <tr><td>Lọc dòng có chữ</td><td><code>grep</code></td><td><code>grep ERROR log/app.log</code></td><td>bộ lọc Excel</td></tr>
+    <tr><td>Không phân biệt hoa thường</td><td><code>grep -i</code></td><td><code>grep -i error log/app.log</code></td><td>ERROR = Error = error</td></tr>
+    <tr><td>Lục cả thư mục</td><td><code>grep -r</code></td><td><code>grep -r DH1007 log</code></td><td>lục cả tủ hồ sơ</td></tr>
+    <tr><td>Chuyền kết quả · đếm dòng</td><td><code>|</code> · <code>wc -l</code></td><td><code>grep ERROR log/app.log | wc -l</code></td><td>chuyền tay · hàm COUNT</td></tr>
+    <tr><td>Tìm file theo tên</td><td><code>find . -name</code></td><td><code>find . -name "*.log"</code></td><td>tìm trong Finder</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại từng ô bằng lời của mình, dùng hình ảnh sổ nhật ký.">
+  <div class="kicker">Buổi 1 · Tổng kết</div>
+  <h2>Ghi nhớ buổi 1 trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>📒 Log</h3><p class="small">Sổ nhật ký của app. Mỗi dòng: <b>lúc nào · mức độ · việc gì · kết quả</b>. INFO bình thường, WARN để ý, ERROR hỏng.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>👀 Đọc</h3><p class="small"><code>head</code> trang đầu · <code>tail</code> trang cuối · <code>tail -f</code> xem trực tiếp, <span class="kbd">Ctrl+C</span> thôi xem</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🔎 Lọc</h3><p class="small"><code>grep chữ file</code> giữ dòng có chữ · <code>-i</code> không phân biệt hoa thường · <code>-r</code> lục cả thư mục</p></div>
+    <div class="card pop" style="--d:.35s"><h3>🔢 Đếm</h3><p class="small"><code>|</code> chuyền kết quả sang lệnh sau · <code>wc -l</code> đếm dòng · <code>find . -name</code> tìm theo tên file</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card pop" style="--d:.5s"><h3>🔧 Cấu hình vs nhật ký</h3><p class="small">File <b>cấu hình</b> là thứ mình <b>sửa</b> (bằng <code>vi</code>). File <b>log</b> chỉ để <b>đọc</b>: app tự ghi, mình không sửa.</p></div>
+    <div class="card pop" style="--d:.6s"><h3>🧭 Quy trình trực ca</h3><p class="small">Nghe báo lỗi → <code>tail -n 20</code> xem vừa có gì → <code>grep ERROR</code> lọc → <code>| wc -l</code> đếm → báo lại bằng con số.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt cho học viên biết các thứ này tồn tại. Không dạy hôm nay.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>📖 Đọc file rất dài</h3><p class="small"><code>less</code> lật từng trang, có tìm chữ bên trong.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>🔎 grep thêm tuỳ chọn</h3><p class="small"><code>-n</code> hiện số dòng · <code>-v</code> bỏ những dòng có chữ · <code>-c</code> đếm luôn.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>📊 Sắp xếp &amp; thống kê</h3><p class="small"><code>sort</code>, <code>uniq -c</code>: đếm mỗi khách xuất hiện mấy lần. <code>awk</code>, <code>sed</code>: cắt và sửa chữ hàng loạt.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>🐧 Log của Linux</h3><p class="small">Thư mục <code>/var/log</code> và lệnh <code>journalctl</code> (học ở giai đoạn Linux).</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Tuần đầu đi trực ca chỉ cần biết <b>mở sổ, xem trang cuối, ngồi xem trực tiếp, lọc và đếm</b>. Thống kê sâu học dần.</div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, không nhắc. Đạt 6/8 rồi mới sang LAB.">
+  <div class="kicker">Buổi 1 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm buổi 1: 8 câu</h2>
+  <div class="quiz" id="quiz1"></div>
+</section>
+
+<section class="slide lab" data-notes="Cần 2 cửa sổ Terminal: cửa sổ 1 chạy cửa hàng, để yên. Mọi lệnh LAB gõ ở cửa sổ 2. Trên Mac: ⌘N mở cửa sổ mới. Kiểm tra học viên đã có file sinh-log.sh trong Downloads.">
+  <div class="kicker">LAB 1 · Mở cửa hàng</div>
+  <h2>🧪 LAB 1: Mở cửa hàng, đọc sổ hôm qua</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Cửa sổ 1: mở cửa hàng</label>
+      <div class="cmd" data-os="mac linux"><span>bash ~/Downloads/sinh-log.sh</span></div>
+      <div class="expect">Thấy <i>🏪 Cửa hàng Bánh mì Sang đã mở cửa</i> và dòng <i>🟢 Đang bán hàng... đã ghi N dòng</i>, cứ 2 giây N tăng 1. <b>Để yên cửa sổ này.</b></div>
+    </div>
+    <div class="step" data-id="N6L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Cửa sổ 2: vào cửa hàng, nhìn quanh</label>
+      <div class="cmd note" data-os="mac"><span>Bấm ⌘N để mở cửa sổ Terminal thứ hai</span></div>
+      <div class="cmd note" data-os="linux"><span>Bấm Ctrl+Shift+N để mở cửa sổ Terminal thứ hai</span></div>
+      <div class="cmd" data-os="mac linux"><span>cd ~/cua-hang</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls log</span></div>
+      <div class="expect"><code>ls</code>: <code>cua-hang.conf  log</code>. <code>ls log</code>: <code>app-hom-qua.log  app.log  cu</code>.</div>
+    </div>
+    <div class="step" data-id="N6L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Đọc trang đầu, trang cuối sổ hôm qua</label>
+      <div class="cmd" data-os="mac linux"><span>head -n 5 log/app-hom-qua.log</span></div>
+      <div class="cmd" data-os="mac linux"><span>tail -n 5 log/app-hom-qua.log</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat log/app-hom-qua.log</span></div>
+      <div class="expect"><code>head</code>: dòng đầu lúc <b>08:05:37</b> (mở cửa). <code>tail</code>: dòng cuối lúc <b>14:09:02</b>. <code>cat</code> in cả <b>110 dòng</b>, trôi vèo: vì vậy mới cần head / tail.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.2 là bước 'gây sự cố' bằng vi. Đi quanh xem: ai sửa xong mà cửa sổ 1 vẫn ghi thanh_toan=bat là chưa :wq. Bước 2.3 nhớ sửa lại bat để cửa hàng chạy bình thường.">
+  <div class="kicker">LAB 2 · Trực ca</div>
+  <h2>🧪 LAB 2: Xem trực tiếp và gây một sự cố</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L4">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Ngồi xem sổ đang ghi</label>
+      <div class="cmd" data-os="mac linux"><span>tail -f log/app.log</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Xem khoảng 30 giây, rồi bấm Ctrl+C</span></div>
+      <div class="expect">Cứ ~2 giây hiện thêm 1 dòng mới. Sau <span class="kbd">Ctrl+C</span> dấu nhắc quay lại với mũi tên <b>đỏ</b> (lệnh bị dừng giữa chừng, không sao). Cửa sổ 1 <b>vẫn đang bán hàng</b>.</div>
+    </div>
+    <div class="step" data-id="N6L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Sửa bảng nội quy: tắt thanh toán</label>
+      <div class="cmd" data-os="mac linux"><span>cat cua-hang.conf</span></div>
+      <div class="cmd" data-os="mac linux"><span>vi cua-hang.conf</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Bấm i → mũi tên tới cuối dòng → Backspace xoá chữ bat → gõ tat → Esc → :wq → Enter</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat cua-hang.conf</span></div>
+      <div class="expect">Lần <code>cat</code> thứ hai in <code>thanh_toan=tat</code>. Nhìn cửa sổ 1: cuối dòng đổi thành <code>(thanh_toan=tat)</code>.</div>
+    </div>
+    <div class="step" data-id="N6L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Thấy lỗi hiện ra, rồi sửa lại</label>
+      <div class="cmd" data-os="mac linux"><span>tail -f log/app.log</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Chờ tới khi thấy dòng ERROR … /thanh-toan 500, rồi Ctrl+C. Sau đó vi cua-hang.conf, sửa lại thành bat, :wq</span></div>
+      <div class="cmd" data-os="mac linux"><span>tail -f log/app.log | grep ERROR</span></div>
+      <div class="expect">Lúc <code>tat</code>: hiện <code>ERROR POST /thanh-toan 500 thanh toan that bai</code>. Lệnh cuối <b>chỉ hiện dòng lỗi</b>; sửa lại <code>bat</code> thì lỗi thanh toán ngừng. <span class="kbd">Ctrl+C</span> để thôi.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="3 ticket giống việc thật. Học viên phải trả lời bằng CON SỐ và GIỜ, không đoán. Đáp án cố định vì sổ hôm qua và sổ cũ không đổi: 19 lỗi, 24 dòng có chữ error, DH1007 ngày 26/12, sự cố 10:16:37 → 10:34:27 với 14 đơn.">
+  <div class="kicker">LAB 3 · Xử lý ticket</div>
+  <h2>🧪 LAB 3: Sếp hỏi, bạn trả lời <em>bằng con số</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L7">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> 🎫 “Hôm qua có bao nhiêu lỗi?”</label>
+      <div class="cmd" data-os="mac linux"><span>grep ERROR log/app-hom-qua.log</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep ERROR log/app-hom-qua.log | wc -l</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep -i error log/app-hom-qua.log | wc -l</span></div>
+      <div class="expect">Trả lời: <b>19</b> dòng ERROR. Có <code>-i</code> ra <b>24</b>: thêm 5 dòng WARN có chữ <i>Error</i> (ngân hàng báo lỗi kết nối). Mac in số kèm vài dấu cách phía trước, không sao.</div>
+    </div>
+    <div class="step" data-id="N6L8">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> 🎫 “Khách hỏi đơn DH1007 đặt ngày nào?”</label>
+      <div class="cmd" data-os="mac linux"><span>grep -r DH1007 log</span></div>
+      <div class="cmd" data-os="mac linux"><span>find . -name "*.log"</span></div>
+      <div class="expect"><code>log/cu/app-2026-12-26.log:2026-12-26 09:17:26 … don=DH1007 khach=tuan</code>: đặt <b>26/12 lúc 09:17</b>. <code>find</code> liệt kê <b>4</b> file nhật ký.</div>
+    </div>
+    <div class="step" data-id="N6L9">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> 🎫 “Hôm qua thanh toán hỏng từ mấy giờ tới mấy giờ?”</label>
+      <div class="cmd" data-os="mac linux"><span>grep "thanh-toan 500" log/app-hom-qua.log | head -n 1</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep "thanh-toan 500" log/app-hom-qua.log | tail -n 1</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep "thanh-toan 500" log/app-hom-qua.log | wc -l</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Xong thì sang cửa sổ 1, bấm Ctrl+C để đóng cửa hàng</span></div>
+      <div class="expect">Hỏng từ <b>10:16:37</b> tới <b>10:34:27</b> (khoảng 18 phút), <b>14</b> lần thanh toán thất bại. Cửa sổ 1 in <i>🔒 Đã đóng cửa hàng</i>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUỔI 2 ================= -->
+<section class="slide divider" data-notes="Bắt đầu buổi 2. Ôn 5 phút: học viên mở cửa hàng (bash ~/Downloads/sinh-log.sh), cửa sổ 2 gõ tail -n 5 và grep ERROR | wc -l. Hỏi: 'Buổi trước lệnh nào anh gõ đi gõ lại nhiều nhất?' Hôm nay học cách gõ ÍT hơn.">
+  <div class="cover-badge rise"><span class="tag t-green">Buổi 2</span><span class="tag t-orange">Nhập môn 6</span></div>
+  <div class="cover-title rise" style="--d:.15s">Gõ ít hơn,<br>làm nhanh hơn</div>
+  <div class="cover-sub rise" style="--d:.3s">Sổ lịch sử lệnh, tên tắt, ghi kết quả ra file và vài mẹo người làm lâu năm hay dùng</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">📜 Sổ lịch sử · 📇 danh bạ tên tắt</div><div class="card">🏪 Vẫn là cửa hàng giả</div><div class="card">🧩 8 câu</div><div class="card">🧪 3 LAB · 9 bước</div></div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Nối với buổi 1: các lệnh grep, tail khá dài. Người làm lâu năm không gõ lại từ đầu: họ lục lịch sử, đặt tên tắt. Nhắc: mở cửa hàng ở cửa sổ 1 trước.">
+  <div class="kicker">Buổi 2 · Mở đầu</div>
+  <h2>Người trực ca lâu năm <em>gõ rất ít</em></h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Buổi 1 đã có</h3><ul class="ul">
+      <li>👀 <code>head</code> <code>tail</code> <code>tail -f</code> · <span class="kbd">Ctrl+C</span></li>
+      <li>🔎 <code>grep</code> <code>-i</code> <code>-r</code> · <code>find . -name</code></li>
+      <li>🔢 <code>| wc -l</code> đếm dòng</li>
+      <li>🔧 <code>vi cua-hang.conf</code> gây và sửa sự cố</li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>📜 Lục lại lệnh cũ: <code>history</code>, <span class="kbd">Ctrl+R</span>, <code>!!</code></li>
+      <li>📇 Đặt <b>tên tắt</b> cho lệnh dài: <code>alias</code>, lưu vào <code>~/.zshrc</code></li>
+      <li>📝 <b>Ghi kết quả ra file</b>: <code>&gt;</code> và <code>&gt;&gt;</code></li>
+      <li>🔗 Làm 2 việc liền nhau: <code>&amp;&amp;</code></li>
+      <li>🧰 Mẹo nhỏ: <code>$HOME</code>, dấu <code>*</code>, <code>du -sh</code>, phím tắt</li></ul></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">Kế toán lâu năm không gõ lại công thức Excel mỗi tháng: họ <b>copy từ file cũ</b>, đặt <b>tên vùng</b>, dùng <b>phím tắt</b>. Terminal cũng có đủ những thứ đó.</div>
+</section>
+
+<section class="slide" data-anim="lichsu" data-notes="Mọi lệnh đã gõ đều nằm trong sổ lịch sử (kể cả lệnh sai). Bước 3: !! rất hợp với log đang chạy, chạy lại để xem số lỗi tăng. Bước 4: Ctrl+R là mẹo được dùng nhiều nhất; trên màn hình hiện chữ bck-i-search, gõ vài chữ là ra.">
+  <div class="kicker">Buổi 2 · Phần 1 · Lịch sử</div>
+  <h2>Terminal có <em>sổ lịch sử</em> mọi lệnh bạn gõ</h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="lsbook" id="lsBook" style="left:0;top:0;width:470px;height:322px"><div class="nkhead">📜 Sổ lịch sử</div><div id="lsList"></div></div>
+    <div class="term" id="lsTerm" style="left:500px;top:0;width:660px;height:322px"></div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+  <div class="cmdrow">
+    <span class="reveal" data-step="2"><code>history</code> xem sổ</span>
+    <span class="reveal" data-step="3"><code>!!</code> làm lại lệnh vừa rồi</span>
+    <span class="reveal" data-step="4"><span class="kbd">Ctrl+R</span> lục sổ tìm lệnh cũ</span>
+    <span class="reveal" data-step="1"><span class="kbd">↑</span> lệnh trước đó (đã học)</span>
+  </div>
+</section>
+
+<section class="slide" data-anim="alias" data-notes="Liên tưởng danh bạ điện thoại: không ai nhớ số, chỉ nhớ tên 'Mẹ'. Bước 4 là chỗ người mới hay bối rối: alias chỉ sống trong cửa sổ đó. Bước 5: ~/.zshrc là sổ tay Terminal đọc mỗi lần mở cửa sổ mới. Trên Linux là ~/.bashrc.">
+  <div class="kicker">Buổi 2 · Phần 2 · Tên tắt</div>
+  <h2><em>alias</em>: lưu danh bạ cho lệnh dài</h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="node" id="alLong" style="left:0;top:0;width:520px;height:76px"><span class="ico" style="font-size:22px">😩</span><span style="font-family:var(--mono);font-size:14px">grep ERROR ~/cua-hang/log/app.log</span><span class="sub">gõ chục lần mỗi ngày</span></div>
+    <div class="node reveal" data-step="2" id="alCard" style="left:0;top:110px;width:250px;height:96px"><span class="ico" style="font-size:22px">📇</span>xemloi<span class="sub">tên tắt (alias)</span></div>
+    <div class="node reveal" data-step="5" id="alRc" style="left:270px;top:110px;width:250px;height:96px"><span class="ico" style="font-size:22px">📓</span>~/.zshrc<span class="sub" id="alRcSub">sổ tay đọc mỗi lần mở</span></div>
+    <div class="mover chip" id="alChip">📇 xemloi</div>
+    <div class="term" id="alTerm" style="left:550px;top:0;width:610px;height:322px"></div>
+    <div class="analogy reveal" data-step="2" style="position:absolute;left:0;top:226px;width:520px;font-size:14.5px">Danh bạ điện thoại lưu “<b>Mẹ</b>” thay cho dãy số. Gọi “Mẹ” là máy tự bấm số.</div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+</section>
+
+<section class="slide" data-anim="ghi" data-notes="Dấu > là chỗ dễ mất dữ liệu nhất: ghi đè không hỏi. Quy tắc: không chắc thì dùng >>. Không bao giờ > vào file log. Bước 5: && đọc là 'và nếu được thì'. Nếu việc 1 hỏng, việc 2 không chạy.">
+  <div class="kicker">Buổi 2 · Phần 3 · Ghi ra file</div>
+  <h2><em>&gt;</em> ghi tờ mới, <em>&gt;&gt;</em> viết thêm, <em>&amp;&amp;</em> làm tiếp</h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="term" id="ghTerm" style="left:0;top:0;width:640px;height:322px"></div>
+    <div class="node" id="ghScr" style="left:680px;top:0;width:200px;height:90px"><span class="ico">🖥️</span>Màn hình</div>
+    <div class="ghpaper" id="ghFile" style="left:680px;top:120px;width:480px;height:200px"><div class="nkhead">📄 bao-cao.txt</div><div id="ghBody"><span class="m">(chưa có file)</span></div></div>
+    <div class="node reveal" data-step="5" id="ghDir" style="left:920px;top:0;width:240px;height:90px"><span class="ico">🗂️</span>bao-cao/<span class="sub" id="ghDirSub">thư mục</span></div>
+    <div class="mover chip" id="ghChip">3 dòng</div>
+  </div>
+  <div class="caption" style="margin-top:6px">&nbsp;</div>
+  <div class="cmdrow">
+    <span class="reveal" data-step="2"><code>&gt;</code> ghi vào tờ mới (xoá tờ cũ)</span>
+    <span class="reveal" data-step="4"><code>&gt;&gt;</code> viết thêm vào cuối</span>
+    <span class="reveal" data-step="5"><code>&amp;&amp;</code> việc 1 được thì làm việc 2</span>
+  </div>
+</section>
+
+<section class="slide" data-notes="4 mẹo nhỏ, mỗi mẹo chỉ cần thử một lần. Biến: $HOME là ô nhớ có tên, Terminal tự điền. PATH là danh sách ngăn tủ máy đi tìm lệnh: gõ ls thì máy lục từng ngăn đó. Dấu *: luôn ls trước khi rm *. du -sh: log chạy lâu là đầy ổ, DevOps hay kiểm tra.">
+  <div class="kicker">Buổi 2 · Phần 4 · Mẹo nhỏ</div>
+  <h2>4 mẹo nhỏ <em>dùng hằng ngày</em></h2>
+  <div class="grid2" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>🏷️ Biến: ô nhớ có tên</h3>
+      <div class="term static mini"><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> echo $HOME</div><div class="l">/Users/sang</div><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> echo $USER</div><div class="l">sang</div><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> echo $PATH</div><div class="l">/opt/homebrew/bin:/usr/bin:/bin:…</div></div>
+      <p class="small" style="margin-top:6px"><code>$PATH</code> = danh sách <b>các ngăn tủ</b> máy lục khi bạn gõ một lệnh, ngăn cách bằng dấu <code>:</code>.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>✳️ Dấu <code>*</code>: “bất kỳ chữ gì”</h3>
+      <div class="term static mini"><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> ls log/cu/*.log</div><div class="l">log/cu/app-2026-12-25.log  log/cu/app-2026-12-26.log</div><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> grep ERROR log/cu/*.log | wc -l</div><div class="l">       6</div></div>
+      <p class="small" style="margin-top:6px">Như chọn nhiều file một lúc. ⚠️ Trước khi <code>rm *.tmp</code>, chạy <code>ls *.tmp</code> xem sẽ xoá những gì.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>📦 <code>du -sh</code>: nặng bao nhiêu?</h3>
+      <div class="term static mini"><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">cua-hang</span></span> du -sh log</div><div class="l">28K	log</div></div>
+      <p class="small" style="margin-top:6px"><b>s</b> = gộp lại một số, <b>h</b> = dễ đọc (K, M, G). Log ghi mãi là <b>đầy ổ</b>: DevOps hay kiểm tra.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>⌨️ Phím tắt trên dòng lệnh</h3>
+      <p class="small"><span class="kbd">Ctrl+A</span> về <b>đầu</b> dòng · <span class="kbd">Ctrl+E</span> về <b>cuối</b> dòng · <span class="kbd">Ctrl+U</span> <b>xoá</b> cả dòng đang gõ (chưa chạy).</p>
+      <p class="small" style="margin-top:6px">Gõ sai chữ đầu của một lệnh dài? <span class="kbd">Ctrl+A</span> nhảy về sửa, khỏi giữ mũi tên.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Máy mô phỏng 2: sổ lịch sử đã có sẵn các lệnh buổi 1. Ctrl+R: nếu trình duyệt chặn phím, bấm nút ⌃R. Nhiệm vụ 'mở Terminal mới' để học viên tự thấy alias biến mất.">
+  <div class="kicker">Buổi 2 · Tự thử</div>
+  <h2>Tự thử: <em>gõ ít</em> trên máy mô phỏng</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px">
+    <div class="sim">
+      <div class="sim-out" id="s2Out"></div>
+      <div class="sim-srch" id="s2Srch"></div>
+      <div class="sim-in"><span class="sim-pr" id="s2Pr"></span><input id="s2In" class="simin" spellcheck="false" autocomplete="off" aria-label="Gõ lệnh"></div>
+    </div>
+    <div>
+      <div class="card" style="padding:10px 14px"><h3>🎯 Nhiệm vụ</h3><div class="mis" id="s2Mis"></div></div>
+      <p class="small muted" style="margin-top:8px">Thêm: <code>history !! alias echo mkdir cd du</code>, <code>&gt; &gt;&gt; &amp;&amp; *</code>, <span class="kbd">Ctrl+R</span> <span class="kbd">Ctrl+A</span> <span class="kbd">Ctrl+E</span> <span class="kbd">Ctrl+U</span>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn" id="s2New">🪟 Mở Terminal mới</button><button class="btn" id="s2CR">⌃R</button><button class="btn" id="s2CC">⌃C</button><button class="btn" id="s2Reset">↻ Làm lại</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Nhập môn 6 - Cửa hàng ra log/KICH-BAN-DEMO.md, phần 2. Cho học viên xem history THẬT của người dạy (đã dọn trước nếu có thông tin riêng) và các alias người dạy dùng hằng ngày ở công ty.">
+  <div class="kicker">🎬 Demo · Buổi 2</div>
+  <h2>Demo: Terminal <em>của người làm thật</em></h2>
+  <div class="grid2" style="gap:18px">
+    <div class="card rise" style="--d:.1s"><h3>🖥️ Người dạy gõ</h3><ol class="ul small">
+      <li><code>history | grep ssh</code>: các máy chủ đã vào gần đây</li>
+      <li><span class="kbd">Ctrl+R</span> gõ <code>tail</code>: lệnh xem log hôm qua</li>
+      <li><code>alias</code>: danh bạ tên tắt người dạy đang dùng</li>
+      <li><code>tail -n 5 ~/.zshrc</code>: alias được lưu ở đâu</li>
+      <li><code>grep ERROR ~/cua-hang/log/app.log &gt; loi.txt</code>, gửi file cho “sếp”</li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>👀 Học viên để ý</h3><ol class="ul small">
+      <li>Không ai nhớ địa chỉ máy chủ: lục lịch sử</li>
+      <li>Gõ 4 chữ là ra cả lệnh dài</li>
+      <li>Alias thường rất ngắn: 2–6 chữ</li>
+      <li>Chỉ là vài dòng chữ trong một file</li>
+      <li>Màn hình im lặng, kết quả nằm trong file</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:16px">Không cần nhớ lệnh dài. Cần nhớ <b>cách tìm lại</b> (Ctrl+R) và <b>cách lưu lại</b> (alias). Như kế toán không thuộc số tài khoản, chỉ cần biết tra.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra buổi 2. Nhấn mạnh hàng > : nguy hiểm nhất.">
+  <div class="kicker">Buổi 2 · Bảng tra</div>
+  <h2>Gõ nhanh hơn: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Việc</th><th>Lệnh / phím</th><th>Ví dụ</th><th>Hình ảnh</th></tr>
+    <tr><td>Xem lệnh đã gõ</td><td><code>history</code></td><td><code>history | grep tail</code></td><td>sổ lịch sử</td></tr>
+    <tr><td>Làm lại lệnh vừa rồi</td><td><code>!!</code></td><td>Enter 1 lần: điền lại lệnh cũ · Enter lần 2: chạy</td><td>“như cũ nhé”</td></tr>
+    <tr><td>Tìm lại lệnh cũ</td><td><span class="kbd">Ctrl+R</span></td><td>gõ <code>tail</code> → Enter chạy · Ctrl+C thôi</td><td>lục sổ</td></tr>
+    <tr><td>Đặt tên tắt</td><td><code>alias</code></td><td><code>alias xemloi='grep ERROR ~/cua-hang/log/app.log'</code></td><td>danh bạ</td></tr>
+    <tr><td>Lưu tên tắt lâu dài</td><td><code>vi ~/.zshrc</code> · <code>source</code></td><td>Linux: <code>~/.bashrc</code> · <code>source ~/.zshrc</code></td><td>sổ tay đọc mỗi lần mở</td></tr>
+    <tr><td>Ghi kết quả vào file</td><td><code>&gt;</code> · <code>&gt;&gt;</code></td><td><code>grep ERROR log/app.log &gt;&gt; bao-cao.txt</code></td><td>tờ mới · viết thêm</td></tr>
+    <tr><td>Làm tiếp nếu được</td><td><code>&amp;&amp;</code></td><td><code>mkdir bao-cao &amp;&amp; cd bao-cao</code></td><td>“và nếu được thì”</td></tr>
+    <tr><td>Biến</td><td><code>$HOME</code> <code>$USER</code> <code>$PATH</code></td><td><code>echo $HOME</code></td><td>ô nhớ có tên</td></tr>
+    <tr><td>Nhiều file một lúc</td><td><code>*</code></td><td><code>ls log/cu/*.log</code></td><td>bất kỳ chữ gì</td></tr>
+    <tr><td>Nặng bao nhiêu</td><td><code>du -sh</code></td><td><code>du -sh log</code></td><td>cân thư mục</td></tr>
+    <tr><td>Đầu · cuối · xoá dòng</td><td><span class="kbd">Ctrl+A</span> <span class="kbd">Ctrl+E</span> <span class="kbd">Ctrl+U</span></td><td>khi đang gõ dở</td><td>phím tắt</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Học viên tự nói lại. Ô màu đỏ (dấu >) phải nói được vì sao nguy hiểm.">
+  <div class="kicker">Buổi 2 · Tổng kết</div>
+  <h2>Ghi nhớ buổi 2 trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>📜 Lịch sử</h3><p class="small"><code>history</code> xem sổ · <code>!!</code> + Enter làm lại · <span class="kbd">Ctrl+R</span> lục sổ bằng vài chữ</p></div>
+    <div class="card pop" style="--d:.15s"><h3>📇 alias</h3><p class="small">Tên tắt cho lệnh dài. Chỉ sống trong cửa sổ đó; muốn giữ thì ghi vào <code>~/.zshrc</code> rồi <code>source</code></p></div>
+    <div class="card pop" style="--d:.25s"><h3>📝 Ghi ra file</h3><p class="small"><code>&gt;&gt;</code> viết thêm (an toàn) · <code>&gt;</code> <b>xoá tờ cũ</b> rồi ghi. Không bao giờ <code>&gt;</code> vào file log</p></div>
+    <div class="card pop" style="--d:.35s"><h3>🔗 &amp;&amp;</h3><p class="small">Việc 1 <b>được</b> thì mới làm việc 2. Việc 1 hỏng thì dừng</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card pop" style="--d:.5s"><h3>🧰 Mẹo</h3><p class="small"><code>$HOME</code> <code>$USER</code> <code>$PATH</code> · <code>*</code> chọn nhiều file (ls trước khi rm) · <code>du -sh</code> cân thư mục</p></div>
+    <div class="card pop" style="--d:.6s"><h3>⌨️ Phím</h3><p class="small"><span class="kbd">Ctrl+A</span> đầu dòng · <span class="kbd">Ctrl+E</span> cuối dòng · <span class="kbd">Ctrl+U</span> xoá dòng · <span class="kbd">Ctrl+C</span> dừng</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt. Không dạy hôm nay.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🔍 Lệnh nằm ở đâu</h3><p class="small"><code>which</code>: lệnh này lấy từ ngăn tủ nào trong <code>$PATH</code>.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>🗜️ Nén, giải nén</h3><p class="small"><code>tar</code>: gói cả thư mục log thành một file để gửi đi (giai đoạn Linux).</p></div>
+    <div class="card rise" style="--d:.4s"><h3>🏗️ Tạo nhiều tầng thư mục</h3><p class="small"><code>mkdir -p 2026/thang-01</code>: tạo luôn cả tầng cha.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>⚙️ Sửa biến, nối lệnh nâng cao</h3><p class="small"><code>export PATH=…</code> · <code>xargs</code> · <code>ln -s</code> · <code>sudo !!</code> (khi học sudo ở Bài 05).</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Mẹo thì vô số. Mỗi tuần chỉ cần thêm <b>một alias</b> cho việc mình hay làm nhất là đủ.</div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm. Đạt 6/8 rồi sang LAB.">
+  <div class="kicker">Buổi 2 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm buổi 2: 8 câu</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<section class="slide lab" data-notes="Mở cửa hàng ở cửa sổ 1 trước (bash ~/Downloads/sinh-log.sh). LAB này cần có lịch sử của buổi 1; nếu máy học viên khác máy buổi trước thì gõ vài lệnh grep/tail trước.">
+  <div class="kicker">LAB 4 · Sổ lịch sử</div>
+  <h2>🧪 LAB 4: Lục lại lệnh cũ, khỏi gõ lại</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L10">
+      <label class="sh"><input type="checkbox"><span class="id">4.1</span> Đếm dòng, chờ, đếm lại bằng <code>!!</code></label>
+      <div class="cmd note" data-os="mac linux"><span>Cửa sổ 1: bash ~/Downloads/sinh-log.sh  (để yên)</span></div>
+      <div class="cmd" data-os="mac linux"><span>cd ~/cua-hang</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep INFO log/app.log | wc -l</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Chờ khoảng 20 giây</span></div>
+      <div class="cmd" data-os="mac linux"><span>!!</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Bấm Enter thêm một lần nữa</span></div>
+      <div class="expect">Enter lần 1: Oh My Zsh <b>điền lại</b> lệnh cũ vào dòng lệnh để bạn xem. Enter lần 2 mới chạy. Con số <b>lớn hơn</b> lần trước: sổ vẫn đang được ghi thêm.</div>
+    </div>
+    <div class="step" data-id="N6L11">
+      <label class="sh"><input type="checkbox"><span class="id">4.2</span> Mở sổ lịch sử</label>
+      <div class="cmd" data-os="mac linux"><span>history</span></div>
+      <div class="cmd" data-os="mac linux"><span>history | grep tail</span></div>
+      <div class="expect">Mỗi dòng: <b>số thứ tự</b> rồi tới lệnh. Lệnh thứ hai chỉ giữ các dòng có chữ <code>tail</code> (grep của buổi 1).</div>
+    </div>
+    <div class="step" data-id="N6L12">
+      <label class="sh"><input type="checkbox"><span class="id">4.3</span> Lục sổ bằng Ctrl+R</label>
+      <div class="cmd note" data-os="mac linux"><span>Bấm Ctrl+R → gõ: tail -f → Enter (lệnh chạy) → xem 10 giây → Ctrl+C</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Bấm Ctrl+R → gõ: vi → thấy vi cua-hang.conf → bấm Ctrl+C (thôi, không chạy)</span></div>
+      <div class="expect">Khi bấm Ctrl+R, dòng lệnh hiện <code>bck-i-search:</code> (Linux: <code>reverse-i-search</code>). Gõ thêm chữ là lệnh khớp hiện ra. Bấm Ctrl+R lần nữa để lùi về lệnh cũ hơn.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 5.3 sửa file cấu hình của Terminal. Nhắc: chỉ THÊM một dòng ở cuối, không đụng các dòng khác. File chưa có thì vi tạo mới, không sao. Lỡ tay: Esc rồi :q!.">
+  <div class="kicker">LAB 5 · Tên tắt</div>
+  <h2>🧪 LAB 5: Lưu danh bạ <em>xemloi</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L13">
+      <label class="sh"><input type="checkbox"><span class="id">5.1</span> Đặt tên tắt và dùng thử</label>
+      <div class="cmd" data-os="mac linux"><span>alias xemloi='grep ERROR ~/cua-hang/log/app.log'</span></div>
+      <div class="cmd" data-os="mac linux"><span>xemloi</span></div>
+      <div class="cmd" data-os="mac linux"><span>alias xemloi</span></div>
+      <div class="expect"><code>xemloi</code> in ra các dòng ERROR y như gõ cả lệnh dài. <code>alias xemloi</code> in lại tên tắt. Oh My Zsh còn có sẵn <code>ll</code>, thử gõ xem.</div>
+    </div>
+    <div class="step" data-id="N6L14">
+      <label class="sh"><input type="checkbox"><span class="id">5.2</span> Đóng cửa sổ, mở lại: mất!</label>
+      <div class="cmd note" data-os="mac"><span>Bấm ⌘W đóng cửa sổ 2, rồi ⌘N mở cửa sổ mới</span></div>
+      <div class="cmd note" data-os="linux"><span>Gõ exit đóng cửa sổ 2, rồi Ctrl+Shift+N mở cửa sổ mới</span></div>
+      <div class="cmd" data-os="mac linux"><span>xemloi</span></div>
+      <div class="expect">Mac: <i>zsh: command not found: xemloi</i> (Linux: <i>xemloi: command not found</i>). Alias chỉ sống trong cửa sổ cũ.</div>
+    </div>
+    <div class="step" data-id="N6L15">
+      <label class="sh"><input type="checkbox"><span class="id">5.3</span> Ghi vào sổ tay của Terminal</label>
+      <div class="cmd" data-os="mac"><span>vi ~/.zshrc</span></div>
+      <div class="cmd" data-os="linux"><span>vi ~/.bashrc</span></div>
+      <div class="cmd note" data-os="mac linux"><span>File của Oh My Zsh dài ~100 dòng: giữ mũi tên ↓ xuống dòng cuối → i → mũi tên tới cuối dòng → Enter → gõ: alias xemloi='grep ERROR ~/cua-hang/log/app.log' → Esc → :wq</span></div>
+      <div class="cmd" data-os="mac"><span>source ~/.zshrc</span></div>
+      <div class="cmd" data-os="linux"><span>source ~/.bashrc</span></div>
+      <div class="cmd" data-os="mac linux"><span>xemloi</span></div>
+      <div class="expect"><code>xemloi</code> chạy lại được. Mở thêm một cửa sổ mới, gõ <code>xemloi</code>: <b>vẫn nhớ</b>, vì Terminal đọc sổ tay mỗi lần mở.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Báo cáo cuối ca, gộp mọi thứ của buổi 2. Bước 6.2 cố tình ghi đè để học viên tự thấy mất dữ liệu, trên chính file báo cáo của mình, không phải file log. Cuối LAB đóng cửa hàng.">
+  <div class="kicker">LAB 6 · Báo cáo cuối ca</div>
+  <h2>🧪 LAB 6: Viết báo cáo cuối ca</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="N6L16">
+      <label class="sh"><input type="checkbox"><span class="id">6.1</span> Tạo thư mục báo cáo, viết báo cáo</label>
+      <div class="cmd" data-os="mac linux"><span>cd ~/cua-hang</span></div>
+      <div class="cmd" data-os="mac linux"><span>mkdir bao-cao &amp;&amp; cd bao-cao</span></div>
+      <div class="cmd" data-os="mac linux"><span>echo "Bao cao ca truc" &gt; ca-truc.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep ERROR ~/cua-hang/log/app.log &gt;&gt; ca-truc.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat ca-truc.txt</span></div>
+      <div class="expect">Dấu nhắc đổi thành <code>bao-cao</code> (nhờ <code>&amp;&amp;</code>). <code>cat</code>: dòng tiêu đề, dưới là các dòng ERROR hôm nay.</div>
+    </div>
+    <div class="step" data-id="N6L17">
+      <label class="sh"><input type="checkbox"><span class="id">6.2</span> Thử ghi đè, và đếm sổ cũ bằng <code>*</code></label>
+      <div class="cmd" data-os="mac linux"><span>echo "Dong moi" &gt; ca-truc.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat ca-truc.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls ~/cua-hang/log/cu/*.log</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep ERROR ~/cua-hang/log/cu/*.log | wc -l</span></div>
+      <div class="expect">Sau <code>&gt;</code> chỉ còn <b>1 dòng</b> “Dong moi”: báo cáo cũ <b>mất</b>, không hỏi. Hai sổ cũ có tổng <b>6</b> dòng ERROR.</div>
+    </div>
+    <div class="step" data-id="N6L18">
+      <label class="sh"><input type="checkbox"><span class="id">6.3</span> Cân sổ, xem biến, đóng cửa hàng</label>
+      <div class="cmd" data-os="mac linux"><span>du -sh ~/cua-hang/log</span></div>
+      <div class="cmd" data-os="mac linux"><span>echo $HOME</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Sang cửa sổ 1, bấm Ctrl+C để đóng cửa hàng</span></div>
+      <div class="expect"><code>du</code> in kiểu <code>28K</code>, sổ càng ghi càng nặng. <code>$HOME</code> là <code>/Users/tên-bạn</code> (Linux: <code>/home/tên-bạn</code>).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. Bài E-6 trình bày 5 phút đầu buổi kiểm tra cuối tháng.">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Nhập môn 6</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Một tuần không gõ lại</b><span class="lv tag t-green">⭐ Dễ</span></div><p>5 ngày liền, mỗi lần cần lệnh cũ thì dùng <span class="kbd">Ctrl+R</span> hoặc <span class="kbd">↑</span>, không gõ lại từ đầu.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Kẹt trong Ctrl+R thì bấm Ctrl+C. Ctrl+R lần nữa để lùi về lệnh cũ hơn.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Đọc một dòng log</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Tách dòng sau thành 4 phần: <code>2026-12-27 09:41:46 ERROR GET /anh/logo.png 404 khong tim thay file</code></p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Lúc nào: 27/12 09:41:46 · mức độ: ERROR · việc gì: GET /anh/logo.png (lấy ảnh logo) · kết quả: 404, không tìm thấy file.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Khách minh</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Trong sổ hôm qua, khách <b>minh</b> xuất hiện ở bao nhiêu dòng? Có dòng lỗi nào của minh không?</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>grep minh log/app-hom-qua.log | wc -l</code> → <b>21</b>. <code>grep minh log/app-hom-qua.log | grep ERROR</code> → <b>2</b> dòng thanh toán hỏng.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>3 tên tắt của bạn</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Oh My Zsh có sẵn <code>ll</code>. Thêm vào <code>~/.zshrc</code> (Linux: <code>~/.bashrc</code>) 3 tên tắt của bạn: <code>cuahang</code> = <code>cd ~/cua-hang</code>, <code>homqua</code> = xem 20 dòng cuối sổ hôm qua, và <code>xemloi</code>. Mở cửa sổ mới, thử cả ba.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Ba dòng: <code>alias cuahang='cd ~/cua-hang'</code> · <code>alias homqua='tail -n 20 ~/cua-hang/log/app-hom-qua.log'</code> · <code>alias xemloi='grep ERROR ~/cua-hang/log/app.log'</code>. Lưu bằng <code>:wq</code>, rồi <code>source ~/.zshrc</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Báo cáo 3 ngày</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Tạo <code>bao-cao/3-ngay.txt</code>: mỗi ngày một dòng tên ngày, dòng sau là số lỗi ERROR của ngày đó. Chỉ dùng <code>echo</code>, <code>grep</code>, <code>wc -l</code>, <code>&gt;</code> và <code>&gt;&gt;</code>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Dòng đầu dùng <code>&gt;</code>, các dòng sau dùng <code>&gt;&gt;</code>. Vd <code>grep ERROR ../log/cu/app-2026-12-25.log | wc -l &gt;&gt; 3-ngay.txt</code>. Đáp số: 25/12 = <b>5</b>, 26/12 = <b>1</b>, hôm qua = <b>19</b>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Dự án: Biên bản sự cố</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Mở cửa hàng, tự gây sự cố bằng <code>vi cua-hang.conf</code> khoảng 1 phút rồi sửa lại. Viết biên bản: bắt đầu lúc mấy giờ, kết thúc lúc mấy giờ, bao nhiêu lần thanh toán hỏng, dùng những lệnh nào. Trình bày 5 phút buổi sau.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Giờ bắt đầu: <code>grep "thanh-toan 500" log/app.log | head -n 1</code>. Giờ kết thúc: <code>… | tail -n 1</code>. Số lần: <code>… | wc -l</code>. Lưu biên bản bằng <code>&gt;&gt;</code> hoặc <code>vi</code>.</div></details></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'nhapmon6';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+const HQ = ["2026-12-27 08:05:37 INFO GET /san-pham/banh-mi 200 khach=lan", "2026-12-27 08:07:21 INFO GET /trang-chu 200 khach=tuan", "2026-12-27 08:14:18 INFO POST /thanh-toan 200 don=DH1010 khach=lan", "2026-12-27 08:20:55 WARN GET /san-pham/tra-sua 200 cham 5.4s khach=tuan", "2026-12-27 08:23:08 INFO GET /san-pham/ca-phe 200 khach=an", "2026-12-27 08:27:03 WARN GET /san-pham/banh-bao 200 cham 5.6s khach=tuan", "2026-12-27 08:33:43 INFO POST /gio-hang 200 them ca-phe khach=hoa", "2026-12-27 08:36:25 INFO GET /trang-chu 200 khach=minh", "2026-12-27 08:40:07 INFO GET /trang-chu 200 khach=minh", "2026-12-27 08:44:06 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-27 08:47:27 INFO GET /san-pham/banh-mi 200 khach=minh", "2026-12-27 08:50:47 INFO GET /san-pham/banh-bao 200 khach=minh", "2026-12-27 08:56:13 INFO POST /gio-hang 200 them tra-sua khach=tuan", "2026-12-27 09:02:32 INFO GET /trang-chu 200 khach=tuan", "2026-12-27 09:03:48 INFO POST /gio-hang 200 them banh-mi khach=hoa", "2026-12-27 09:07:11 INFO GET /san-pham/tra-sua 200 khach=an", "2026-12-27 09:12:59 INFO GET /san-pham/ca-phe 200 khach=lan", "2026-12-27 09:15:36 INFO GET /trang-chu 200 khach=lan", "2026-12-27 09:17:48 INFO GET /san-pham/banh-mi 200 khach=lan", "2026-12-27 09:24:10 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-27 09:31:00 INFO POST /thanh-toan 200 don=DH1011 khach=minh", "2026-12-27 09:34:11 INFO POST /thanh-toan 200 don=DH1012 khach=minh", "2026-12-27 09:39:44 INFO GET /trang-chu 200 khach=lan", "2026-12-27 09:43:41 INFO GET /san-pham/ca-phe 200 khach=an", "2026-12-27 09:50:39 INFO GET /san-pham/banh-mi 200 khach=minh", "2026-12-27 09:54:57 INFO GET /san-pham/banh-bao 200 khach=minh", "2026-12-27 10:01:17 INFO POST /gio-hang 200 them banh-bao khach=lan", "2026-12-27 10:07:51 INFO GET /san-pham/tra-sua 200 khach=an", "2026-12-27 10:14:24 INFO POST /thanh-toan 200 don=DH1013 khach=minh", "2026-12-27 10:14:51 WARN GET /san-pham/ca-phe 200 cham 3.4s khach=minh", "2026-12-27 10:15:45 WARN GET /san-pham/tra-sua 200 cham 3.5s khach=hoa", "2026-12-27 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan", "2026-12-27 10:17:14 WARN ngan-hang: Error ket noi, thu lai khach=tuan", "2026-12-27 10:18:01 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan", "2026-12-27 10:18:29 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-27 10:19:22 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan", "2026-12-27 10:19:56 INFO POST /thanh-toan 200 don=DH1014 khach=tuan", "2026-12-27 10:20:51 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh", "2026-12-27 10:21:50 INFO POST /thanh-toan 200 don=DH1015 khach=minh", "2026-12-27 10:22:44 ERROR POST /thanh-toan 500 thanh toan that bai khach=an", "2026-12-27 10:23:38 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan", "2026-12-27 10:24:00 WARN ngan-hang: Error ket noi, thu lai khach=an", "2026-12-27 10:24:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan", "2026-12-27 10:25:21 WARN GET /san-pham/banh-bao 200 cham 6.4s khach=tuan", "2026-12-27 10:25:56 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan", "2026-12-27 10:26:46 ERROR POST /thanh-toan 500 thanh toan that bai khach=an", "2026-12-27 10:27:07 WARN ngan-hang: Error ket noi, thu lai khach=hoa", "2026-12-27 10:27:29 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh", "2026-12-27 10:28:09 ERROR POST /thanh-toan 500 thanh toan that bai khach=hoa", "2026-12-27 10:29:06 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan", "2026-12-27 10:29:53 WARN ngan-hang: Error ket noi, thu lai khach=lan", "2026-12-27 10:30:52 INFO POST /thanh-toan 200 don=DH1016 khach=minh", "2026-12-27 10:31:46 INFO POST /thanh-toan 200 don=DH1017 khach=minh", "2026-12-27 10:32:45 ERROR POST /thanh-toan 500 thanh toan that bai khach=an", "2026-12-27 10:33:27 WARN ngan-hang: Error ket noi, thu lai khach=minh", "2026-12-27 10:33:59 WARN GET /san-pham/ca-phe 200 cham 4.3s khach=minh", "2026-12-27 10:34:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan", "2026-12-27 10:35:13 INFO GET /trang-chu 200 khach=an", "2026-12-27 10:41:34 INFO GET /trang-chu 200 khach=lan", "2026-12-27 10:48:23 INFO GET /trang-chu 200 khach=hoa", "2026-12-27 10:53:41 INFO POST /thanh-toan 200 don=DH1018 khach=hoa", "2026-12-27 10:58:47 INFO GET /trang-chu 200 khach=lan", "2026-12-27 11:04:29 INFO GET /trang-chu 200 khach=an", "2026-12-27 11:07:03 INFO GET /trang-chu 200 khach=lan", "2026-12-27 11:09:23 INFO POST /gio-hang 200 them banh-mi khach=hoa", "2026-12-27 11:11:31 INFO POST /thanh-toan 200 don=DH1019 khach=tuan", "2026-12-27 11:15:18 INFO GET /san-pham/banh-bao 200 khach=tuan", "2026-12-27 11:19:19 INFO POST /gio-hang 200 them ca-phe khach=tuan", "2026-12-27 11:20:25 INFO GET /trang-chu 200 khach=lan", "2026-12-27 11:25:17 INFO GET /san-pham/tra-sua 200 khach=hoa", "2026-12-27 11:27:56 INFO GET /trang-chu 200 khach=an", "2026-12-27 11:29:03 INFO POST /thanh-toan 200 don=DH1020 khach=hoa", "2026-12-27 11:36:03 INFO GET /san-pham/ca-phe 200 khach=tuan", "2026-12-27 11:39:57 WARN GET /san-pham/tra-sua 200 cham 4.6s khach=hoa", "2026-12-27 11:42:05 INFO POST /thanh-toan 200 don=DH1021 khach=hoa", "2026-12-27 11:44:37 INFO POST /thanh-toan 200 don=DH1022 khach=tuan", "2026-12-27 11:46:13 INFO GET /san-pham/tra-sua 200 khach=hoa", "2026-12-27 11:47:18 INFO GET /trang-chu 200 khach=hoa", "2026-12-27 11:53:59 INFO GET /trang-chu 200 khach=hoa", "2026-12-27 11:58:26 INFO GET /san-pham/ca-phe 200 khach=an", "2026-12-27 12:02:45 INFO POST /gio-hang 200 them banh-bao khach=an", "2026-12-27 12:09:44 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-27 12:10:55 INFO POST /thanh-toan 200 don=DH1023 khach=lan", "2026-12-27 12:14:06 INFO GET /san-pham/banh-bao 200 khach=tuan", "2026-12-27 12:16:46 INFO GET /trang-chu 200 khach=tuan", "2026-12-27 12:19:54 INFO POST /gio-hang 200 them tra-sua khach=hoa", "2026-12-27 12:25:14 INFO POST /gio-hang 200 them banh-mi khach=tuan", "2026-12-27 12:31:44 INFO GET /san-pham/banh-mi 200 khach=lan", "2026-12-27 12:34:05 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-27 12:39:18 INFO GET /san-pham/banh-mi 200 khach=an", "2026-12-27 12:44:31 INFO GET /san-pham/tra-sua 200 khach=tuan", "2026-12-27 12:50:37 INFO GET /san-pham/tra-sua 200 khach=hoa", "2026-12-27 12:55:44 INFO POST /gio-hang 200 them tra-sua khach=hoa", "2026-12-27 12:59:15 INFO POST /thanh-toan 200 don=DH1024 khach=lan", "2026-12-27 13:05:14 INFO GET /san-pham/ca-phe 200 khach=lan", "2026-12-27 13:12:04 WARN GET /san-pham/banh-mi 200 cham 6.0s khach=tuan", "2026-12-27 13:18:01 INFO POST /thanh-toan 200 don=DH1025 khach=hoa", "2026-12-27 13:20:55 INFO GET /trang-chu 200 khach=tuan", "2026-12-27 13:23:59 WARN GET /san-pham/banh-mi 200 cham 6.2s khach=lan", "2026-12-27 13:27:04 INFO GET /trang-chu 200 khach=an", "2026-12-27 13:31:37 INFO GET /trang-chu 200 khach=tuan", "2026-12-27 13:33:03 INFO GET /trang-chu 200 khach=hoa", "2026-12-27 13:37:49 INFO GET /san-pham/banh-bao 200 khach=minh", "2026-12-27 13:41:03 INFO GET /san-pham/banh-bao 200 khach=an", "2026-12-27 13:46:34 INFO POST /thanh-toan 200 don=DH1026 khach=minh", "2026-12-27 13:49:36 INFO GET /san-pham/banh-mi 200 khach=tuan", "2026-12-27 13:53:14 INFO GET /trang-chu 200 khach=an", "2026-12-27 13:59:26 INFO POST /gio-hang 200 them ca-phe khach=an", "2026-12-27 14:02:28 INFO GET /san-pham/ca-phe 200 khach=minh", "2026-12-27 14:09:02 INFO POST /gio-hang 200 them banh-mi khach=minh"];
+const D25 = ["2026-12-25 08:04:51 INFO GET /san-pham/banh-bao 200 khach=an", "2026-12-25 08:10:51 INFO POST /thanh-toan 200 don=DH1001 khach=minh", "2026-12-25 08:15:54 INFO GET /trang-chu 200 khach=an", "2026-12-25 08:19:29 INFO GET /san-pham/banh-mi 200 khach=minh", "2026-12-25 08:26:24 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-25 08:32:58 INFO POST /gio-hang 200 them ca-phe khach=an", "2026-12-25 08:38:28 INFO GET /trang-chu 200 khach=lan", "2026-12-25 08:41:31 INFO POST /thanh-toan 200 don=DH1002 khach=an", "2026-12-25 08:45:18 INFO GET /san-pham/ca-phe 200 khach=tuan", "2026-12-25 08:51:45 INFO GET /trang-chu 200 khach=hoa", "2026-12-25 08:53:28 INFO GET /san-pham/tra-sua 200 khach=tuan", "2026-12-25 08:59:10 INFO GET /san-pham/tra-sua 200 khach=lan", "2026-12-25 09:02:07 INFO GET /trang-chu 200 khach=an", "2026-12-25 09:07:55 INFO GET /trang-chu 200 khach=lan", "2026-12-25 09:11:23 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-25 09:18:13 INFO GET /trang-chu 200 khach=lan", "2026-12-25 09:19:39 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-25 09:24:02 INFO POST /gio-hang 200 them banh-mi khach=tuan", "2026-12-25 09:26:43 INFO GET /trang-chu 200 khach=hoa", "2026-12-25 09:30:33 INFO POST /thanh-toan 200 don=DH1003 khach=lan", "2026-12-25 09:32:33 INFO POST /gio-hang 200 them ca-phe khach=minh", "2026-12-25 09:33:38 INFO POST /thanh-toan 200 don=DH1004 khach=lan", "2026-12-25 09:36:08 INFO GET /san-pham/ca-phe 200 khach=an", "2026-12-25 09:38:45 INFO POST /gio-hang 200 them banh-bao khach=minh", "2026-12-25 09:40:44 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-25 09:41:44 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-25 09:42:54 INFO GET /san-pham/ca-phe 200 khach=minh", "2026-12-25 09:49:02 INFO GET /trang-chu 200 khach=an"];
+const D26 = ["2026-12-26 08:02:14 INFO GET /trang-chu 200 khach=minh", "2026-12-26 08:08:26 INFO GET /san-pham/tra-sua 200 khach=hoa", "2026-12-26 08:10:04 INFO POST /gio-hang 200 them ca-phe khach=lan", "2026-12-26 08:13:08 INFO GET /san-pham/tra-sua 200 khach=lan", "2026-12-26 08:18:00 INFO POST /thanh-toan 200 don=DH1005 khach=minh", "2026-12-26 08:20:09 INFO POST /gio-hang 200 them ca-phe khach=tuan", "2026-12-26 08:23:48 INFO POST /thanh-toan 200 don=DH1006 khach=minh", "2026-12-26 08:26:09 INFO POST /gio-hang 200 them ca-phe khach=an", "2026-12-26 08:30:27 INFO GET /san-pham/banh-mi 200 khach=tuan", "2026-12-26 08:32:20 INFO GET /san-pham/banh-mi 200 khach=lan", "2026-12-26 08:35:30 INFO GET /trang-chu 200 khach=minh", "2026-12-26 08:41:35 INFO GET /san-pham/tra-sua 200 khach=tuan", "2026-12-26 08:43:10 INFO GET /san-pham/ca-phe 200 khach=minh", "2026-12-26 08:49:44 INFO GET /trang-chu 200 khach=an", "2026-12-26 08:52:28 INFO GET /trang-chu 200 khach=lan", "2026-12-26 08:57:16 INFO GET /trang-chu 200 khach=minh", "2026-12-26 09:00:40 INFO GET /trang-chu 200 khach=hoa", "2026-12-26 09:02:50 INFO POST /gio-hang 200 them tra-sua khach=tuan", "2026-12-26 09:09:43 INFO POST /gio-hang 200 them ca-phe khach=an", "2026-12-26 09:10:52 INFO POST /gio-hang 200 them tra-sua khach=tuan", "2026-12-26 09:12:09 INFO GET /san-pham/banh-mi 200 khach=lan", "2026-12-26 09:15:48 ERROR GET /anh/logo.png 404 khong tim thay file", "2026-12-26 09:17:26 INFO POST /thanh-toan 200 don=DH1007 khach=tuan", "2026-12-26 09:24:26 INFO GET /san-pham/tra-sua 200 khach=minh", "2026-12-26 09:31:16 INFO POST /thanh-toan 200 don=DH1008 khach=tuan", "2026-12-26 09:35:49 INFO POST /gio-hang 200 them banh-bao khach=lan", "2026-12-26 09:42:08 INFO POST /gio-hang 200 them banh-bao khach=tuan", "2026-12-26 09:48:19 INFO GET /trang-chu 200 khach=lan", "2026-12-26 09:50:18 INFO POST /thanh-toan 200 don=DH1009 khach=hoa", "2026-12-26 09:54:36 INFO GET /san-pham/banh-bao 200 khach=an"];
+const SCRIPT = "#!/bin/bash\n# ============================================================\n#  sinh-log.sh · Cửa hàng giả \"Bánh mì Sang\"  (Nhập môn 6)\n#  Mở cửa hàng: mỗi 2 giây ghi 1 dòng nhật ký vào\n#      ~/cua-hang/log/app.log\n#  Đóng cửa hàng: bấm Ctrl+C\n#  Script CHỈ làm việc trong thư mục ~/cua-hang, không xoá gì.\n#  Cách chạy:   bash sinh-log.sh\n# ============================================================\n\nNHA=\"$HOME/cua-hang\"\nLOG=\"$NHA/log/app.log\"\nCONF=\"$NHA/cua-hang.conf\"\n\nmkdir -p \"$NHA/log/cu\"\n\n# File cấu hình: học viên sửa bằng vi để tạo \"sự cố\"\nif [ ! -f \"$CONF\" ]; then\n  printf 'thanh_toan=bat\\n' > \"$CONF\"\nfi\n\n# Nhật ký các ngày trước (chỉ tạo nếu chưa có)\nif [ ! -f \"$NHA/log/app-hom-qua.log\" ]; then\ncat > \"$NHA/log/app-hom-qua.log\" <<'LOG1'\n2026-12-27 08:05:37 INFO GET /san-pham/banh-mi 200 khach=lan\n2026-12-27 08:07:21 INFO GET /trang-chu 200 khach=tuan\n2026-12-27 08:14:18 INFO POST /thanh-toan 200 don=DH1010 khach=lan\n2026-12-27 08:20:55 WARN GET /san-pham/tra-sua 200 cham 5.4s khach=tuan\n2026-12-27 08:23:08 INFO GET /san-pham/ca-phe 200 khach=an\n2026-12-27 08:27:03 WARN GET /san-pham/banh-bao 200 cham 5.6s khach=tuan\n2026-12-27 08:33:43 INFO POST /gio-hang 200 them ca-phe khach=hoa\n2026-12-27 08:36:25 INFO GET /trang-chu 200 khach=minh\n2026-12-27 08:40:07 INFO GET /trang-chu 200 khach=minh\n2026-12-27 08:44:06 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-27 08:47:27 INFO GET /san-pham/banh-mi 200 khach=minh\n2026-12-27 08:50:47 INFO GET /san-pham/banh-bao 200 khach=minh\n2026-12-27 08:56:13 INFO POST /gio-hang 200 them tra-sua khach=tuan\n2026-12-27 09:02:32 INFO GET /trang-chu 200 khach=tuan\n2026-12-27 09:03:48 INFO POST /gio-hang 200 them banh-mi khach=hoa\n2026-12-27 09:07:11 INFO GET /san-pham/tra-sua 200 khach=an\n2026-12-27 09:12:59 INFO GET /san-pham/ca-phe 200 khach=lan\n2026-12-27 09:15:36 INFO GET /trang-chu 200 khach=lan\n2026-12-27 09:17:48 INFO GET /san-pham/banh-mi 200 khach=lan\n2026-12-27 09:24:10 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-27 09:31:00 INFO POST /thanh-toan 200 don=DH1011 khach=minh\n2026-12-27 09:34:11 INFO POST /thanh-toan 200 don=DH1012 khach=minh\n2026-12-27 09:39:44 INFO GET /trang-chu 200 khach=lan\n2026-12-27 09:43:41 INFO GET /san-pham/ca-phe 200 khach=an\n2026-12-27 09:50:39 INFO GET /san-pham/banh-mi 200 khach=minh\n2026-12-27 09:54:57 INFO GET /san-pham/banh-bao 200 khach=minh\n2026-12-27 10:01:17 INFO POST /gio-hang 200 them banh-bao khach=lan\n2026-12-27 10:07:51 INFO GET /san-pham/tra-sua 200 khach=an\n2026-12-27 10:14:24 INFO POST /thanh-toan 200 don=DH1013 khach=minh\n2026-12-27 10:14:51 WARN GET /san-pham/ca-phe 200 cham 3.4s khach=minh\n2026-12-27 10:15:45 WARN GET /san-pham/tra-sua 200 cham 3.5s khach=hoa\n2026-12-27 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan\n2026-12-27 10:17:14 WARN ngan-hang: Error ket noi, thu lai khach=tuan\n2026-12-27 10:18:01 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan\n2026-12-27 10:18:29 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-27 10:19:22 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan\n2026-12-27 10:19:56 INFO POST /thanh-toan 200 don=DH1014 khach=tuan\n2026-12-27 10:20:51 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh\n2026-12-27 10:21:50 INFO POST /thanh-toan 200 don=DH1015 khach=minh\n2026-12-27 10:22:44 ERROR POST /thanh-toan 500 thanh toan that bai khach=an\n2026-12-27 10:23:38 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan\n2026-12-27 10:24:00 WARN ngan-hang: Error ket noi, thu lai khach=an\n2026-12-27 10:24:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan\n2026-12-27 10:25:21 WARN GET /san-pham/banh-bao 200 cham 6.4s khach=tuan\n2026-12-27 10:25:56 ERROR POST /thanh-toan 500 thanh toan that bai khach=tuan\n2026-12-27 10:26:46 ERROR POST /thanh-toan 500 thanh toan that bai khach=an\n2026-12-27 10:27:07 WARN ngan-hang: Error ket noi, thu lai khach=hoa\n2026-12-27 10:27:29 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh\n2026-12-27 10:28:09 ERROR POST /thanh-toan 500 thanh toan that bai khach=hoa\n2026-12-27 10:29:06 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan\n2026-12-27 10:29:53 WARN ngan-hang: Error ket noi, thu lai khach=lan\n2026-12-27 10:30:52 INFO POST /thanh-toan 200 don=DH1016 khach=minh\n2026-12-27 10:31:46 INFO POST /thanh-toan 200 don=DH1017 khach=minh\n2026-12-27 10:32:45 ERROR POST /thanh-toan 500 thanh toan that bai khach=an\n2026-12-27 10:33:27 WARN ngan-hang: Error ket noi, thu lai khach=minh\n2026-12-27 10:33:59 WARN GET /san-pham/ca-phe 200 cham 4.3s khach=minh\n2026-12-27 10:34:27 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan\n2026-12-27 10:35:13 INFO GET /trang-chu 200 khach=an\n2026-12-27 10:41:34 INFO GET /trang-chu 200 khach=lan\n2026-12-27 10:48:23 INFO GET /trang-chu 200 khach=hoa\n2026-12-27 10:53:41 INFO POST /thanh-toan 200 don=DH1018 khach=hoa\n2026-12-27 10:58:47 INFO GET /trang-chu 200 khach=lan\n2026-12-27 11:04:29 INFO GET /trang-chu 200 khach=an\n2026-12-27 11:07:03 INFO GET /trang-chu 200 khach=lan\n2026-12-27 11:09:23 INFO POST /gio-hang 200 them banh-mi khach=hoa\n2026-12-27 11:11:31 INFO POST /thanh-toan 200 don=DH1019 khach=tuan\n2026-12-27 11:15:18 INFO GET /san-pham/banh-bao 200 khach=tuan\n2026-12-27 11:19:19 INFO POST /gio-hang 200 them ca-phe khach=tuan\n2026-12-27 11:20:25 INFO GET /trang-chu 200 khach=lan\n2026-12-27 11:25:17 INFO GET /san-pham/tra-sua 200 khach=hoa\n2026-12-27 11:27:56 INFO GET /trang-chu 200 khach=an\n2026-12-27 11:29:03 INFO POST /thanh-toan 200 don=DH1020 khach=hoa\n2026-12-27 11:36:03 INFO GET /san-pham/ca-phe 200 khach=tuan\n2026-12-27 11:39:57 WARN GET /san-pham/tra-sua 200 cham 4.6s khach=hoa\n2026-12-27 11:42:05 INFO POST /thanh-toan 200 don=DH1021 khach=hoa\n2026-12-27 11:44:37 INFO POST /thanh-toan 200 don=DH1022 khach=tuan\n2026-12-27 11:46:13 INFO GET /san-pham/tra-sua 200 khach=hoa\n2026-12-27 11:47:18 INFO GET /trang-chu 200 khach=hoa\n2026-12-27 11:53:59 INFO GET /trang-chu 200 khach=hoa\n2026-12-27 11:58:26 INFO GET /san-pham/ca-phe 200 khach=an\n2026-12-27 12:02:45 INFO POST /gio-hang 200 them banh-bao khach=an\n2026-12-27 12:09:44 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-27 12:10:55 INFO POST /thanh-toan 200 don=DH1023 khach=lan\n2026-12-27 12:14:06 INFO GET /san-pham/banh-bao 200 khach=tuan\n2026-12-27 12:16:46 INFO GET /trang-chu 200 khach=tuan\n2026-12-27 12:19:54 INFO POST /gio-hang 200 them tra-sua khach=hoa\n2026-12-27 12:25:14 INFO POST /gio-hang 200 them banh-mi khach=tuan\n2026-12-27 12:31:44 INFO GET /san-pham/banh-mi 200 khach=lan\n2026-12-27 12:34:05 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-27 12:39:18 INFO GET /san-pham/banh-mi 200 khach=an\n2026-12-27 12:44:31 INFO GET /san-pham/tra-sua 200 khach=tuan\n2026-12-27 12:50:37 INFO GET /san-pham/tra-sua 200 khach=hoa\n2026-12-27 12:55:44 INFO POST /gio-hang 200 them tra-sua khach=hoa\n2026-12-27 12:59:15 INFO POST /thanh-toan 200 don=DH1024 khach=lan\n2026-12-27 13:05:14 INFO GET /san-pham/ca-phe 200 khach=lan\n2026-12-27 13:12:04 WARN GET /san-pham/banh-mi 200 cham 6.0s khach=tuan\n2026-12-27 13:18:01 INFO POST /thanh-toan 200 don=DH1025 khach=hoa\n2026-12-27 13:20:55 INFO GET /trang-chu 200 khach=tuan\n2026-12-27 13:23:59 WARN GET /san-pham/banh-mi 200 cham 6.2s khach=lan\n2026-12-27 13:27:04 INFO GET /trang-chu 200 khach=an\n2026-12-27 13:31:37 INFO GET /trang-chu 200 khach=tuan\n2026-12-27 13:33:03 INFO GET /trang-chu 200 khach=hoa\n2026-12-27 13:37:49 INFO GET /san-pham/banh-bao 200 khach=minh\n2026-12-27 13:41:03 INFO GET /san-pham/banh-bao 200 khach=an\n2026-12-27 13:46:34 INFO POST /thanh-toan 200 don=DH1026 khach=minh\n2026-12-27 13:49:36 INFO GET /san-pham/banh-mi 200 khach=tuan\n2026-12-27 13:53:14 INFO GET /trang-chu 200 khach=an\n2026-12-27 13:59:26 INFO POST /gio-hang 200 them ca-phe khach=an\n2026-12-27 14:02:28 INFO GET /san-pham/ca-phe 200 khach=minh\n2026-12-27 14:09:02 INFO POST /gio-hang 200 them banh-mi khach=minh\nLOG1\nfi\nif [ ! -f \"$NHA/log/cu/app-2026-12-25.log\" ]; then\ncat > \"$NHA/log/cu/app-2026-12-25.log\" <<'LOG2'\n2026-12-25 08:04:51 INFO GET /san-pham/banh-bao 200 khach=an\n2026-12-25 08:10:51 INFO POST /thanh-toan 200 don=DH1001 khach=minh\n2026-12-25 08:15:54 INFO GET /trang-chu 200 khach=an\n2026-12-25 08:19:29 INFO GET /san-pham/banh-mi 200 khach=minh\n2026-12-25 08:26:24 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-25 08:32:58 INFO POST /gio-hang 200 them ca-phe khach=an\n2026-12-25 08:38:28 INFO GET /trang-chu 200 khach=lan\n2026-12-25 08:41:31 INFO POST /thanh-toan 200 don=DH1002 khach=an\n2026-12-25 08:45:18 INFO GET /san-pham/ca-phe 200 khach=tuan\n2026-12-25 08:51:45 INFO GET /trang-chu 200 khach=hoa\n2026-12-25 08:53:28 INFO GET /san-pham/tra-sua 200 khach=tuan\n2026-12-25 08:59:10 INFO GET /san-pham/tra-sua 200 khach=lan\n2026-12-25 09:02:07 INFO GET /trang-chu 200 khach=an\n2026-12-25 09:07:55 INFO GET /trang-chu 200 khach=lan\n2026-12-25 09:11:23 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-25 09:18:13 INFO GET /trang-chu 200 khach=lan\n2026-12-25 09:19:39 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-25 09:24:02 INFO POST /gio-hang 200 them banh-mi khach=tuan\n2026-12-25 09:26:43 INFO GET /trang-chu 200 khach=hoa\n2026-12-25 09:30:33 INFO POST /thanh-toan 200 don=DH1003 khach=lan\n2026-12-25 09:32:33 INFO POST /gio-hang 200 them ca-phe khach=minh\n2026-12-25 09:33:38 INFO POST /thanh-toan 200 don=DH1004 khach=lan\n2026-12-25 09:36:08 INFO GET /san-pham/ca-phe 200 khach=an\n2026-12-25 09:38:45 INFO POST /gio-hang 200 them banh-bao khach=minh\n2026-12-25 09:40:44 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-25 09:41:44 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-25 09:42:54 INFO GET /san-pham/ca-phe 200 khach=minh\n2026-12-25 09:49:02 INFO GET /trang-chu 200 khach=an\nLOG2\nfi\nif [ ! -f \"$NHA/log/cu/app-2026-12-26.log\" ]; then\ncat > \"$NHA/log/cu/app-2026-12-26.log\" <<'LOG3'\n2026-12-26 08:02:14 INFO GET /trang-chu 200 khach=minh\n2026-12-26 08:08:26 INFO GET /san-pham/tra-sua 200 khach=hoa\n2026-12-26 08:10:04 INFO POST /gio-hang 200 them ca-phe khach=lan\n2026-12-26 08:13:08 INFO GET /san-pham/tra-sua 200 khach=lan\n2026-12-26 08:18:00 INFO POST /thanh-toan 200 don=DH1005 khach=minh\n2026-12-26 08:20:09 INFO POST /gio-hang 200 them ca-phe khach=tuan\n2026-12-26 08:23:48 INFO POST /thanh-toan 200 don=DH1006 khach=minh\n2026-12-26 08:26:09 INFO POST /gio-hang 200 them ca-phe khach=an\n2026-12-26 08:30:27 INFO GET /san-pham/banh-mi 200 khach=tuan\n2026-12-26 08:32:20 INFO GET /san-pham/banh-mi 200 khach=lan\n2026-12-26 08:35:30 INFO GET /trang-chu 200 khach=minh\n2026-12-26 08:41:35 INFO GET /san-pham/tra-sua 200 khach=tuan\n2026-12-26 08:43:10 INFO GET /san-pham/ca-phe 200 khach=minh\n2026-12-26 08:49:44 INFO GET /trang-chu 200 khach=an\n2026-12-26 08:52:28 INFO GET /trang-chu 200 khach=lan\n2026-12-26 08:57:16 INFO GET /trang-chu 200 khach=minh\n2026-12-26 09:00:40 INFO GET /trang-chu 200 khach=hoa\n2026-12-26 09:02:50 INFO POST /gio-hang 200 them tra-sua khach=tuan\n2026-12-26 09:09:43 INFO POST /gio-hang 200 them ca-phe khach=an\n2026-12-26 09:10:52 INFO POST /gio-hang 200 them tra-sua khach=tuan\n2026-12-26 09:12:09 INFO GET /san-pham/banh-mi 200 khach=lan\n2026-12-26 09:15:48 ERROR GET /anh/logo.png 404 khong tim thay file\n2026-12-26 09:17:26 INFO POST /thanh-toan 200 don=DH1007 khach=tuan\n2026-12-26 09:24:26 INFO GET /san-pham/tra-sua 200 khach=minh\n2026-12-26 09:31:16 INFO POST /thanh-toan 200 don=DH1008 khach=tuan\n2026-12-26 09:35:49 INFO POST /gio-hang 200 them banh-bao khach=lan\n2026-12-26 09:42:08 INFO POST /gio-hang 200 them banh-bao khach=tuan\n2026-12-26 09:48:19 INFO GET /trang-chu 200 khach=lan\n2026-12-26 09:50:18 INFO POST /thanh-toan 200 don=DH1009 khach=hoa\n2026-12-26 09:54:36 INFO GET /san-pham/banh-bao 200 khach=an\nLOG3\nfi\n\nKHACH=(lan minh hoa tuan an)\nMON=(banh-mi ca-phe tra-sua banh-bao)\nDON=$(( 2000 + RANDOM % 900 ))\nDEM=0\n\nghi() {\n  echo \"$(date '+%Y-%m-%d %H:%M:%S') $1\" >> \"$LOG\"\n  DEM=$(( DEM + 1 ))\n}\n\ndong_cua() {\n  echo\n  echo \"🔒 Đã đóng cửa hàng. Hôm nay ghi $DEM dòng.\"\n  echo \"   Nhật ký vẫn còn ở: $LOG\"\n  exit 0\n}\ntrap dong_cua INT\n\necho \"🏪 Cửa hàng Bánh mì Sang đã mở cửa.\"\necho \"   Nhật ký: $LOG\"\necho \"   Cấu hình: $CONF\"\necho \"   Bấm Ctrl+C để đóng cửa hàng.\"\necho\nghi \"INFO cua hang mo cua\"\n\nwhile true; do\n  k=${KHACH[$(( RANDOM % 5 ))]}\n  m=${MON[$(( RANDOM % 4 ))]}\n  tt=$(grep '^thanh_toan=' \"$CONF\" | cut -d= -f2)\n  r=$(( RANDOM % 100 ))\n  if [ $r -lt 25 ]; then\n    ghi \"INFO GET /trang-chu 200 khach=$k\"\n  elif [ $r -lt 40 ]; then\n    ghi \"INFO GET /san-pham/$m 200 khach=$k\"\n  elif [ $r -lt 52 ]; then\n    ghi \"INFO POST /gio-hang 200 them $m khach=$k\"\n  elif [ $r -lt 88 ]; then\n    if [ \"$tt\" = \"tat\" ]; then\n      ghi \"ERROR POST /thanh-toan 500 thanh toan that bai khach=$k\"\n    else\n      ghi \"INFO POST /thanh-toan 200 don=DH$DON khach=$k\"\n      DON=$(( DON + 1 ))\n    fi\n  elif [ $r -lt 95 ]; then\n    ghi \"WARN GET /san-pham/$m 200 cham $(( RANDOM % 4 + 3 )).$(( RANDOM % 10 ))s khach=$k\"\n  else\n    ghi \"ERROR GET /anh/logo.png 404 khong tim thay file\"\n  fi\n  printf '\\r🟢 Đang bán hàng... đã ghi %d dòng (thanh_toan=%s)   ' \"$DEM\" \"$tt\"\n  sleep 2\ndone\n";
+/* ===================== Nhập môn 6 · Terminal nâng cao ===================== */
+const T = sel => { const el = $(sel); return {
+  clear(){ el.innerHTML = ''; },
+  add(h, c = ''){ const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = h; el.appendChild(d); while (el.children.length > 80) el.firstChild.remove(); el.scrollTop = el.scrollHeight; return d; } }; };
+function spread(Q){ return Q.map((x,i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+const LVL = ['INFO','WARN','ERROR'];
+const lvl = l => { const w = l.split(' ').slice(0, 4).find(x => LVL.includes(x)); return w || ''; };
+const colorLog = l => esc(l).replace(/\b(INFO|WARN|ERROR)\b/, m => `<span class="lvl-${m}">${m}</span>`);
+const lgDiv = (l, extra = '') => `<div class="lg ${lvl(l)} ${extra}">${colorLog(l)}</div>`;
+const OMZ = (w, bad) => `<span class="ar${bad ? ' bad' : ''}">➜</span>&nbsp; <span class="dr">${w}</span>`;
+const PRM = (w, bad) => `<span class="p">${OMZ(w, bad)}</span> `;
+
+/* ---------- cửa hàng giả (dùng chung) ---------- */
+const KH = ['lan','minh','hoa','tuan','an'], MON = ['banh-mi','ca-phe','tra-sua','banh-bao'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let DON = 2300;
+const p2 = n => String(n).padStart(2, '0');
+function tsOf(d){ return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; }
+function genLine(tat, d = new Date()){
+  const k = pick(KH), m = pick(MON), r = Math.random() * 100; let s;
+  if (r < 25) s = `INFO GET /trang-chu 200 khach=${k}`;
+  else if (r < 40) s = `INFO GET /san-pham/${m} 200 khach=${k}`;
+  else if (r < 52) s = `INFO POST /gio-hang 200 them ${m} khach=${k}`;
+  else if (r < 88) s = tat ? `ERROR POST /thanh-toan 500 thanh toan that bai khach=${k}` : `INFO POST /thanh-toan 200 don=DH${DON++} khach=${k}`;
+  else if (r < 95) s = `WARN GET /san-pham/${m} 200 cham ${3 + Math.floor(Math.random() * 4)}.${Math.floor(Math.random() * 10)}s khach=${k}`;
+  else s = 'ERROR GET /anh/logo.png 404 khong tim thay file';
+  return tsOf(d) + ' ' + s;
+}
+
+/* ---------- tải script ---------- */
+(function(){
+  const b = $('#dlKit'); if (!b) return;
+  b.onclick = () => {
+    try {
+      const url = URL.createObjectURL(new Blob([SCRIPT], { type:'text/x-shellscript' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'sinh-log.sh'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      $('#dlMsg').textContent = '✅ Đã tải. Xem trong thư mục Tải về (Downloads).';
+    } catch(e){ $('#dlMsg').textContent = 'Không tải được, nhờ người dạy gửi file.'; }
+  };
+})();
+
+/* ================= BUỔI 1 ================= */
+players.nhatky = async (P) => {
+  P.plan(5);
+  const box = $('#nkLines'), cnt = $('#nkCount'); box.innerHTML = ''; let n = 0;
+  const add = l => { box.insertAdjacentHTML('beforeend', lgDiv(l, 'new')); n++; cnt.textContent = n + ' dòng'; while (box.children.length > 10) box.firstChild.remove(); return box.lastElementChild; };
+  const who = (i, a, s) => { $('#nkIco').textContent = i; $('#nkAct').textContent = a; $('#nkSub').textContent = s; };
+  ['#nkShop','#nkWho'].forEach(x => P.hl(x, false)); who('🧑', 'Khách hàng', 'đang chờ…');
+  const go = async () => { await P.move('#nkChip', '#nkWho', '#nkBook', { dur:1300, text:'✍️ ghi sổ', cls:'chip' }); P.hide('#nkChip'); };
+  await P.step('Khách <b>lan</b> mở trang chủ → app ghi một dòng <b>INFO</b> (thông tin)');
+  who('🧑', 'lan xem trang chủ', 'GET /trang-chu'); P.hl('#nkWho'); await go();
+  add('2026-12-28 10:15:02 INFO GET /trang-chu 200 khach=lan');
+  await P.step('Lan bỏ bánh mì vào giỏ, khách <b>hoa</b> trả tiền xong → thêm dòng, <b>theo thứ tự thời gian</b>');
+  who('🛒', 'lan thêm vào giỏ', 'POST /gio-hang'); await go(); add('2026-12-28 10:15:40 INFO POST /gio-hang 200 them banh-mi khach=lan');
+  who('💳', 'hoa thanh toán', 'POST /thanh-toan'); await go(); add('2026-12-28 10:16:05 INFO POST /thanh-toan 200 don=DH2301 khach=hoa');
+  await P.step('Trang chạy chậm là <b>WARN</b> (để ý). Thanh toán của lan hỏng là <b>ERROR</b> (lỗi)');
+  who('🐢', 'trang sản phẩm chậm', '4.2 giây'); await go(); add('2026-12-28 10:16:20 WARN GET /san-pham/ca-phe 200 cham 4.2s khach=an');
+  who('💥', 'lan thanh toán hỏng', 'POST /thanh-toan'); P.hl('#nkWho', 'bad'); await go();
+  const e = add('2026-12-28 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan'); P.hl(e, 'bad'); P.hl('#nkShop', 'bad');
+  await P.step('Đọc một dòng từ trái sang phải: <b>lúc nào · mức độ · việc gì · kết quả</b>');
+  P.show(4); P.hl('#nkWho', false);
+  await P.step('Cả ngày có <b>hàng nghìn dòng</b>. Không ai đọc hết: cần lệnh để <b>tìm đúng chỗ</b>');
+  P.hl('#nkShop', false); who('👥', 'rất nhiều khách', 'cả ngày');
+  const base = new Date(2026, 11, 28, 10, 16, 40);
+  for (let i = 0; i < 8; i++){ base.setSeconds(base.getSeconds() + 7 + Math.floor(Math.random() * 20)); add(genLine(false, base)); await P.wait(160); }
+  for (const v of [120, 480, 1250, 3100, 5000]){ cnt.textContent = v.toLocaleString('vi-VN') + ' dòng'; await P.wait(260); }
+  P.done('📒 <b>log</b> = sổ nhật ký của app · 🚦 <b>INFO</b> bình thường · <b>WARN</b> để ý · <b>ERROR</b> hỏng');
+};
+
+players.doc = async (P) => {
+  P.plan(5);
+  const fv = $('#dcFile'), t = T('#dcTerm'); t.clear();
+  const top = HQ.slice(0, 5), bot = HQ.slice(-5);
+  const showHQ = () => { fv.innerHTML = '<div class="nkhead">📒 log/app-hom-qua.log <span class="m">110 dòng</span></div>' + top.map(l => lgDiv(l, 'tp')).join('') + '<div class="gap">⋮ 100 dòng ở giữa ⋮</div>' + bot.map(l => lgDiv(l, 'bt')).join(''); };
+  showHQ();
+  const mark = (cls, on) => fv.querySelectorAll('.lg').forEach(x => { x.classList.remove('good','dim'); if (on) x.classList.add(x.classList.contains(cls) ? 'good' : 'dim'); });
+  await P.step('<b>cat</b>: in <b>cả 110 dòng</b>. Trôi vèo qua, chỉ kịp thấy đoạn cuối');
+  P.show(1); t.add(PRM('cua-hang') + 'cat log/app-hom-qua.log'); fv.querySelectorAll('.lg').forEach(x => P.hl(x));
+  for (let i = 0; i < HQ.length; i += 3){ t.add(colorLog(HQ[i])); await P.wait(18); }
+  for (const l of bot) t.add(colorLog(l));
+  fv.querySelectorAll('.lg').forEach(x => P.hl(x, false));
+  await P.step('<b>head -n 5</b>: chỉ <b>5 dòng đầu</b>, như đọc trang đầu sổ: sáng nay mở cửa ra sao');
+  P.show(2); t.clear(); mark('tp', true); t.add(PRM('cua-hang') + 'head -n 5 log/app-hom-qua.log'); await P.wait(400);
+  for (const l of top){ t.add(colorLog(l)); await P.wait(200); }
+  await P.step('<b>tail -n 5</b>: <b>5 dòng cuối</b>, như lật trang cuối: chuyện gì <b>vừa</b> xảy ra');
+  P.show(3); t.clear(); mark('bt', true); t.add(PRM('cua-hang') + 'tail -n 5 log/app-hom-qua.log'); await P.wait(400);
+  for (const l of bot){ t.add(colorLog(l)); await P.wait(200); }
+  await P.step('<b>tail -f</b> log/app.log: <b>đứng chờ</b>, sổ ghi dòng mới là <b>in ra ngay</b>');
+  P.show(4); t.clear(); mark('', false);
+  const d = new Date(2026, 11, 28, 10, 20, 0); const live = []; for (let i = 0; i < 5; i++){ d.setSeconds(d.getSeconds() + 2); live.push(genLine(false, d)); }
+  fv.innerHTML = '<div class="nkhead">📒 log/app.log <span class="m">đang ghi…</span></div><div id="dcLive"></div>';
+  const lv = $('#dcLive'); live.forEach(l => lv.insertAdjacentHTML('beforeend', lgDiv(l)));
+  t.add(PRM('cua-hang') + 'tail -f log/app.log'); live.forEach(l => t.add(colorLog(l)));
+  const tick = (show) => { d.setSeconds(d.getSeconds() + 2); const l = genLine(false, d); lv.insertAdjacentHTML('beforeend', lgDiv(l, 'new good')); while (lv.children.length > 11) lv.firstChild.remove(); if (show) t.add(colorLog(l), 'k'); };
+  for (let i = 0; i < 4; i++){ await P.wait(1300); tick(true); }
+  await P.step('Bấm <b>Ctrl+C</b> = <b>thôi xem</b> (mũi tên <b>đỏ</b> là bình thường). Cửa hàng vẫn ghi sổ');
+  t.add('^C'); t.add(PRM('cua-hang', true));
+  for (let i = 0; i < 2; i++){ await P.wait(1300); tick(false); }
+  P.done('📖 <b>cat</b> cả sổ · <b>head</b> trang đầu · <b>tail</b> trang cuối · 📺 <b>tail -f</b> xem trực tiếp, <b>Ctrl+C</b> thôi xem');
+};
+
+const VI = (bufSel, stSel) => {
+  const buf = $(bufSel), st = $(stSel);
+  return {
+    draw(lines, cur, mode, msg, cls){
+      const rows = [];
+      for (let r = 0; r < 6; r++){
+        if (r < lines.length){
+          let L = esc(lines[r]);
+          if (cur && cur[0] === r){ const raw = lines[r]; const c = Math.min(cur[1], raw.length); const ch = raw[c] || ' '; L = esc(raw.slice(0, c)) + `<span class="cur">${esc(ch)}</span>` + esc(raw.slice(c + 1)); }
+          rows.push(L);
+        } else rows.push('<span class="tl">~</span>');
+      }
+      buf.innerHTML = rows.join('\n');
+      st.className = 'vi-st' + (cls ? ' ' + cls : (mode === 'insert' ? ' ins' : ''));
+      st.textContent = msg !== undefined ? msg : (mode === 'insert' ? '-- INSERT --' : '');
+    },
+    off(h){ buf.innerHTML = `<div class="vi-off">${h}</div>`; st.className = 'vi-st'; st.textContent = ''; }
+  };
+};
+
+players.cauhinh = async (P) => {
+  P.plan(5);
+  const v = VI('#chBuf', '#chSt'), t = T('#chTerm'); t.clear();
+  const d = new Date(2026, 11, 28, 10, 30, 0);
+  const feed = async (n, tat, cls) => { for (let i = 0; i < n; i++){ d.setSeconds(d.getSeconds() + 2); let l = genLine(tat, d); if (tat && !l.includes('thanh-toan')) l = tsOf(d) + ` ERROR POST /thanh-toan 500 thanh toan that bai khach=${pick(KH)}`; t.add(colorLog(l), tat ? 'e' : cls || ''); await P.wait(650); } };
+  t.add(PRM('cua-hang') + 'tail -f log/app.log', 'm');
+  for (let i = 0; i < 3; i++){ d.setSeconds(d.getSeconds() + 2); t.add(colorLog(genLine(false, d))); }
+  v.off('🪟 Cửa sổ 2 đang chờ lệnh…');
+  const typeIn = async (pre, txt, row) => { let s = pre; for (const ch of txt){ s += ch; v.draw([s], [row, s.length], 'insert'); await P.wait(140); } return s; };
+  await P.step('File cấu hình = <b>bảng nội quy</b> của app. Đang ghi: thanh toán <b>bat</b> (bật)');
+  P.show(1); v.off('<span style="font-family:var(--mono);text-align:left">% cat cua-hang.conf<br>thanh_toan=bat</span>');
+  await feed(2, false);
+  await P.step('<b>vi cua-hang.conf</b> → <b>i</b> → mũi tên tới cuối dòng → <b>Backspace</b> xoá chữ <b>bat</b>');
+  let s = 'thanh_toan=bat'; v.draw([s], [0, 0], 'normal', '"cua-hang.conf" 1L'); await P.wait(800);
+  v.draw([s], [0, 0], 'insert'); await P.wait(500);
+  for (let c = 1; c <= s.length; c++){ v.draw([s], [0, c], 'insert'); await P.wait(60); }
+  for (let i = 0; i < 3; i++){ s = s.slice(0, -1); v.draw([s], [0, s.length], 'insert'); await P.wait(380); }
+  await P.step('Gõ <b>tat</b> (tắt) → <b>Esc</b> → <b>:wq</b> → Enter: lưu lại');
+  s = await typeIn(s, 'tat', 0); await P.wait(300);
+  v.draw([s], [0, s.length - 1], 'normal'); await P.wait(500); v.draw([s], [0, s.length - 1], 'normal', ':wq'); await P.wait(900);
+  v.off('💾 Đã lưu. App đọc lại bảng nội quy:<br><b>thanh_toan=tat</b>');
+  await P.step('Nhìn cửa sổ <b>tail -f</b>: dòng <b>ERROR</b> thanh toán bắt đầu hiện ra');
+  await feed(4, true);
+  await P.step('Sửa lại <b>bat</b>, <b>:wq</b>: lỗi ngừng. Sửa xong là <b>nhìn log</b> ngay');
+  s = 'thanh_toan=tat'; v.draw([s], [0, s.length - 1], 'normal', '"cua-hang.conf" 1L'); await P.wait(500);
+  for (let i = 0; i < 3; i++){ s = s.slice(0, -1); v.draw([s], [0, s.length], 'insert'); await P.wait(250); }
+  s = await typeIn(s, 'bat', 0); v.draw([s], [0, s.length - 1], 'normal', ':wq'); await P.wait(800); v.off('💾 Đã lưu: <b>thanh_toan=bat</b>');
+  await feed(3, false, 'k');
+  P.done('🔧 Sửa <b>cấu hình</b> bằng <b>vi</b> · 📺 nhìn kết quả bằng <b>tail -f</b> · 📒 log chỉ <b>đọc</b>, không sửa');
+};
+
+players.loc = async (P) => {
+  P.plan(6);
+  const S = ['10:14:50 INFO GET /trang-chu 200 khach=an', '10:15:12 INFO POST /gio-hang 200 them banh-mi khach=lan', '10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan', '10:17:14 WARN ngan-hang: Error ket noi, thu lai khach=tuan', '10:17:40 INFO GET /san-pham/ca-phe 200 khach=hoa', '10:18:05 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh', '10:19:30 INFO POST /thanh-toan 200 don=DH1015 khach=hoa', '10:20:02 ERROR GET /anh/logo.png 404 khong tim thay file'];
+  const box = $('#lcLines'); box.innerHTML = '<div class="nkhead">📒 mau.log <span class="m">8 dòng</span></div>' + S.map(l => lgDiv(l)).join('');
+  const rows = [...box.querySelectorAll('.lg')];
+  const t = T('#lcTerm'); t.clear(); $('#lcNum').textContent = '🔢';
+  ['#lcPipe','#lcCount'].forEach(x => P.hl(x, false));
+  const filt = f => rows.forEach((r, i) => { r.classList.remove('good','dim','hl','bad'); if (f) r.classList.add(f(S[i]) ? 'good' : 'dim'); });
+  await P.step('<b>grep ERROR mau.log</b>: như <b>bộ lọc</b> trong Excel, chỉ giữ dòng có chữ <b>ERROR</b>');
+  P.show(1); t.add(PRM('cua-hang') + 'grep ERROR mau.log'); await P.wait(400); filt(l => l.includes('ERROR'));
+  for (const l of S.filter(l => l.includes('ERROR'))){ t.add(colorLog(l)); await P.wait(250); }
+  await P.step('grep <b>phân biệt chữ hoa, thường</b>: dòng có chữ <b>Error</b> bị bỏ sót. Thêm <b>-i</b>');
+  P.hl(rows[3], 'hl'); await P.wait(900);
+  t.add(PRM('cua-hang') + 'grep -i error mau.log'); await P.wait(400); filt(l => /error/i.test(l));
+  for (const l of S.filter(l => /error/i.test(l))){ t.add(colorLog(l)); await P.wait(250); }
+  await P.step('Dấu <b>|</b> (ống nối): kết quả <b>không ra màn hình</b>, mà chuyền sang lệnh sau');
+  filt(l => l.includes('ERROR')); t.add(PRM('cua-hang') + 'grep ERROR mau.log | wc -l');
+  await P.move('#lcChip', '#lcLines', '#lcPipe', { dur:1500, text:'3 dòng ERROR', cls:'chip' }); P.hl('#lcPipe');
+  await P.step('<b>wc -l</b> đếm số dòng: <b>3</b>. Khỏi đếm bằng tay');
+  P.show(4); await P.move('#lcChip', '#lcPipe', '#lcCount', { dur:1200 }); P.hide('#lcChip');
+  $('#lcNum').textContent = '3'; P.hl('#lcCount', 'good'); t.add('       3', 'k');
+  await P.step('<b>grep -r DH1007 log</b>: lục <b>cả thư mục</b>. Đầu mỗi dòng ghi <b>tên file</b>');
+  filt(null); rows.forEach(r => r.classList.add('dim')); P.hl('#lcPipe', false); P.hl('#lcCount', false);
+  t.add(PRM('cua-hang') + 'grep -r DH1007 log'); await P.wait(500);
+  t.add('<span class="k">log/cu/app-2026-12-26.log</span>:' + colorLog('2026-12-26 09:17:26 INFO POST /thanh-toan 200 don=DH1007 khach=tuan'));
+  await P.step('<b>find . -name "*.log"</b>: tìm theo <b>tên file</b>, không đọc bên trong');
+  t.add(PRM('cua-hang') + 'find . -name "*.log"'); await P.wait(500);
+  for (const f of ['./log/app-hom-qua.log', './log/app.log', './log/cu/app-2026-12-26.log', './log/cu/app-2026-12-25.log']){ t.add(f); await P.wait(220); }
+  P.done('🔦 <b>grep</b> lọc dòng (<b>-i</b> hoa thường như nhau, <b>-r</b> cả thư mục) · 🧪 <b>|</b> chuyền tay · 🔢 <b>wc -l</b> đếm · 🔍 <b>find</b> tìm tên file');
+};
+
+/* ================= BUỔI 2 ================= */
+players.lichsu = async (P) => {
+  P.plan(5);
+  const list = $('#lsList'), t = T('#lsTerm'); list.innerHTML = ''; t.clear(); let n = 0;
+  const addH = c => { n++; list.insertAdjacentHTML('beforeend', `<div class="hi" id="ls${n}"><span class="n">${n}</span><code>${esc(c)}</code></div>`); return '#ls' + n; };
+  const typ = async (c, bad) => { const d = t.add(PRM('cua-hang', bad)); for (const ch of c){ d.insertAdjacentText('beforeend', ch); await P.wait(35); } return d; };
+  await P.step('Mỗi lệnh bạn gõ được ghi vào <b>sổ lịch sử</b>, theo thứ tự');
+  P.show(1);
+  await typ('tail -f log/app.log'); addH('tail -f log/app.log'); t.add(colorLog('2026-12-28 10:40:02 INFO GET /trang-chu 200 khach=an')); t.add('^C'); await P.wait(500);
+  await typ('vi cua-hang.conf', true); addH('vi cua-hang.conf'); await P.wait(400);
+  await typ('grep INFO log/app.log | wc -l'); addH('grep INFO log/app.log | wc -l'); t.add('      41'); await P.wait(400);
+  await P.step('<b>history</b>: in sổ ra, mỗi dòng có <b>số thứ tự</b>');
+  P.show(2); await typ('history'); await P.wait(300);
+  [...list.children].forEach((x, i) => { t.add(`    ${i + 1}  ${esc(x.querySelector('code').textContent)}`); P.hl(x); });
+  addH('history'); await P.wait(600); [...list.children].forEach(x => P.hl(x, false));
+  await P.step('<b>!!</b> rồi Enter: Oh My Zsh <b>điền lại</b> lệnh vừa rồi. <b>Enter</b> lần nữa để chạy');
+  P.show(3); const bb = await typ('!!'); await P.wait(700); bb.innerHTML = PRM('cua-hang') + 'grep INFO log/app.log | wc -l <span class="m">← điền sẵn, bấm Enter</span>'; await P.wait(1200); bb.innerHTML = PRM('cua-hang') + 'grep INFO log/app.log | wc -l'; t.add('      47', 'k');
+  P.hl(addH('grep INFO log/app.log | wc -l'), 'good');
+  await P.step('<b>Ctrl+R</b> rồi gõ <b>tail</b>: máy <b>lục sổ</b>, hiện lệnh khớp gần nhất');
+  P.show(4); const d = t.add('<span class="k">bck-i-search:</span> <span id="lsQ"></span>_');
+  for (const ch of 'tail'){ $('#lsQ').textContent += ch; await P.wait(260); }
+  await P.wait(300); d.innerHTML = PRM('cua-hang') + '<span class="hlw">tail</span> -f log/app.log<br><span class="k">bck-i-search:</span> tail_'; P.hl('#ls1', 'hl');
+  await P.step('Bấm <b>Enter</b> là chạy, đổi ý thì <b>Ctrl+C</b>. Khỏi gõ lại lệnh dài');
+  d.innerHTML = PRM('cua-hang') + 'tail -f log/app.log'; P.hl('#ls1', 'good'); addH('tail -f log/app.log');
+  const dt = new Date(2026, 11, 28, 10, 41, 0);
+  for (let i = 0; i < 3; i++){ dt.setSeconds(dt.getSeconds() + 2); t.add(colorLog(genLine(false, dt))); await P.wait(700); }
+  t.add('^C'); t.add(PRM('cua-hang', true));
+  P.done('📜 <b>history</b> xem sổ · <b>!!</b> + Enter làm lại · <b>Ctrl+R</b> lục sổ bằng vài chữ');
+};
+
+players.alias = async (P) => {
+  P.plan(5);
+  const t = T('#alTerm'); t.clear(); ['#alLong','#alCard','#alRc'].forEach(x => P.hl(x, false)); $('#alRcSub').textContent = 'sổ tay đọc mỗi lần mở';
+  const L = 'grep ERROR ~/cua-hang/log/app.log';
+  const outp = () => { t.add(colorLog('2026-12-28 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan')); t.add(colorLog('2026-12-28 10:20:02 ERROR GET /anh/logo.png 404 khong tim thay file')); };
+  const typ = async (c, w = '~', bad) => { const d = t.add(PRM(w, bad)); for (const ch of c){ d.insertAdjacentText('beforeend', ch); await P.wait(30); } };
+  await P.step('Lệnh dài, mỗi ngày gõ <b>chục lần</b>. Gõ dài là dễ sai');
+  P.hl('#alLong', 'bad'); await typ(L); await P.wait(300); outp();
+  await P.step('<b>alias xemloi=\'…\'</b>: đặt <b>tên tắt</b>, như lưu danh bạ “Mẹ”');
+  P.show(2); await typ(`alias xemloi='${L}'`); await P.move('#alChip', '#alLong', '#alCard', { dur:1400, text:'📇 xemloi', cls:'chip' }); P.hide('#alChip'); P.hl('#alLong', false); P.hl('#alCard', 'good');
+  await P.step('Gõ <b>xemloi</b>: máy tra danh bạ, chạy lệnh dài <b>thay bạn</b>');
+  await typ('xemloi'); await P.wait(400); outp();
+  await P.step('Đóng cửa sổ, mở cửa sổ mới: <b>quên mất</b>. Alias chỉ sống trong cửa sổ cũ');
+  t.clear(); t.add('🪟 Cửa sổ Terminal mới', 'm'); await P.wait(500); await typ('xemloi'); await P.wait(400); t.add('zsh: command not found: xemloi', 'e'); P.hl('#alCard', 'bad');
+  await P.step('Ghi vào <b>~/.zshrc</b>: sổ tay Terminal đọc <b>mỗi lần mở</b>. <b>source</b> = đọc lại ngay');
+  P.show(5); await typ('vi ~/.zshrc', '~', true); t.add(`(thêm dòng cuối: alias xemloi='${esc(L)}' → Esc → :wq)`, 'm');
+  P.hl('#alCard', false); await P.move('#alChip', '#alCard', '#alRc', { dur:1400, text:'📇 xemloi', cls:'chip' }); P.hide('#alChip'); P.hl('#alRc', 'good'); $('#alRcSub').textContent = 'đã có dòng alias xemloi';
+  await typ('source ~/.zshrc'); await P.wait(300); await typ('xemloi'); await P.wait(300); outp();
+  P.done('📇 <b>alias</b> = tên tắt · 📓 lưu vào <b>~/.zshrc</b> (Linux: <b>~/.bashrc</b>) · <b>source</b> đọc lại');
+};
+
+players.ghi = async (P) => {
+  P.plan(5);
+  const t = T('#ghTerm'), body = $('#ghBody'); t.clear(); body.innerHTML = '<span class="m">(chưa có file)</span>';
+  ['#ghScr','#ghFile','#ghDir'].forEach(x => P.hl(x, false)); $('#ghDirSub').textContent = 'thư mục';
+  const E3 = ['2026-12-28 10:16:37 ERROR POST /thanh-toan 500 thanh toan that bai khach=lan', '2026-12-28 10:18:05 ERROR POST /thanh-toan 500 thanh toan that bai khach=minh', '2026-12-28 10:20:02 ERROR GET /anh/logo.png 404 khong tim thay file'];
+  const short = l => esc(l.slice(11, 60)) + '…';
+  await P.step('Bình thường, kết quả hiện ra <b>màn hình</b>');
+  t.add(PRM('cua-hang') + 'grep ERROR log/app.log'); P.hl('#ghScr'); await P.wait(400); for (const l of E3){ t.add(colorLog(l)); await P.wait(200); }
+  await P.step('<b>&gt; bao-cao.txt</b>: kết quả chảy <b>vào file</b>, màn hình im lặng');
+  P.show(2); P.hl('#ghScr', false); t.add(PRM('cua-hang') + 'grep ERROR log/app.log &gt; bao-cao.txt');
+  await P.move('#ghChip', '#ghTerm', '#ghFile', { dur:1500, text:'3 dòng', cls:'chip' }); P.hide('#ghChip');
+  body.innerHTML = E3.map(short).join('\n'); P.hl('#ghFile', 'good'); t.add(PRM('cua-hang') + '<span class="m">(không in gì: kết quả nằm trong file)</span>');
+  await P.step('Chạy <b>&gt;</b> lần nữa: tờ cũ <b>bị thay</b> bằng tờ mới, <b>không hỏi</b>');
+  t.add(PRM('cua-hang') + 'echo "Bao cao ca truc" &gt; bao-cao.txt'); await P.move('#ghChip', '#ghTerm', '#ghFile', { dur:1300, text:'1 dòng', cls:'chip r' }); P.hide('#ghChip');
+  body.innerHTML = 'Bao cao ca truc\n<span class="m">(3 dòng lỗi lúc nãy đã mất!)</span>'; P.hl('#ghFile', 'bad');
+  await P.step('<b>&gt;&gt;</b>: <b>viết thêm vào cuối</b>, giữ dòng cũ. Cửa hàng ghi log cũng bằng &gt;&gt;');
+  P.show(4); t.add(PRM('cua-hang') + 'grep ERROR log/app.log &gt;&gt; bao-cao.txt'); await P.move('#ghChip', '#ghTerm', '#ghFile', { dur:1300, text:'+3 dòng', cls:'chip g' }); P.hide('#ghChip');
+  body.innerHTML = 'Bao cao ca truc\n' + E3.map(short).join('\n'); P.hl('#ghFile', 'good');
+  await P.step('<b>&amp;&amp;</b>: việc 1 <b>được</b> thì mới làm việc 2. Hỏng thì dừng');
+  P.show(5); P.hl('#ghFile', false); t.add(PRM('cua-hang') + 'mkdir bao-cao &amp;&amp; cd bao-cao'); await P.wait(600); P.hl('#ghDir', 'good'); $('#ghDirSub').textContent = '✅ tạo xong, đã vào';
+  t.add(PRM('bao-cao') + 'cd ..'); await P.wait(700);
+  t.add(PRM('cua-hang') + 'mkdir bao-cao &amp;&amp; cd bao-cao'); await P.wait(500); t.add('mkdir: bao-cao: File exists', 'e'); t.add('(cd không chạy vì mkdir đã hỏng)', 'm'); P.hl('#ghDir', 'bad'); $('#ghDirSub').textContent = '❌ đã có, cd bị bỏ qua';
+  t.add(PRM('cua-hang', true) + '<span class="m">(mũi tên đỏ: lệnh vừa rồi hỏng)</span>');
+  P.done('📝 <b>&gt;</b> tờ mới (xoá cũ) · <b>&gt;&gt;</b> viết thêm · 🔗 <b>&amp;&amp;</b> được thì làm tiếp');
+};
+
+/* ================= MÁY MÔ PHỎNG ================= */
+function makeSim(cfg){
+  const out = $(cfg.id + 'Out'), inp = $(cfg.id + 'In'), prEl = $(cfg.id + 'Pr'), srEl = $(cfg.id + 'Srch'); if (!out) return;
+  const HOMEP = '/Users/sang', LOG = '~/cua-hang/log/app.log', CONF = '~/cua-hang/cua-hang.conf';
+  const VARS = { HOME:HOMEP, USER:'sang', PATH:'/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', SHELL:'/bin/zsh' };
+  const OMZA = { l:'ls -lah', la:'ls -lAh', ll:'ls -lh', lsa:'ls -lah' };
+  let D, F, cwd, hist, hi, done, aliases, follow, srch, lost, lastGt;
+  const name = () => cwd === '~' ? '~' : cwd.split('/').pop();
+  let BAD = false;
+  const prompt = () => OMZ(name(), BAD);
+  const print = (h, c = '') => { if (c === 'e') BAD = true; const d = document.createElement('div'); if (c) d.className = c; d.innerHTML = h; out.appendChild(d); while (out.children.length > 300) out.firstChild.remove(); out.scrollTop = out.scrollHeight; };
+  const mark = k => { if (k !== '__' && cfg.MIS.some(m => m[0] === k)) done.add(k); $(cfg.id + 'Mis').innerHTML = cfg.MIS.map(([k2, x]) => `<div class="${done.has(k2) ? 'ok' : ''}">${x}</div>`).join(''); };
+  const isTat = () => (F[CONF] || []).join('').includes('thanh_toan=tat');
+  const kids = p => { const a = []; D.forEach(x => { if (x !== p && x.startsWith(p + '/') && !x.slice(p.length + 1).includes('/')) a.push(x.split('/').pop()); }); Object.keys(F).forEach(x => { if (x.startsWith(p + '/') && !x.slice(p.length + 1).includes('/')) a.push(x.split('/').pop()); }); return a.sort(); };
+  const res = a => { a = a.replace(/\/+$/, ''); if (a === '') return '/'; if (a.startsWith(HOMEP)) a = '~' + a.slice(HOMEP.length); if (a === '~') return '~'; let base; if (a.startsWith('~/')) { base = '~'; a = a.slice(2); } else if (a.startsWith('/')) return a; else base = cwd;
+    return a.split('/').reduce((p, s) => s === '' || s === '.' ? p : s === '..' ? (p === '~' ? '~' : p.split('/').slice(0, -1).join('/') || '~') : p + '/' + s, base); };
+  const disp = p => p.startsWith('~') ? HOMEP + p.slice(1) : p;
+  const isF = p => F[p] !== undefined, isD = p => D.has(p);
+  const g2r = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  const bytes = p => (F[p] || []).reduce((s, l) => s + l.length + 1, 0);
+  function seed(){
+    const now = Date.now(), L = [];
+    for (let i = 24; i > 0; i--) L.push(genLine(false, new Date(now - i * 2000)));
+    return L;
+  }
+  function reset(full = true){
+    D = new Set(['~','~/Desktop','~/Downloads','~/Documents','~/cua-hang','~/cua-hang/log','~/cua-hang/log/cu']);
+    F = {}; F[CONF] = ['thanh_toan=bat']; F['~/cua-hang/log/app-hom-qua.log'] = [...HQ]; F['~/cua-hang/log/cu/app-2026-12-25.log'] = [...D25]; F['~/cua-hang/log/cu/app-2026-12-26.log'] = [...D26]; F[LOG] = seed(); F['~/Downloads/sinh-log.sh'] = SCRIPT.split('\n');
+    F['~/.zshrc'] = ['# file cau hinh cua zsh'];
+    cwd = cfg.cwd || '~'; hist = [...(cfg.hist || [])]; hi = hist.length; done = new Set(); aliases = { ...OMZA }; follow = null; srch = null; lost = new Set(); lastGt = null;
+    out.innerHTML = ''; print(cfg.hello, 'm'); srEl.textContent = ''; inp.placeholder = ''; prEl.innerHTML = prompt(); mark('__');
+  }
+  /* cửa hàng chạy: 2 giây một dòng, chỉ khi trang này đang mở */
+  setInterval(() => {
+    if (!F || !out.closest('section').classList.contains('active')) return;
+    const l = genLine(isTat()); F[LOG].push(l); if (F[LOG].length > 800) F[LOG].shift();
+    if (follow && follow.file === LOG && follow.ok(l)){ print(colorLog(l)); if (follow.pat && l.includes('thanh-toan 500')) mark('bug'); }
+  }, 2000);
+  /* tách từ */
+  function lex(line){
+    const toks = []; let cur = null, q = null;
+    const push = () => { if (cur){ toks.push({ t:'w', v:cur.v, g:cur.g }); cur = null; } };
+    for (let i = 0; i < line.length; i++){
+      const ch = line[i];
+      if (ch === '$' && q !== "'" && /[A-Z_]/.test(line[i + 1] || '')){ let j = i + 1; while (j < line.length && /[A-Z_]/.test(line[j])) j++; const nm = line.slice(i + 1, j); if (!cur) cur = { v:'', g:false }; cur.v += VARS[nm] || ''; cur.var = true; i = j - 1; continue; }
+      if (q){ if (ch === q) q = null; else cur.v += ch; continue; }
+      if (ch === "'" || ch === '"'){ if (!cur) cur = { v:'', g:false }; q = ch; continue; }
+      if (/\s/.test(ch)){ push(); continue; }
+      if (ch === '|'){ push(); toks.push({ t:'|' }); continue; }
+      if (ch === '&' && line[i + 1] === '&'){ push(); toks.push({ t:'&&' }); i++; continue; }
+      if (ch === '>'){ push(); if (line[i + 1] === '>'){ toks.push({ t:'>>' }); i++; } else toks.push({ t:'>' }); continue; }
+      if (!cur) cur = { v:'', g:false }; if (ch === '*') cur.g = true; cur.v += ch;
+    }
+    if (q) return { err:'zsh: unmatched ' + q };
+    push(); return { toks };
+  }
+  function glob(w){
+    const i = w.lastIndexOf('/'); const dir = i >= 0 ? w.slice(0, i) || '/' : ''; const pat = i >= 0 ? w.slice(i + 1) : w;
+    const base = dir ? res(dir) : cwd; if (!isD(base)) return null;
+    const re = g2r(pat); const m = kids(base).filter(x => re.test(x) && !x.startsWith('.')).map(x => (dir ? dir + '/' : '') + x);
+    return m.length ? m : null;
+  }
+  /* các lệnh: trả về { out:[...], ok, hl } */
+  const E = (o, msg) => { print(esc(msg), 'e'); o.ok = false; return o; };
+  function readIn(o, files, stdin, cmd){
+    if (!files.length){ if (stdin) return [stdin]; return null; }
+    const r = []; for (const f of files){ const p = res(f); if (isD(p)){ E(o, `${cmd}: ${f}: Is a directory`); continue; } if (!isF(p)){ E(o, `${cmd}: ${f}: No such file or directory`); continue; } r.push(F[p]); } return r;
+  }
+  const CMD = {
+    pwd: () => ({ out:[disp(cwd)], ok:true }),
+    ls(a){ const o = { out:[], ok:true }; let long = false; a = a.filter(x => x.startsWith('-') ? (x.includes('l') && (long = true), false) : true); const ps = a.length ? a : ['.'];
+      const fs = [], ds = [];
+      for (const x of ps){ const p = res(x); if (isF(p)) fs.push([x, p]); else if (isD(p)) ds.push([x, p]); else E(o, `ls: ${x}: No such file or directory`); }
+      const row = (nm, p) => long ? `${isD(p) ? 'drwxr-xr-x' : '-rw-r--r--'}  1 sang  staff  ${String(isD(p) ? 128 : bytes(p)).padStart(6)} Dec 28 10:42 ${nm}` : nm;
+      if (fs.length) o.out.push(long ? fs.map(([x, p]) => row(x, p)).join('\n') : fs.map(([x]) => x).join('    '));
+      for (const [x, p] of ds){ if (ds.length + fs.length > 1) o.out.push('', x + ':'); const k = kids(p).filter(n => !n.startsWith('.')); o.out.push(long ? k.map(n => row(n, p + '/' + n)).join('\n') : (k.length ? k.join('    ') : '')); ev('ls', { p }); }
+      o.dirs = true; return o; },
+    cd(a){ const o = { out:[], ok:true }; const p = res(a[0] || '~'); if (!isD(p)) return E(o, `cd: no such file or directory: ${a[0]}`); cwd = p; return o; },
+    cat(a, si){ const o = { out:[], ok:true }; const r = readIn(o, a, si, 'cat'); if (r) r.forEach(x => o.out.push(...x)); if (a.some(x => res(x) === LOG || res(x) === '~/cua-hang/log/app-hom-qua.log')) o.log = true; return o; },
+    head(a, si){ return ht('head', a, si); },
+    tail(a, si){ return ht('tail', a, si); },
+    grep(a, si){ const o = { out:[], ok:true }; let i = false, r = false; const rest = [];
+      for (const x of a){ if (/^-[ir]+$/.test(x)){ if (x.includes('i')) i = true; if (x.includes('r')) r = true; } else if (x.startsWith('-')) return E(o, `grep: máy mô phỏng chỉ hiểu -i và -r`); else rest.push(x); }
+      const pat = rest.shift(); if (pat === undefined) return E(o, 'usage: grep [-i] [-r] chữ [file ...]');
+      const test = l => i ? l.toLowerCase().includes(pat.toLowerCase()) : l.includes(pat);
+      let files = rest;
+      if (r){ if (!files.length) files = ['.']; const all = []; for (const f of files){ const p = res(f); if (isF(p)) all.push([f, p]); else if (isD(p)) Object.keys(F).filter(k => k.startsWith(p + '/') && !k.slice(p.length + 1).split('/').some(s => s.startsWith('.'))).sort().forEach(k => all.push([(f === '.' ? '' : f.replace(/\/$/, '') + '/') + k.slice(p.length + 1), k])); else E(o, `grep: ${f}: No such file or directory`); }
+        all.forEach(([nm, p]) => F[p].forEach(l => { if (test(l)) o.out.push(nm + ':' + l); }));
+      } else if (!files.length){ if (!si) return E(o, 'grep: chưa có file để tìm (vd: grep ERROR log/app.log)'); si.forEach(l => { if (test(l)) o.out.push(l); }); }
+      else { const multi = files.length > 1; for (const f of files){ const p = res(f); if (isD(p)){ E(o, `grep: ${f}: Is a directory`); continue; } if (!isF(p)){ E(o, `grep: ${f}: No such file or directory`); continue; } F[p].forEach(l => { if (test(l)) o.out.push(multi ? f + ':' + l : l); }); } }
+      o.hl = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), i ? 'gi' : 'g'); o.ok = o.ok && o.out.length > 0; o.log = true;
+      ev('grep', { pat, i, r, files, piped: !!si }); return o; },
+    wc(a, si){ const o = { out:[], ok:true }; if (a[0] !== '-l') return E(o, 'Máy mô phỏng chỉ hiểu wc -l'); const files = a.slice(1);
+      if (!files.length){ if (!si) return E(o, 'wc: chưa có gì để đếm (vd: grep ERROR log/app.log | wc -l)'); o.out.push(String(si.length).padStart(8)); ev('wc', { piped:true, n:si.length }); return o; }
+      for (const f of files){ const p = res(f); if (!isF(p)){ E(o, `wc: ${f}: open: No such file or directory`); continue; } o.out.push(String(F[p].length).padStart(8) + ' ' + f); } ev('wc', { piped:false }); return o; },
+    find(a){ const o = { out:[], ok:true }; const start = a[0] && !a[0].startsWith('-') ? a.shift() : '.'; if (a[0] !== '-name' || !a[1]) return E(o, 'Máy mô phỏng hiểu: find . -name "*.log"'); const re = g2r(a[1]); const p = res(start);
+      if (!isD(p)) return E(o, `find: ${start}: No such file or directory`);
+      const all = [...D].filter(x => x.startsWith(p + '/')).concat(Object.keys(F).filter(x => x.startsWith(p + '/'))).filter(x => !x.slice(p.length + 1).split('/').some(s => s.startsWith('.'))).sort();
+      all.forEach(x => { if (re.test(x.split('/').pop())) o.out.push(start.replace(/\/$/, '') + '/' + x.slice(p.length + 1)); }); ev('find'); return o; },
+    clear(){ out.innerHTML = ''; return { out:[], ok:true }; },
+    echo(a){ return { out:[a.join(' ')], ok:true }; },
+    history(){ const o = { out:[], ok:true }; const h = hist.slice(0, -1); h.forEach((c, i) => o.out.push(`${String(i + 1).padStart(5)}  ${c}`)); ev('hist'); return o; },
+    alias(a){ const o = { out:[], ok:true }; if (!a.length){ Object.entries(aliases).forEach(([k, v]) => o.out.push(`${k}='${v}'`)); return o; }
+      for (const x of a){ const m = x.match(/^([A-Za-z0-9_-]+)=(.*)$/); if (!m){ if (aliases[x]) o.out.push(`${x}='${aliases[x]}'`); else o.ok = false; continue; } aliases[m[1]] = m[2]; lost.delete(m[1]); ev('aliasSet', { k:m[1] }); } return o; },
+    mkdir(a){ const o = { out:[], ok:true }; if (!a.length) return E(o, 'usage: mkdir directory ...'); for (const n of a){ const p = res(n); if (isD(p) || isF(p)){ E(o, `mkdir: ${n}: File exists`); continue; } const par = p.split('/').slice(0, -1).join('/'); if (!isD(par)){ E(o, `mkdir: ${n}: No such file or directory`); continue; } D.add(p); } return o; },
+    touch(a){ for (const n of a){ const p = res(n); if (!isD(p) && !isF(p)) F[p] = []; } return { out:[], ok:true }; },
+    rm(a){ const o = { out:[], ok:true }; for (const n of a){ const p = res(n); if (n === '-r'){ continue; } if (isD(p)) { E(o, `rm: ${n}: is a directory`); continue; } if (!isF(p)) { E(o, `rm: ${n}: No such file or directory`); continue; } if (p.includes('/log/')) { E(o, `rm: máy mô phỏng không cho xoá sổ nhật ký 🙂`); continue; } delete F[p]; } return o; },
+    du(a){ const o = { out:[], ok:true }; if (a[0] !== '-sh') return E(o, 'Máy mô phỏng hiểu: du -sh thư-mục'); for (const f of (a.length > 1 ? a.slice(1) : ['.'])){ const p = res(f); let kb = 0; if (isF(p)) kb = Math.ceil(bytes(p) / 4096) * 4; else if (isD(p)){ Object.keys(F).filter(k => k.startsWith(p + '/')).forEach(k => kb += Math.ceil(bytes(k) / 4096) * 4); D.forEach(x => { if (x === p || x.startsWith(p + '/')) kb += 0; }); } else { E(o, `du: ${f}: No such file or directory`); continue; } o.out.push(`${Math.max(kb, 4)}K\t${f}`); } ev('du'); return o; },
+    source(a){ const o = { out:[], ok:true }; const p = res(a[0] || ''); if (!isF(p)) return E(o, `source: no such file or directory: ${a[0] || ''}`); F[p].forEach(l => { const m = l.trim().match(/^alias\s+(.*)$/); if (m){ const L = lex(m[1]); if (L.toks) CMD.alias(L.toks.filter(x => x.t === 'w').map(x => x.v)); } }); ev('source'); return o; },
+    vi(a){ return E({ out:[], ok:true }, 'Máy mô phỏng không có vi. Tập vi ở Nhập môn 5, hoặc làm trong LAB trên máy thật.'); },
+    bash(){ print('Cửa hàng đang mở sẵn trong máy mô phỏng: log/app.log tự thêm 1 dòng mỗi 2 giây.', 'm'); return { out:[], ok:true }; },
+    sudo(){ return E({ out:[], ok:true }, 'Máy mô phỏng không có sudo (học ở Bài 05).'); }
+  };
+  function ht(c, a, si){
+    const o = { out:[], ok:true }; let n = 10, f = false; const files = [];
+    for (let i = 0; i < a.length; i++){ if (a[i] === '-n'){ n = parseInt(a[++i], 10); if (isNaN(n)) return E(o, `${c}: số dòng không hợp lệ`); } else if (/^-n\d+$/.test(a[i])) n = +a[i].slice(2); else if (a[i] === '-f' && c === 'tail') f = true; else if (a[i].startsWith('-')) return E(o, `${c}: máy mô phỏng chỉ hiểu -n${c === 'tail' ? ' và -f' : ''}`); else files.push(a[i]); }
+    if (f){ o.follow = files[0] || null; o.n = n; return o; }
+    const r = readIn(o, files, si, c); if (!r) return E(o, `${c}: chưa có file (vd: ${c} -n 5 log/app.log)`);
+    r.forEach(L => o.out.push(...(c === 'head' ? L.slice(0, n) : L.slice(-n)))); o.log = true;
+    ev(c, { n, files, file:files[0] ? res(files[0]) : null }); return o;
+  }
+  function ev(k, d = {}){ cfg.on && cfg.on(k, d, mark, { cwd, hist, F, LOG, lastGt, setGt: v => lastGt = v }); }
+  function runStage(words, si){
+    if (aliases[words[0]]){ const L = lex(aliases[words[0]]); if (L.toks){ words = L.toks.filter(x => x.t === 'w').map(x => x.v).concat(words.slice(1)); ev('useAlias'); } }
+    const c = words[0], fn = CMD[c];
+    if (!fn){ if (lost.has(c)) ev('lost'); return E({ out:[], ok:false }, `zsh: command not found: ${c}`); }
+    return fn(words.slice(1), si);
+  }
+  function runPipe(toks){
+    const stages = [[]]; let red = null;
+    for (let i = 0; i < toks.length; i++){ const t = toks[i];
+      if (t.t === '|'){ stages.push([]); continue; }
+      if (t.t === '>' || t.t === '>>'){ const f = toks[i + 1]; if (!f || f.t !== 'w'){ print('zsh: parse error near `\\n\'', 'e'); return false; } red = { op:t.t, f:f.v }; i++; continue; }
+      if (t.g){ const m = glob(t.v); if (!m){ print('zsh: no matches found: ' + esc(t.v), 'e'); return false; } stages[stages.length - 1].push(...m); ev('glob'); }
+      else stages[stages.length - 1].push(t.v);
+    }
+    if (stages.some(s => !s.length)){ print('zsh: parse error near `|\'', 'e'); return false; }
+    /* tail -f: xem trực tiếp */
+    const first = stages[0];
+    if (first[0] === 'tail' && first.includes('-f')){
+      const r = runStage(first, null); if (!r.ok) return false;
+      const p = r.follow ? res(r.follow) : null; if (!p || !isF(p)){ print('tail: ' + esc(r.follow || '') + ': No such file or directory', 'e'); return false; }
+      let ok = () => true, pat = null;
+      if (stages[1]){ if (stages[1][0] !== 'grep' || stages.length > 2){ print('Máy mô phỏng chỉ hiểu: tail -f file | grep chữ', 'e'); return false; } const gi = stages[1].includes('-i'); pat = stages[1].filter(x => !x.startsWith('-'))[1]; if (!pat){ print('usage: grep chữ', 'e'); return false; } ok = l => gi ? l.toLowerCase().includes(pat.toLowerCase()) : l.includes(pat); }
+      F[p].filter(ok).slice(-r.n).forEach(l => print(colorLog(l)));
+      follow = { file:p, ok, pat }; inp.placeholder = '(đang xem trực tiếp… bấm Ctrl+C để dừng)'; ev('follow', { pat });
+      return true;
+    }
+    let si = null, last = null;
+    for (const s of stages){ last = runStage(s, si); if (!last.ok && !last.out.length && !(last.dirs)) { if (s !== stages[stages.length - 1]) si = []; else break; } else si = last.out; }
+    if (!last) return false;
+    if (red){
+      const p = res(red.f); if (isD(p)){ print(`zsh: is a directory: ${esc(red.f)}`, 'e'); return false; }
+      const par = p.split('/').slice(0, -1).join('/'); if (!isD(par)){ print(`zsh: no such file or directory: ${esc(red.f)}`, 'e'); return false; }
+      if (red.op === '>' || !isF(p)) F[p] = [...last.out]; else F[p].push(...last.out);
+      if (p === LOG && red.op === '>') print('⚠️ Bạn vừa ghi đè sổ nhật ký hôm nay! Ngoài đời là mất dữ liệu thật. Luôn dùng &gt;&gt; nếu không chắc.', 'm');
+      ev('redir', { op:red.op, p }); return last.ok;
+    }
+    const piped = stages.length > 1;
+    last.out.forEach(l => { let h = esc(l); if (last.hl){ h = h.replace(last.hl, m => `<span class="hlw">${m}</span>`); } else if (last.log || piped) h = colorLog(l); print(h); });
+    return last.ok;
+  }
+  function run(line){
+    if (line.includes('!!')){ const lastC = hist[hist.length - 1]; if (!lastC){ print(`<span class="p">${prompt()}</span> ${esc(line)}`); print('zsh: no such event: !!', 'e'); return; } inp.value = line.split('!!').join(lastC); ev('bang'); srEl.innerHTML = '<span class="m">Oh My Zsh đã điền lại lệnh cũ. Bấm Enter lần nữa để chạy.</span>'; return; }
+    srEl.textContent = '';
+    print(`<span class="p">${prompt()}</span> ${esc(line)}`); BAD = false;
+    hist.push(line); hi = hist.length;
+    if (/^echo\s.*\$(HOME|USER|PATH)/.test(line)) ev('var');
+    const L = lex(line); if (L.err){ print(esc(L.err), 'e'); return; }
+    const segs = [[]]; L.toks.forEach(t => t.t === '&&' ? segs.push([]) : segs[segs.length - 1].push(t));
+    let okAll = true;
+    for (let i = 0; i < segs.length; i++){
+      if (!segs[i].length){ print('zsh: parse error near `&&\'', 'e'); return; }
+      const ok = runPipe(segs[i]);
+      if (!ok){ okAll = false; if (i < segs.length - 1) print('(lệnh sau &amp;&amp; không chạy vì lệnh trước đã hỏng)', 'm'); break; }
+      if (follow) break;
+    }
+    if (segs.length > 1 && okAll) ev('and');
+    if (!okAll && !follow) BAD = true;
+  }
+  function stopFollow(){ if (!follow) return; const pat = follow.pat; follow = null; print('^C'); BAD = true; inp.placeholder = ''; ev('stop', { pat }); prEl.innerHTML = prompt(); }
+  function findSearch(from){ for (let i = from; i >= 0; i--) if (srch.q && hist[i].includes(srch.q)) return i; return -1; }
+  function drawSearch(){ srEl.innerHTML = srch ? `bck-i-search: ${esc(srch.q)}_${srch.idx < 0 && srch.q ? ' <span class="m">(không thấy)</span>' : ''}` : ''; }
+  function ctrlR(){ if (follow) return; if (!srch){ srch = { q:'', idx:-1 }; } else if (srch.q){ const j = findSearch(srch.idx - 1); if (j >= 0) srch.idx = j; inp.value = srch.idx >= 0 ? hist[srch.idx] : inp.value; } drawSearch(); inp.focus(); }
+  function ctrlC(){ if (follow) return stopFollow(); if (srch){ srch = null; drawSearch(); inp.value = ''; return; } print(`<span class="p">${prompt()}</span> ${esc(inp.value)}^C`); inp.value = ''; }
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    const k = e.key, ctl = e.ctrlKey && !e.metaKey;
+    if (ctl && k.toLowerCase() === 'c'){ e.preventDefault(); return ctrlC(); }
+    if (ctl && k.toLowerCase() === 'r'){ e.preventDefault(); return ctrlR(); }
+    if (follow){ if (k === 'Enter'){ e.preventDefault(); print(''); } else if (k.length === 1 || k === 'Backspace') e.preventDefault(); return; }
+    if (srch){
+      if (k === 'Enter'){ e.preventDefault(); const c = srch.idx >= 0 ? hist[srch.idx] : ''; srch = null; drawSearch(); inp.value = ''; if (c){ ev('ctrlr'); run(c); prEl.innerHTML = prompt(); } return; }
+      if (k === 'Escape'){ e.preventDefault(); srch = null; drawSearch(); return; }
+      if (k === 'Backspace'){ e.preventDefault(); srch.q = srch.q.slice(0, -1); srch.idx = findSearch(hist.length - 1); inp.value = srch.idx >= 0 ? hist[srch.idx] : ''; return drawSearch(); }
+      if (k.length === 1 && !ctl){ e.preventDefault(); srch.q += k; srch.idx = findSearch(hist.length - 1); inp.value = srch.idx >= 0 ? hist[srch.idx] : ''; return drawSearch(); }
+      if (k.startsWith('Arrow')){ srch = null; drawSearch(); }
+      return;
+    }
+    if (ctl && k.toLowerCase() === 'a'){ e.preventDefault(); inp.setSelectionRange(0, 0); ev('key'); return; }
+    if (ctl && k.toLowerCase() === 'e'){ e.preventDefault(); const n = inp.value.length; inp.setSelectionRange(n, n); ev('key'); return; }
+    if (ctl && k.toLowerCase() === 'u'){ e.preventDefault(); inp.value = ''; ev('key'); return; }
+    if (k === 'Enter'){ e.preventDefault(); const v = inp.value; inp.value = ''; if (v.trim()) run(v.trim()); else print(`<span class="p">${prompt()}</span>`); prEl.innerHTML = prompt(); }
+    else if (k === 'ArrowUp'){ e.preventDefault(); if (hi > 0){ hi--; inp.value = hist[hi]; } }
+    else if (k === 'ArrowDown'){ e.preventDefault(); if (hi < hist.length - 1){ hi++; inp.value = hist[hi]; } else { hi = hist.length; inp.value = ''; } }
+    else if (k === 'Tab'){ e.preventDefault(); const m = inp.value.match(/^(.*\s)?(\S*)$/); if (!m) return; const w = m[2]; const j = w.lastIndexOf('/'); const dir = j >= 0 ? w.slice(0, j + 1) : ''; const base = dir ? res(dir) : cwd; const pre = w.slice(j + 1); const c = kids(base).filter(x => x.startsWith(pre) && !x.startsWith('.'));
+      if (c.length === 1) inp.value = (m[1] || '') + dir + c[0] + (isD(base + '/' + c[0]) ? '/' : ' '); }
+  });
+  out.addEventListener('click', () => inp.focus());
+  const btn = (s, f) => { const b = $(cfg.id + s); if (b) b.onclick = () => { f(); inp.focus(); }; };
+  btn('Reset', () => reset());
+  btn('CC', ctrlC); btn('CR', ctrlR);
+  btn('Bug', () => { F[CONF] = ['thanh_toan=tat']; print('🔧 (người dạy vừa sửa cua-hang.conf: thanh_toan=tat)', 'm'); });
+  btn('Fix', () => { F[CONF] = ['thanh_toan=bat']; print('🔧 (đã sửa lại cua-hang.conf: thanh_toan=bat)', 'm'); });
+  btn('New', () => { if (follow) follow = null; Object.keys(aliases).forEach(k => { if (!OMZA[k]) lost.add(k); }); aliases = { ...OMZA }; BAD = false; srch = null; drawSearch(); cwd = '~'; out.innerHTML = ''; print('🪟 Cửa sổ Terminal mới · Last login: Mon Dec 28 10:42 on ttys001', 'm');
+    F['~/.zshrc'].forEach(l => { const m = l.trim().match(/^alias\s+(.*)$/); if (m){ const L = lex(m[1]); if (L.toks) CMD.alias(L.toks.filter(x => x.t === 'w').map(x => x.v)); } }); Object.keys(aliases).forEach(k => lost.delete(k)); inp.placeholder = ''; prEl.innerHTML = prompt(); ev('newTerm'); });
+  reset();
+}
+
+makeSim({ id:'#s1', cwd:'~', hello:'Máy mô phỏng: cửa hàng đang mở, cứ 2 giây log/app.log thêm 1 dòng. Bắt đầu bằng: cd cua-hang',
+  MIS:[['ls','Vào cửa hàng: <code>cd cua-hang</code> rồi <code>ls log</code>'], ['head','Xem 5 dòng đầu sổ hôm qua (<code>head -n 5</code>)'], ['tail','Xem vài dòng cuối <code>log/app.log</code> (<code>tail -n</code>)'], ['stop','Xem trực tiếp <code>tail -f log/app.log</code>, rồi Ctrl+C'], ['grep','Lọc dòng <b>ERROR</b> trong sổ hôm qua'], ['count','Đếm lỗi hôm qua bằng <code>| wc -l</code>'], ['r','Đơn <b>DH1007</b> nằm ở file nào? (<code>grep -r</code>)'], ['find','Liệt kê các file <code>.log</code> (<code>find . -name</code>)'], ['bug','💥 Người dạy bấm “Gây sự cố”: bắt lỗi bằng <code>tail -f log/app.log | grep ERROR</code>']],
+  on(k, d, mark){
+    if (k === 'ls' && d.p.endsWith('/cua-hang/log')) mark('ls');
+    if (k === 'head' && d.file && d.file.endsWith('app-hom-qua.log')) mark('head');
+    if (k === 'tail' && d.file && d.file.endsWith('/app.log')) mark('tail');
+    if (k === 'stop') mark('stop');
+    if (k === 'grep' && d.pat === 'ERROR' && !d.r && d.files.some(f => f.includes('hom-qua'))) mark('grep');
+    if (k === 'wc' && d.piped) mark('count');
+    if (k === 'grep' && d.r && d.pat === 'DH1007') mark('r');
+    if (k === 'find') mark('find');
+  } });
+
+makeSim({ id:'#s2', cwd:'~/cua-hang', hello:'Máy mô phỏng 2: đang đứng trong cua-hang. Sổ lịch sử đã có các lệnh của buổi 1, thử ↑ hoặc Ctrl+R.',
+  hist:['cd cua-hang', 'ls log', 'head -n 5 log/app-hom-qua.log', 'tail -f log/app.log', 'vi cua-hang.conf', 'grep ERROR log/app-hom-qua.log | wc -l', 'grep -r DH1007 log', 'tail -n 5 log/app.log'],
+  MIS:[['hist','Xem sổ lịch sử: <code>history</code>'], ['bang','<code>!!</code> rồi Enter: lệnh cũ được điền lại, Enter lần nữa'], ['ctrlr','<span class="kbd">Ctrl+R</span> gõ <code>tail</code>, tìm lại lệnh cũ, Enter'], ['alias','Đặt <code>alias xemloi=\'grep ERROR log/app.log\'</code> rồi gõ <code>xemloi</code>'], ['lost','Bấm 🪟 Mở Terminal mới, gõ lại <code>xemloi</code>'], ['redir','Ghi <code>… &gt; bao-cao.txt</code>, rồi thêm bằng <code>&gt;&gt;</code>'], ['and','<code>mkdir bao-cao &amp;&amp; cd bao-cao</code>'], ['var','Xem biến: <code>echo $HOME</code> hoặc <code>echo $PATH</code>'], ['glob','Dùng dấu <code>*</code>: <code>ls log/cu/*.log</code>'], ['du','Cân thư mục log: <code>du -sh log</code>']],
+  on(k, d, mark, st){
+    if (k === 'hist') mark('hist');
+    if (k === 'bang') mark('bang');
+    if (k === 'ctrlr') mark('ctrlr');
+    if (k === 'useAlias') mark('alias');
+    if (k === 'lost') mark('lost');
+    if (k === 'redir'){ if (d.op === '>') st.setGt(d.p); else if (d.op === '>>' && st.lastGt === d.p) mark('redir'); }
+    if (k === 'and') mark('and');
+    if (k === 'glob') mark('glob');
+    if (k === 'du') mark('du');
+    if (k === 'var') mark('var');
+  } });
+/* ================= TRẮC NGHIỆM ================= */
+makeQuiz($('#quiz1'), spread([
+  {q:'Muốn xem <b>5 dòng cuối</b> của <code>log/app.log</code>?', o:['tail -n 5 log/app.log','head -n 5 log/app.log','cat 5 log/app.log','grep 5 log/app.log'], a:0, e:'tail = đuôi, trang cuối sổ. head là trang đầu.'},
+  {q:'Muốn <b>ngồi xem trực tiếp</b>: sổ ghi dòng mới là thấy ngay?', o:['cat log/app.log','tail -f log/app.log','head -f log/app.log','vi log/app.log'], a:1, e:'tail -f (follow) đứng chờ và in dòng mới ngay. Ctrl+C để thôi xem.'},
+  {q:'<code>grep ERROR log/app.log</code> in ra gì?', o:['Cả file','Chỉ những dòng có chữ ERROR','Số dòng lỗi','Tên file có lỗi'], a:1, e:'grep như bộ lọc Excel: chỉ giữ dòng có chữ cần tìm.'},
+  {q:'Có dòng ghi <b>Error</b> (chữ thường), <code>grep ERROR</code> không thấy. Sửa thế nào?', o:['grep -r ERROR','grep -i error','grep ERROR -f','tail -f ERROR'], a:1, e:'grep phân biệt hoa thường. -i (ignore case) coi ERROR, Error, error như nhau.'},
+  {q:'<code>grep ERROR log/app-hom-qua.log | wc -l</code> in ra <code>19</code>. Nghĩa là?', o:['File có 19 dòng','Có 19 dòng chứa chữ ERROR','Lỗi xảy ra lúc 19 giờ','Có 19 file log'], a:1, e:'grep lọc ra các dòng lỗi, dấu | chuyền sang wc -l để đếm: 19 dòng lỗi.'},
+  {q:'Đọc kết quả <code>grep -r DH1007 log</code>. Đơn nằm trong file nào?', c:'log/cu/app-2026-12-26.log:2026-12-26 09:17:26 INFO POST /thanh-toan 200 don=DH1007 khach=tuan', o:['log/app.log','log/cu/app-2026-12-26.log','log/app-hom-qua.log','Không tìm thấy'], a:1, e:'Với -r, đầu mỗi dòng là tên file, rồi dấu hai chấm, rồi nội dung dòng.'},
+  {q:'Muốn tìm mọi file có <b>tên</b> đuôi <code>.log</code> trong thư mục hiện tại?', o:['grep .log','find . -name "*.log"','ls -f log','tail -f *.log'], a:1, e:'find tìm theo TÊN file. grep tìm CHỮ bên trong file.'},
+  {q:'Đã sửa <code>cua-hang.conf</code> trong vi, muốn <b>lưu và thoát</b>: bấm Esc rồi gõ?', o:[':q!',':wq','Ctrl+C','exit'], a:1, e:':wq = ghi lại (w) và thoát (q). :q! là thoát không lưu.'}
+]), { label:'Câu', last:false, pass:6 });
+
+makeQuiz($('#quiz2'), spread([
+  {q:'Muốn <b>chạy lại đúng lệnh vừa gõ</b>?', o:['!!','history','Ctrl+U','alias'], a:0, e:'!! = “như cũ nhé”. Với Oh My Zsh, Enter lần 1 điền lại lệnh cũ để bạn xem, Enter lần 2 mới chạy.'},
+  {q:'Hôm qua gõ một lệnh <code>tail -f …</code> rất dài. Tìm lại nhanh nhất?', o:['Gõ lại từ đầu','Ctrl+R rồi gõ tail','Ctrl+A','echo tail'], a:1, e:'Ctrl+R lục sổ lịch sử: gõ vài chữ là lệnh khớp hiện ra, Enter để chạy.'},
+  {q:'Đặt <code>alias xemloi=…</code>, mở cửa sổ mới gõ <code>xemloi</code> thì báo lỗi. Vì sao?', c:'zsh: command not found: xemloi', o:['Gõ sai tên','Alias chỉ sống trong cửa sổ cũ, chưa ghi vào ~/.zshrc','Máy hỏng','Phải dùng sudo'], a:1, e:'Muốn giữ alias lâu dài: ghi vào ~/.zshrc (Linux: ~/.bashrc), sổ tay Terminal đọc mỗi lần mở.'},
+  {q:'Vừa sửa <code>~/.zshrc</code>, muốn có hiệu lực <b>ngay</b> trong cửa sổ đang mở?', o:['source ~/.zshrc','cat ~/.zshrc','vi ~/.zshrc','history'], a:0, e:'source = đọc lại sổ tay ngay bây giờ.'},
+  {q:'<code>&gt;</code> và <code>&gt;&gt;</code> khác nhau thế nào?', o:['Không khác','> ghi đè (xoá cũ), >> viết thêm vào cuối','> viết thêm, >> ghi đè','>> chỉ dùng cho log'], a:1, e:'> lấy tờ mới (mất nội dung cũ). >> viết tiếp vào cuối tờ đang có.'},
+  {q:'Lệnh nào sẽ <b>xoá sạch</b> sổ nhật ký hôm nay?', o:['grep ERROR log/app.log','tail -f log/app.log','echo "" &gt; log/app.log','echo xong &gt;&gt; ghi-chu.txt'], a:2, e:'Dấu > ghi đè: cả sổ chỉ còn một dòng trống. Không bao giờ dùng > vào file log.'},
+  {q:'Thư mục <code>bao-cao</code> đã có sẵn. Gõ <code>mkdir bao-cao &amp;&amp; cd bao-cao</code> thì sao?', o:['Tạo thêm bao-cao-2','mkdir báo lỗi, cd không chạy','Vẫn cd vào bao-cao','Xoá bao-cao cũ'], a:1, e:'&& = việc 1 được thì mới làm việc 2. mkdir hỏng (File exists) nên cd bị bỏ qua.'},
+  {q:'<code>ls log/cu/*.log</code> liệt kê gì?', o:['File tên đúng là *.log','Mọi file có đuôi .log trong log/cu','Mọi thư mục','Chỉ file mới nhất'], a:1, e:'* = bất kỳ chữ gì. *.log là mọi tên kết thúc bằng .log.'}
+]), { label:'Câu', last:true, pass:6 });
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
