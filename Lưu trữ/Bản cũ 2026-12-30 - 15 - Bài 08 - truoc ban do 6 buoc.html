@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 08 — Cài phần mềm thủ công | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.analogy::before{content:"💡 Liên tưởng: "}
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:5px 0}
+/* chat */
+.chatbox{background:#050816;border:1px solid var(--line);border-radius:16px;padding:14px 16px;height:420px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;opacity:0;transform:translateY(8px);animation:bIn .5s forwards}
+.bub.me{align-self:flex-end;background:#1d3a7a;border:1px solid #4f8cff77;font-family:var(--mono)}
+.bub.pc{align-self:flex-start;background:#18223f;border:1px solid var(--line);font-family:var(--mono);white-space:pre-wrap}
+.bub.err{border-color:var(--red);color:#ffc2c2}
+.bub .who{display:block;font-family:var(--font);font-size:12px;color:var(--muted);margin-bottom:2px}
+@keyframes bIn{to{opacity:1;transform:none}}
+/* prompt */
+.pr-big{font-family:var(--mono);font-size:40px;text-align:center;margin:26px 0 6px;letter-spacing:.01em}
+.pr-big .pp{border-radius:8px;padding:0 4px;transition:.5s}
+.pr-big .pp.on{background:#ffb54733;outline:2px solid var(--orange)}
+.cur{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* parts */
+.cp-big{font-family:var(--mono);font-size:46px;text-align:center;margin:30px 0 70px;font-weight:700}
+.cpx{position:relative;display:inline-block}
+.glb{position:absolute;left:50%;top:100%;margin-top:10px;transform:translateX(-50%);font-style:normal;font-family:var(--font);font-size:15px;font-weight:700;white-space:nowrap;line-height:1.3;text-align:center;color:#fff}
+.glb small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.glb.reveal{transform:translateX(-50%) translateY(10px)}.glb.reveal.shown{transform:translateX(-50%)}
+.cpx{border-radius:10px;padding:2px 10px;transition:.5s}
+.cpx.c1{background:#4f8cff33;outline:2px solid var(--blue);color:#9cc2ff}
+.cpx.c2{background:#ffb54730;outline:2px solid var(--orange);color:#ffd79a}
+.cpx.c3{background:#2ecc9a2a;outline:2px solid var(--green);color:#8ff0cc}
+.cp-lb{display:flex;justify-content:center;gap:60px;margin-top:12px;text-align:center;font-weight:700;font-size:16px}
+.cp-lb small{font-weight:400;color:var(--muted)}
+/* nav tree */
+.tw{position:absolute;left:0;top:0}.tw line{stroke:#3a4a80;stroke-width:3;stroke-dasharray:8 7}
+.tw line.reveal{opacity:0}.tw line.reveal.shown{opacity:1}
+.pin{font-size:30px;filter:drop-shadow(0 4px 8px #000)}
+.term{position:absolute;background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px;line-height:1.6;color:#e9edf8;overflow:auto}
+.term.static{position:relative}
+.term .l{opacity:0;animation:bIn .4s forwards;white-space:pre-wrap}
+.term .p{color:var(--green)}.term .e{color:#ff9c9c}.term .m{color:var(--muted)}.term .k{color:var(--orange);font-weight:700}
+.cmdrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cmdrow span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14.5px}
+/* simulator */
+.sim{background:#050816;border:1px solid var(--line);border-radius:14px;padding:12px 14px;height:470px;display:flex;flex-direction:column;font-family:var(--mono);font-size:14.5px}
+.sim-out{flex:1;overflow:auto;line-height:1.6;white-space:pre-wrap}
+.sim-out .p{color:var(--green)}.sim-out .e{color:#ff9c9c}.sim-out .m{color:var(--muted)}.sim-out .d{color:#9cc2ff;font-weight:700}
+.sim-in{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.sim-pr{color:var(--green);white-space:nowrap}
+#simIn{flex:1;background:transparent;border:0;outline:none;color:#fff;font-family:var(--mono);font-size:15px}
+.mis div{font-size:14.5px;padding:5px 8px;border-radius:8px;margin:3px 0;color:#cbd3ef}
+.mis div.ok{background:#2ecc9a22;color:#bdf3df}
+.mis div.ok::before{content:"✅ "}.mis div:not(.ok)::before{content:"⬜ "}
+/* keys */
+.keyc{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kbd.big{font-size:18px;padding:6px 12px;min-width:92px;text-align:center}
+.keyc small{color:var(--muted);font-size:13.5px}
+/* lỗi */
+.errt{margin-top:8px}.errt td{font-size:15px;padding:9px 12px;vertical-align:middle}
+.er{cursor:pointer}.er:hover{background:#ffffff08}
+.er .ea{display:none}.er.on .eh{display:none}.er.on .ea{display:inline;animation:bIn .5s forwards}
+.eh{color:var(--muted);font-style:italic}
+/* bảng lệnh */
+.ntab td,.ntab th{font-size:14.5px;padding:6px 10px}
+.ntab td:last-child{color:var(--muted)}
+/* luyện tập */
+.prac-top{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.prac-top .muted{flex:1;font-size:15px}
+.prac-score{font-size:18px;white-space:nowrap}.prac-score b{color:var(--green);font-size:22px}
+.prac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:230px}
+.pq .qn{font-size:13px;color:var(--cyan);font-weight:700}
+.pq .qt{font-size:14.5px;line-height:1.45}
+.pq .ops{display:flex;flex-wrap:wrap;gap:6px}
+.pq .ops .btn{padding:5px 10px;font-size:13.5px}
+.btn.right{background:#2ecc9a33!important;border-color:var(--green)!important}
+.btn.wrong{background:#ff6b6b2a!important;border-color:var(--red)!important}
+.fbx{font-size:13px;line-height:1.45;color:#cfd6ef}
+.pq.ok{border-color:#2ecc9a88}.pq.no{border-color:#ff6b6b88}
+
+/* ===== Bài 06 SSH ===== */
+.sshcmd{font-family:var(--mono);font-size:44px;font-weight:800;text-align:center;margin-top:4px}
+.sshcmd .pp{padding:0 6px;border-radius:8px;transition:.4s}
+.sshcmd .pp.on{background:#ffb54733;outline:2px solid var(--orange);color:var(--orange)}
+.bldg,.pocket{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px;transition:.4s}
+.bldg .bh,.pocket .bh{font-weight:700;font-size:15px;margin-bottom:8px}
+.bldg .bip{font-family:var(--mono);font-size:15px;color:var(--cyan);margin-bottom:8px}
+.bldg .door,.door{border:2px dashed var(--orange);border-radius:10px;padding:8px;text-align:center;font-weight:700;font-size:15px;transition:.4s;background:#ffb54712}
+.door span{font-weight:400;font-size:13px}
+.door.good{border-style:solid;border-color:var(--green);background:#2ecc9a22}
+.door.bad{border-style:solid;border-color:var(--red);background:#ff6b6b22}
+.bldg .staff{margin-top:10px;font-size:14px}
+.bldg.hl,.pocket.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.bldg.good,.pocket.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33}
+.key{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:15px;background:#121a3a;transition:.4s}
+.key span{display:block;font-size:12.5px;color:var(--muted)}
+.key.hl{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f044}
+.key.good{border-color:var(--green);box-shadow:0 0 0 3px #2ecc9a44}
+.key.pub{border-style:dashed}
+.pocket .lock{font-size:13.5px;color:var(--orange);margin-top:4px}
+.alist{margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.alist .ak{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#121a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alist .ak span{font-family:var(--font);color:var(--muted)}
+.alist .ak.new{border-color:var(--green);background:#2ecc9a1c;animation:bIn .5s}
+.flist{font-family:var(--mono);font-size:14px;line-height:1.9}
+.flist div{padding:0 6px;border-radius:6px}
+.flist .new{background:#2ecc9a22;outline:1px solid var(--green);animation:bIn .5s}
+.flist .warn{background:#ff6b6b22;outline:1px solid var(--red)}
+.ans4 .term{margin:6px 0}
+.prac3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prac3 .qt code{font-size:12.5px;word-break:break-word}
+.ub{color:#8ae234;font-weight:700}.ubd{color:#729fcf;font-weight:700}
+.ar{color:#2ecc9a;font-weight:700;font-size:1.1em}.ar.bad{color:#ff6b6b}.dr{color:#38d5f0;font-weight:700}
+.term.mini{font-size:12.5px;padding:6px 10px;line-height:1.5}
+
+.shop{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px;transition:.4s}
+.shop .bh{font-weight:700;font-size:15px}.shop .sub2{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.shelf{display:flex;flex-wrap:wrap;gap:8px}
+.shelf span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#121a3a;font-size:14.5px;transition:.4s}
+.shelf span.hl{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f044}
+.shop.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.stamp{position:absolute;width:360px;text-align:center;border:3px dashed #ffb547;border-radius:14px;padding:10px;font-size:22px;font-weight:800;color:#ffb547;background:#ffb54712}
+.stamp span{font-size:13px;font-weight:400}
+.nb{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--orange);color:#1b1200;font-family:var(--font);font-weight:800;font-size:12px;margin-right:4px}
+.flist .gone{opacity:.35;text-decoration:line-through}
+.desk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#121a3a;font-size:14.5px;transition:.4s;display:flex;align-items:center;gap:6px}
+.desk span:last-child{color:var(--muted);font-size:12.5px;margin-left:auto}
+.lamp{width:14px;height:14px;border-radius:50%;background:#555;display:inline-block;transition:.4s;flex:none}
+.lamp.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.lamp.offr{background:var(--red);box-shadow:0 0 8px var(--red)}
+.bldg.dark{opacity:.45}
+.reboot{margin-top:10px;text-align:center;font-weight:800;color:var(--orange);font-size:15px}
+.board{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px}
+.board .bh{font-weight:700;font-size:15px;margin-bottom:8px}
+.board .bl{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:15px;background:#121a3a;transition:.4s}
+.board .bl.gone{opacity:.45;text-decoration:line-through;border-color:var(--red)}
+.board .bl.new{border-color:var(--green);background:#2ecc9a1c}
+.board .sub2{font-size:12.5px;color:var(--muted);margin-top:6px}
+.node .sub.bad{color:var(--red)}
+.hlw{background:#ffb54744;color:#fff;border-radius:3px;padding:0 2px}
+.combo td,.combo th{text-align:center;font-size:14px}
+.combo td.ok{background:#2ecc9a22}.combo td.warn{background:#ff6b6b26}.combo td.mid{background:#ffb5471c}.combo td.off{background:#ffffff08}
+
+.steps5{position:absolute;display:flex;flex-direction:column;gap:6px}
+.s5{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#121a3a;font-size:14.5px;opacity:.35;transition:.4s}
+.s5 span{color:var(--muted);font-size:12.5px;margin-left:6px;font-family:var(--mono)}
+.s5.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f033}
+.s5.done{opacity:1;border-color:var(--green)}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu: 'Có những món App Store không bán, hoặc bán bản cũ. Người ta mua hàng xách tay: tự đi lấy, tự lắp.' DevOps gặp chuyện này hằng tuần: kubectl, terraform, helm… đều phát hành dạng một file tải về. Cả bài gõ trong máy ảo ubuntu-cua-toi.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-green">Tháng 2 · Linux cơ bản</span><span class="tag t-orange">Bài 08</span></div>
+  <div class="cover-title rise" style="--d:.15s">Cài phần mềm<br>thủ công</div>
+  <div class="cover-sub rise" style="--d:.3s">Hàng xách tay: tự lấy hàng ở trang của hãng, chọn đúng loại máy, cho phép chạy, rồi cất vào tủ dùng chung</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 1 buổi · 90 phút</div><div class="card">🧳 Một hình ảnh: hàng xách tay</div><div class="card">🎬 Demo: jq bằng apt và bằng tay</div><div class="card">🧩 8 câu · 2 LAB · 8 bước</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Ôn nhanh 4 thứ sẽ dùng lại: apt (Bài 07), quyền x và chmod (Bài 05), biến PATH = danh sách ngăn tủ máy tìm lệnh (Nhập môn 6), ./ = ở ngay đây (Nhập môn 5). Giới thiệu jq: công cụ đọc dữ liệu JSON, DevOps dùng hằng ngày; hôm nay chỉ cần cài được, chưa cần biết dùng sâu.">
+  <div class="kicker">Mở đầu</div>
+  <h2>Khi cửa hàng <em>không bán</em>, hoặc bán <em>bản cũ</em></h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Đã học</h3><ul class="ul">
+      <li>🛒 Bài 07: <code>sudo apt install</code>: cửa hàng lo hết</li>
+      <li>🔐 Bài 05: quyền <b>x</b> = được chạy, <code>chmod</code> đổi quyền</li>
+      <li>🗄️ Nhập môn 6: <code>$PATH</code> = danh sách <b>ngăn tủ</b> máy lục khi bạn gõ lệnh</li>
+      <li>📍 Nhập môn 5: <code>./</code> = “ở ngay chỗ tôi đang đứng”</li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>🤔 Biết khi nào phải <b>cài tay</b> thay vì apt</li>
+      <li>🧭 Xem máy mình là loại gì: <code>dpkg --print-architecture</code></li>
+      <li>⬇️ Tải đúng file bằng <code>wget</code></li>
+      <li>🔓 Cho phép chạy (<code>chmod +x</code>) và cất vào <code>/usr/local/bin</code></li>
+      <li>🗑️ Gỡ bằng cách xoá đúng file đó</li></ul></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">Phần mềm mẫu hôm nay là <b>jq</b>: công cụ đọc dữ liệu dạng JSON, DevOps dùng hằng ngày. Kho của Ubuntu có jq nhưng là <b>bản cũ hơn</b>, trang của hãng có <b>bản mới nhất</b>, và chỉ là <b>một file</b> khoảng 2 MB.</div>
+</section>
+
+<section class="slide" data-anim="xt" data-notes="So sánh song song 2 đường mua: cửa hàng (apt) và xách tay. Dừng ở bước 4 (đúng loại máy) hỏi: 'Mua sạc điện thoại bên Mỹ về cắm ổ Việt Nam có vừa không?' Bước 6: /usr/local/bin nằm sẵn trong $PATH, nên cất vào đó là gõ jq ở đâu cũng được. local = 'đồ của máy này tự lắp', apt không đụng tới.">
+  <div class="kicker">Phần 1 · Hàng xách tay</div>
+  <h2>Cửa hàng lo <em>1 bước</em>, xách tay tự làm <em>5 bước</em></h2>
+  <div class="stage" style="height:350px;margin-top:4px">
+    <div class="shop" id="xtShop" style="left:0;top:0;width:260px;height:130px"><div class="bh">🏬 Kho Ubuntu (apt)</div><div class="sub2">jq bản cũ hơn · lắp sẵn, tự cập nhật</div></div>
+    <div class="shop" id="xtHang" style="left:0;top:150px;width:260px;height:150px"><div class="bh">🏭 Trang của hãng (GitHub)</div><div class="sub2">jq bản mới nhất · mỗi loại máy một file</div><div class="shelf"><span id="xtArm">📄 jq-linux-arm64</span><span id="xtAmd">📄 jq-linux-amd64</span></div></div>
+    <div class="steps5" id="xtSteps" style="left:290px;top:0;width:500px">
+      <div class="s5" id="xs1">① <b>Có cần cài tay không?</b> <span>không có trong kho, hoặc cần bản mới</span></div>
+      <div class="s5" id="xs2">② <b>Đúng loại máy</b> <span>arm64 hay amd64</span></div>
+      <div class="s5" id="xs3">③ <b>Lấy hàng</b> <span>wget …</span></div>
+      <div class="s5" id="xs4">④ <b>Cho phép chạy</b> <span>chmod +x</span></div>
+      <div class="s5" id="xs5">⑤ <b>Cất vào tủ chung</b> <span>/usr/local/bin</span></div>
+    </div>
+    <div class="bldg" id="xtVm" style="left:820px;top:0;width:340px;height:300px">
+      <div class="bh">🏢 Máy ảo · <span id="xtArch">loại máy: ?</span></div>
+      <div class="flist" id="xtHome"><div class="m" style="font-family:var(--font)">🏠 ~ (thư mục nhà)</div></div>
+      <div class="key" id="xtBin" style="margin-top:8px">🗄️ <b>/usr/local/bin</b><span>tủ dùng chung, nằm trong $PATH</span><div class="flist" id="xtBinL"></div></div>
+    </div>
+    <div class="mover chip" id="xtChip">📄</div>
+    <div class="term static mini" id="xtTerm" style="position:absolute;left:290px;top:212px;width:500px;height:136px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Chọn sai loại là lỗi số 1 khi cài tay. Mac M1 trở đi: máy ảo là arm64. Mac Intel, PC thường: amd64. Hãng nào cũng ghi rõ loại máy trong tên file. x86_64 là tên khác của amd64 (lệnh uname -m trên Mac in ra kiểu này).">
+  <div class="kicker">Phần 2 · Đúng loại máy</div>
+  <h2>Phải <em>đúng loại máy</em>, như phích cắm đúng ổ</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="term static" style="font-size:13.5px"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ dpkg --print-architecture</div><div class="l"><b class="k">arm64</b></div></div>
+      <table class="ntab rise" style="--d:.1s;margin-top:12px">
+        <tr><th>Máy thật của bạn</th><th>Máy ảo in ra</th><th>Tải file</th></tr>
+        <tr><td>🍎 Mac chip M1, M2, M3, M4</td><td><code>arm64</code></td><td><code>jq-linux-arm64</code></td></tr>
+        <tr><td>🍎 Mac chip Intel</td><td><code>amd64</code></td><td><code>jq-linux-amd64</code></td></tr>
+        <tr><td>🐧 PC Linux thường</td><td><code>amd64</code></td><td><code>jq-linux-amd64</code></td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="card rise" style="--d:.3s"><h3>🔌 Tải nhầm loại thì sao?</h3>
+        <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ./jq-linux-amd64 --version</div><div class="l e">-bash: ./jq-linux-amd64: cannot execute binary file: Exec format error</div></div>
+        <p class="small" style="margin-top:6px"><b>Exec format error</b> = “phích cắm không vừa ổ”: file viết cho loại máy khác. Tải lại đúng file.</p></div>
+      <div class="analogy rise" style="--d:.5s;margin-top:12px">Mua sạc bên Mỹ về, phích cắm dẹt không vừa ổ tròn ở nhà. Đồ <b>không hỏng</b>, chỉ là <b>sai chuẩn</b>. arm64 và amd64 là hai “chuẩn ổ cắm” của máy tính.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Hai chuyện nhỏ hay làm người mới kẹt: (1) file tải về chưa có quyền x, nhìn ls -l là thấy, giống Bài 05. (2) phải gõ ./ trước tên file, vì thư mục nhà không nằm trong $PATH: máy chỉ lục các ngăn tủ trong $PATH, không tự lục chỗ bạn đứng.">
+  <div class="kicker">Phần 3 · Cho phép chạy</div>
+  <h2>Hàng mới về chưa có <em>tem được dùng</em>: <code>chmod +x</code></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🔒 Vừa tải về: chưa có x</h3>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ls -l jq-linux-arm64</div><div class="l"><b class="e">-rw-rw-r--</b> 1 ubuntu ubuntu 1797688 … jq-linux-arm64</div><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ./jq-linux-arm64 --version</div><div class="l e">-bash: ./jq-linux-arm64: Permission denied</div></div>
+      <p class="small" style="margin-top:6px">3 nhóm <code>rw-</code> đều <b>thiếu chữ x</b> (Bài 05): file chưa được phép chạy.</p></div>
+    <div class="card rise" style="--d:.3s"><h3>🔓 Sau chmod +x: chạy được</h3>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ chmod +x jq-linux-arm64</div><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ls -l jq-linux-arm64</div><div class="l"><b class="p">-rwxrwxr-x</b> 1 ubuntu ubuntu 1797688 … jq-linux-arm64</div><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ./jq-linux-arm64 --version</div><div class="l p">jq-1.8.2</div></div>
+      <p class="small" style="margin-top:6px">Có chữ <b>x</b> rồi. Số phiên bản trên máy bạn có thể mới hơn.</p></div>
+  </div>
+  <div class="card rise" style="--d:.5s;margin-top:12px"><h3>📍 Vì sao phải gõ <code>./</code> ở đầu?</h3><p class="small">Gõ <code>jq</code> thì máy chỉ lục các <b>ngăn tủ trong <code>$PATH</code></b>, không lục chỗ bạn đang đứng. <code>./</code> = “file ở <b>ngay đây</b>”. Cất vào <code>/usr/local/bin</code> rồi thì bỏ được <code>./</code>, gõ <code>jq</code> ở đâu cũng chạy.</p></div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, đọc to rồi chọn. 3 thẻ đầu: chọn đường mua. 3 thẻ sau: đọc lỗi.">
+  <div class="kicker">Phần 3 · Tự thử</div>
+  <h2>Tự thử: <em>apt</em> hay <em>cài tay</em>? Lỗi này là gì?</h2>
+  <div class="prac-top"><span class="muted">Chọn đáp án đúng cho từng thẻ.</span><span class="prac-score">Đúng: <b id="b8Score">0</b> / 6</span><button class="btn" id="b8Reset">↻ Làm lại</button></div>
+  <div class="prac prac3" id="b8Prac"></div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Bài 08 - Hàng xách tay/KICH-BAN-DEMO.md. Chia đôi màn hình: Terminal và trang github.com/jqlang/jq/releases để học viên thấy danh sách file theo loại máy. Điểm hay nhất: cùng phần mềm jq, bản apt và bản tay khác số phiên bản.">
+  <div class="kicker">🎬 Demo</div>
+  <h2>Demo: cùng một <em>jq</em>, hai đường mua</h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>① Đường cửa hàng</h3><ol class="ul small">
+      <li><code>sudo apt install jq</code></li>
+      <li><code>jq --version</code> → bản trong kho (vd 1.7.1)</li>
+      <li><code>sudo apt remove jq</code></li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>② Đường xách tay</h3><ol class="ul small">
+      <li>Mở trang <b>Releases</b> của jq: mỗi loại máy một file</li>
+      <li><code>dpkg --print-architecture</code></li>
+      <li><code>wget</code> đúng file, <code>ls -l</code>, <code>chmod +x</code></li>
+      <li><code>./jq-linux-arm64 --version</code> → bản mới (vd 1.8.2)</li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>③ Cố tình tải nhầm</h3><ol class="ul small">
+      <li><code>wget</code> file <b>amd64</b> trên máy arm64</li>
+      <li><code>chmod +x</code>, chạy → <i>Exec format error</i></li>
+      <li>Cất đúng file vào <code>/usr/local/bin/jq</code>, gõ <code>jq</code> ở <code>/tmp</code></li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">👀 Học viên để ý: cửa hàng làm hết trong <b>1 lệnh</b> nhưng bản cũ hơn. Xách tay <b>5 bước</b>, được bản mới, nhưng sau này <b>tự mình</b> lo thay bản mới: <code>apt</code> không cập nhật hộ.</div>
+</section>
+
+<section class="slide" data-notes="Cài tay là tự mình chịu trách nhiệm về hàng. Nhắc 3 điều trước khi vào LAB. Kiểm tra mã băm (checksum) là cách người làm thật kiểm tra hàng không bị đánh tráo, để học sau.">
+  <div class="kicker">⚠️ Trước khi làm LAB</div>
+  <h2>Hàng xách tay: <em>3 điều</em> phải nhớ</h2>
+  <div class="grid3" style="gap:16px">
+    <div class="card rise" style="--d:.1s;border-color:#ff6b6b88"><h3>🏭 Chỉ lấy từ trang của hãng</h3><p class="small">Link tải phải từ trang <b>chính thức</b> (ở đây: <code>github.com/jqlang/jq</code>). Không tải file chạy được từ trang lạ, nhóm chat, link rút gọn.</p></div>
+    <div class="card rise" style="--d:.3s;border-color:#ffb54788"><h3>🗄️ Chỉ cất vào /usr/local/bin</h3><p class="small">Đây là tủ dành cho <b>đồ tự lắp</b>. Không bỏ vào <code>/usr/bin</code> hay <code>/bin</code>: đó là chỗ của apt, dễ đè lên đồ của hệ thống.</p></div>
+    <div class="card rise" style="--d:.5s;border-color:#ffb54788"><h3>📝 Tự ghi sổ</h3><p class="small">apt <b>không biết</b> món này, không cập nhật hộ. Ghi vào sổ tay: đã cài gì, bản nào, ở đâu, để sau còn thay bản mới hoặc gỡ.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Mọi thao tác hôm nay chỉ làm trong máy ảo học <code>ubuntu-cua-toi</code>. Gỡ hàng xách tay = <b>xoá đúng một file</b> đã cất: <code>sudo rm /usr/local/bin/jq</code>. Gõ đúng đường dẫn, không gõ thừa dấu cách.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra: đặt 2 đường mua cạnh nhau. Mọi lệnh gõ TRONG máy ảo.">
+  <div class="kicker">Bảng tra</div>
+  <h2>Cài tay: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Bước</th><th>Lệnh</th><th>Hình ảnh</th></tr>
+    <tr><td>Máy mình là loại gì</td><td><code>dpkg --print-architecture</code> → arm64 / amd64</td><td>xem chuẩn ổ cắm</td></tr>
+    <tr><td>Lấy hàng</td><td><code>wget https://github.com/jqlang/jq/releases/latest/download/jq-linux-arm64</code></td><td>tự đi lấy ở hãng</td></tr>
+    <tr><td>Xem quyền</td><td><code>ls -l jq-linux-arm64</code></td><td>xem tem</td></tr>
+    <tr><td>Cho phép chạy</td><td><code>chmod +x jq-linux-arm64</code></td><td>dán tem được dùng</td></tr>
+    <tr><td>Chạy thử tại chỗ</td><td><code>./jq-linux-arm64 --version</code></td><td>bóc hộp thử</td></tr>
+    <tr><td>Cất vào tủ chung</td><td><code>sudo mv jq-linux-arm64 /usr/local/bin/jq</code></td><td>đặt lên kệ chung, đổi tên ngắn</td></tr>
+    <tr><td>Dùng ở đâu cũng được</td><td><code>jq --version</code></td><td>gọi tên là có</td></tr>
+    <tr><td>Gỡ</td><td><code>sudo rm /usr/local/bin/jq</code></td><td>bỏ món đó khỏi kệ</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại 5 bước không nhìn slide.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>🤔 Khi nào</h3><p class="small">Không có trong kho apt, hoặc cần <b>bản mới hơn</b>. Nhiều công cụ DevOps chỉ phát hành kiểu này.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>🔌 Đúng loại</h3><p class="small"><code>dpkg --print-architecture</code>. Sai loại: <i>Exec format error</i>.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>🔓 Cho phép chạy</h3><p class="small">Tải về chưa có x: <i>Permission denied</i>. <code>chmod +x</code>. Chạy tại chỗ cần <code>./</code></p></div>
+    <div class="card pop" style="--d:.35s"><h3>🗄️ Tủ chung</h3><p class="small"><code>sudo mv … /usr/local/bin/jq</code>: nằm trong $PATH, gõ ở đâu cũng chạy. Gỡ = <code>sudo rm</code> đúng file đó.</p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>⚖️ apt hay xách tay?</h3><p class="small"><b>apt</b>: 1 lệnh, hàng chính hãng của Ubuntu, tự cập nhật, có khi bản cũ. <b>Xách tay</b>: 5 bước, bản mới nhất từ hãng, nhưng tự lo chọn đúng loại, tự cập nhật, tự ghi sổ. Có trong kho và đủ dùng thì <b>ưu tiên apt</b>.</p></div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🗜️ Hàng đóng thùng</h3><p class="small">File nén <code>.tar.gz</code>, <code>.zip</code>: phải mở thùng (<code>tar</code>, <code>unzip</code>) trước khi lấy file chạy ra.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>📦 Gói .deb</h3><p class="small">Hãng đóng gói sẵn cho Ubuntu, cài bằng <code>sudo apt install ./ten-goi.deb</code>.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>🔏 Kiểm tra hàng thật</h3><p class="small">So <b>mã băm</b> (checksum, <code>sha256sum</code>) với số hãng công bố: chắc chắn file không bị đánh tráo.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>🛠️ Tự đóng từ nguyên liệu</h3><p class="small">Cài từ mã nguồn (<code>make</code>), tự thêm ngăn tủ vào <code>$PATH</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, không nhắc. Đạt 6/8 rồi mới sang LAB.">
+  <div class="kicker">Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm: 8 câu</h2>
+  <div class="quiz" id="quizMain"></div>
+</section>
+
+<section class="slide lab" data-notes="Mọi lệnh gõ TRONG máy ảo (ssh ubuntu@IP). Bước 1.1 quyết định cả bài: máy in arm64 thì dùng file …arm64, in amd64 thì thay chữ arm64 bằng amd64 ở MỌI lệnh sau. Link latest/download luôn trỏ tới bản mới nhất, không cần sửa số phiên bản. Nếu học viên đã apt install jq ở Bài 07: không sao, bước 2.3 vẫn thấy bản mới.">
+  <div class="kicker">LAB 1 · Lấy hàng</div>
+  <h2>🧪 LAB 1: Đúng loại máy, <em>lấy hàng</em> về</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B8L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Máy ảo là loại gì?</label>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@192.168.64.5</span></div>
+      <div class="cmd" data-os="mac linux"><span>dpkg --print-architecture</span></div>
+      <div class="expect">Mac M1 trở đi: <b>arm64</b>. Mac Intel, PC Linux: <b>amd64</b>. Thấy <b>amd64</b> thì ở mọi lệnh sau <b>thay chữ arm64 bằng amd64</b>.</div>
+    </div>
+    <div class="step" data-id="B8L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Lấy hàng từ trang của hãng</label>
+      <div class="cmd" data-os="mac linux"><span>cd ~</span></div>
+      <div class="cmd" data-os="mac linux"><span>wget https://github.com/jqlang/jq/releases/latest/download/jq-linux-arm64</span></div>
+      <div class="expect">Thanh tiến độ chạy tới <b>100%</b>, dòng cuối <i>'jq-linux-arm64' saved [1797688/1797688]</i> (con số có thể khác chút). Thấy <i>404 Not Found</i> là gõ sai link.</div>
+    </div>
+    <div class="step" data-id="B8L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Xem tem</label>
+      <div class="cmd" data-os="mac linux"><span>ls -l jq-linux-arm64</span></div>
+      <div class="expect"><code>-rw-rw-r-- 1 ubuntu ubuntu 1797688 … jq-linux-arm64</code>: khoảng 1,8 MB, <b>không có chữ x</b> nào.</div>
+    </div>
+    <div class="step" data-id="B8L4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Chạy thử khi chưa có tem</label>
+      <div class="cmd" data-os="mac linux"><span>./jq-linux-arm64 --version</span></div>
+      <div class="expect"><i>-bash: ./jq-linux-arm64: Permission denied</i>. Đúng như vậy: chưa được phép chạy.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.3 đi sang /tmp để chứng minh jq chạy ở bất cứ đâu. Bước 2.4 có thể thấy '-bash: /usr/local/bin/jq: No such file or directory' thay vì 'command not found': máy còn nhớ chỗ cũ, cũng là đã gỡ. Gỡ xong có thể cài lại bằng cách làm lại LAB 1–2 (học viên cần jq cho các bài sau).">
+  <div class="kicker">LAB 2 · Lắp và cất</div>
+  <h2>🧪 LAB 2: <em>Cho phép chạy</em>, cất vào tủ chung, gỡ</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B8L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Dán tem, chạy thử tại chỗ</label>
+      <div class="cmd" data-os="mac linux"><span>chmod +x jq-linux-arm64</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls -l jq-linux-arm64</span></div>
+      <div class="cmd" data-os="mac linux"><span>./jq-linux-arm64 --version</span></div>
+      <div class="expect">Quyền thành <code>-rwxrwxr-x</code>. Lệnh cuối in số phiên bản, vd <b>jq-1.8.2</b>.</div>
+    </div>
+    <div class="step" data-id="B8L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Cất vào tủ chung, đổi tên ngắn</label>
+      <div class="cmd" data-os="mac linux"><span>sudo mv jq-linux-arm64 /usr/local/bin/jq</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls -l /usr/local/bin</span></div>
+      <div class="expect"><code>mv</code> không in gì. Trong <code>/usr/local/bin</code> có file <b>jq</b>, vẫn có chữ <b>x</b>. Thư mục nhà không còn <code>jq-linux-arm64</code> nữa.</div>
+    </div>
+    <div class="step" data-id="B8L7">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Đứng ở đâu cũng gọi được</label>
+      <div class="cmd" data-os="mac linux"><span>cd /tmp</span></div>
+      <div class="cmd" data-os="mac linux"><span>jq --version</span></div>
+      <div class="cmd" data-os="mac linux"><span>echo '{"ten":"Lan","phong":"ke-toan"}' | jq .ten</span></div>
+      <div class="expect">Không cần <code>./</code> nữa: in <b>jq-1.8.2</b>. Lệnh cuối in <b>"Lan"</b>: jq lấy đúng ô <code>ten</code> trong dữ liệu JSON.</div>
+    </div>
+    <div class="step" data-id="B8L8">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Gỡ hàng xách tay</label>
+      <div class="cmd" data-os="mac linux"><span>sudo rm /usr/local/bin/jq</span></div>
+      <div class="cmd" data-os="mac linux"><span>jq --version</span></div>
+      <div class="expect">Máy báo <i>Command 'jq' not found</i> (hoặc <i>/usr/local/bin/jq: No such file or directory</i>: máy còn nhớ chỗ cũ). Đã gỡ sạch. Muốn dùng lại thì làm lại 1.2 → 2.2.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. E-6 trình bày 5 phút đầu buổi sau (Bài 09).">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Bài 08</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Cài lại jq, dùng thử</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Cài lại jq bằng tay (5 bước, không nhìn bài). Rồi chạy <code>echo '{"ten":"Minh","luong":15}' | jq .luong</code>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">wget → chmod +x → sudo mv … /usr/local/bin/jq → <code>jq --version</code>. Lệnh cuối in <b>15</b>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Máy thật của bạn là loại gì?</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Trên Mac (không phải máy ảo) gõ <code>uname -m</code>. So với kết quả <code>dpkg --print-architecture</code> trong máy ảo.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Mac M: <code>arm64</code> ở cả hai. Mac Intel: Mac in <code>x86_64</code>, máy ảo in <code>amd64</code>: hai tên của cùng một loại.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Sổ tay 5 bước</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghi vào sổ tay 5 bước cài tay và 2 lỗi của bài (<i>Permission denied</i>, <i>Exec format error</i>): nghĩa là gì, sửa thế nào.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Cần không → đúng loại → wget → chmod +x → sudo mv vào /usr/local/bin. Permission denied → chmod +x. Exec format error → tải lại đúng loại máy.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Món xách tay thứ hai</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Cài tay <code>yq</code> (đọc file YAML, anh em của jq). Link: <code>https://github.com/mikefarah/yq/releases/latest/download/yq_linux_arm64</code> (dấu gạch dưới, máy amd64 thì đổi đuôi).</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">wget → chmod +x yq_linux_arm64 → <code>sudo mv yq_linux_arm64 /usr/local/bin/yq</code> → <code>yq --version</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Hai jq cùng lúc</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Có jq tay trong <code>/usr/local/bin</code>, cài thêm <code>sudo apt install jq</code>. Gõ <code>jq --version</code> ra bản nào? Rồi gõ <code>/usr/bin/jq --version</code>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>jq</code> ra bản tay (mới hơn): <code>/usr/local/bin</code> đứng <b>trước</b> <code>/usr/bin</code> trong <code>echo $PATH</code>. <code>/usr/bin/jq</code> là bản của apt.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Đọc hướng dẫn của hãng</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Mở trang cài đặt <b>kubectl</b> trên Linux (kubernetes.io). Chỉ ra trong hướng dẫn đâu là 5 bước của bài: chọn loại máy, tải, cho phép chạy, cất vào tủ chung, kiểm tra. Trình bày 5 phút buổi sau.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Trang ghi lệnh tải theo loại máy (amd64 / arm64), có <code>chmod +x</code>, có lệnh đưa file vào <code>/usr/local/bin</code>, rồi <code>kubectl version --client</code>. Lệnh của hãng dùng <code>curl</code> thay cho <code>wget</code>, và <code>sudo install … /usr/local/bin/kubectl</code> làm luôn 2 việc chmod và mv trong một lệnh.</div></details></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai08';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+/* ===================== Bài 08 · Cài thủ công ===================== */
+const T = sel => { const el = $(sel); return {
+  clear(){ el.innerHTML = ''; },
+  add(h, c = ''){ const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = h; el.appendChild(d); while (el.children.length > 40) el.firstChild.remove(); el.scrollTop = el.scrollHeight; return d; } }; };
+const VM = '<span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ';
+
+players.xt = async (P) => {
+  P.plan(7);
+  const t = T('#xtTerm'); t.clear();
+  const st = (n, c) => { const e = $('#xs' + n); e.className = 's5' + (c ? ' ' + c : ''); };
+  [1,2,3,4,5].forEach(n => st(n)); $('#xtArch').textContent = 'loại máy: ?';
+  $('#xtHome').innerHTML = '<div class="m" style="font-family:var(--font)">🏠 ~ (thư mục nhà)</div>'; $('#xtBinL').innerHTML = '';
+  ['#xtShop','#xtHang','#xtVm','#xtArm','#xtAmd','#xtBin'].forEach(x => P.hl(x, false));
+  await P.step('Bình thường: <b>cửa hàng apt</b> lo hết trong 1 lệnh. Nhưng kho có <b>bản cũ hơn</b>');
+  P.hl('#xtShop'); t.add(VM + 'sudo apt install jq'); t.add('<span class="m">… jq 1.7.1 (bản trong kho)</span>'); await P.wait(900);
+  await P.step('① Cần bản mới, hoặc kho không có → <b>xách tay</b> từ <b>trang của hãng</b>');
+  P.hl('#xtShop', false); P.hl('#xtHang'); st(1, 'on'); await P.wait(900);
+  await P.step('② Hãng có <b>mỗi loại máy một file</b>. Xem máy mình: <b>dpkg --print-architecture</b>');
+  st(1, 'done'); st(2, 'on'); t.clear(); t.add(VM + 'dpkg --print-architecture'); t.add('<b class="k">arm64</b>');
+  $('#xtArch').textContent = 'loại máy: arm64'; P.hl('#xtVm'); P.hl('#xtArm', 'good'); await P.wait(900);
+  await P.step('③ <b>wget</b> lấy đúng file <b>…arm64</b> về thư mục nhà');
+  st(2, 'done'); st(3, 'on'); P.hl('#xtVm', false); t.add(VM + 'wget https://github.com/…/jq-linux-arm64');
+  await P.move('#xtChip', '#xtArm', '#xtHome', { dur:1600, text:'📄 jq-linux-arm64', cls:'chip' }); P.hide('#xtChip');
+  $('#xtHome').insertAdjacentHTML('beforeend', '<div class="new" id="xtF">📄 jq-linux-arm64 <span class="e">(chưa có x)</span></div>'); t.add("'jq-linux-arm64' saved [1797688/1797688]"); await P.wait(800);
+  await P.step('④ Hàng mới chưa có <b>tem được dùng</b>: <b>chmod +x</b> (Bài 05)');
+  st(3, 'done'); st(4, 'on'); t.add(VM + './jq-linux-arm64 --version'); t.add('-bash: ./jq-linux-arm64: Permission denied', 'e'); await P.wait(900);
+  t.add(VM + 'chmod +x jq-linux-arm64'); $('#xtF').innerHTML = '📄 jq-linux-arm64 <span class="p">(có x ✅)</span>'; t.add(VM + './jq-linux-arm64 --version'); t.add('jq-1.8.2', 'p'); await P.wait(800);
+  await P.step('⑤ Cất vào <b>/usr/local/bin</b>, đổi tên ngắn <b>jq</b>: tủ chung nằm trong <b>$PATH</b>');
+  st(4, 'done'); st(5, 'on'); t.add(VM + 'sudo mv jq-linux-arm64 /usr/local/bin/jq');
+  await P.move('#xtChip', '#xtF', '#xtBin', { dur:1500, text:'📄 → jq', cls:'chip g' }); P.hide('#xtChip');
+  $('#xtF').remove(); $('#xtBinL').innerHTML = '<div class="new">⚙️ jq</div>'; P.hl('#xtBin', 'good'); await P.wait(800);
+  await P.step('Đứng <b>ở đâu</b> cũng gõ <b>jq</b> được. Gỡ = <b>xoá đúng file đó</b>');
+  st(5, 'done'); t.add(VM + 'cd /tmp'); t.add(VM.replace('~', '/tmp') + 'jq --version'); t.add('jq-1.8.2', 'p'); await P.wait(900);
+  t.add(VM.replace('~', '/tmp') + 'sudo rm /usr/local/bin/jq'); $('#xtBinL').innerHTML = ''; P.hl('#xtBin', false); await P.wait(500);
+  P.done('🧳 Cần không → 🔌 đúng loại → ⬇️ <b>wget</b> → 🔓 <b>chmod +x</b> → 🗄️ <b>/usr/local/bin</b> · gỡ = <b>sudo rm</b>');
+};
+
+/* ---------- Tự thử ---------- */
+function choiceCards(box, scoreEl, items, render){
+  let score = 0; scoreEl.textContent = 0;
+  box.innerHTML = items.map(render).join('');
+  box.querySelectorAll('[data-i]').forEach(card => {
+    const it = items[+card.dataset.i];
+    card.querySelectorAll('.ops .btn').forEach(b => b.onclick = () => {
+      if (card.dataset.done) return; card.dataset.done = '1';
+      const k = +b.dataset.k, ok = k === it.a;
+      card.querySelectorAll('.ops .btn').forEach((x, j) => { x.disabled = true; if (j === it.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      card.classList.add(ok ? 'ok' : 'no');
+      card.querySelector('.fbx').innerHTML = (ok ? '🎉 <b>Đúng!</b> ' : '🤔 <b>Chưa đúng.</b> ') + it.e;
+      if (ok) scoreEl.textContent = ++score;
+    });
+  });
+}
+const prRender = (p, i) => `<div class="pq" data-i="${i}"><span class="qn">Thẻ ${i + 1}</span><div class="qt">${p.q}</div><div class="ops">${p.o.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><div class="fbx"></div></div>`;
+const B8 = [
+  {q:'Cần <code>tree</code> để xem cây thư mục. Kho apt có sẵn, bản nào cũng được.', o:['apt','Cài tay'], a:0, e:'Có trong kho và đủ dùng thì ưu tiên apt: 1 lệnh, tự cập nhật.'},
+  {q:'Hãng chỉ phát hành công cụ dưới dạng file tải về trên GitHub, kho Ubuntu không có.', o:['apt','Cài tay'], a:1, e:'Không có trong kho thì phải xách tay.'},
+  {q:'Kho có jq 1.7.1, mà dự án cần tính năng chỉ có ở bản mới nhất.', o:['apt','Cài tay'], a:1, e:'Cần bản mới hơn kho là lý do thứ hai để cài tay.'},
+  {q:'<code>-bash: ./jq-linux-amd64: cannot execute binary file: Exec format error</code>', o:['Chưa chmod +x','Tải nhầm loại máy','Mất mạng'], a:1, e:'Phích cắm không vừa ổ. Xem dpkg --print-architecture rồi tải đúng file.'},
+  {q:'<code>-bash: ./jq-linux-arm64: Permission denied</code>', o:['Chưa có quyền x: chmod +x','Phải dùng sudo','Sai loại máy'], a:0, e:'File tải về chưa có tem được dùng. chmod +x rồi chạy lại.'},
+  {q:'Đứng ở <code>~</code> chạy <code>./jq-linux-arm64</code> được, nhưng gõ <code>jq</code> thì <i>command not found</i>', o:['File hỏng','Chưa cất vào /usr/local/bin/jq','Phải cài lại Ubuntu'], a:1, e:'Gõ jq thì máy chỉ lục các ngăn tủ trong $PATH. Cất vào /usr/local/bin với tên jq.'}
+];
+const b8Init = () => choiceCards($('#b8Prac'), $('#b8Score'), B8, prRender);
+$('#b8Reset').onclick = b8Init; b8Init();
+
+/* ---------- Trắc nghiệm ---------- */
+function spread(Q){ return Q.map((x, i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+makeQuiz($('#quizMain'), spread([
+  {q:'Khi nào nên <b>cài tay</b> thay vì apt?', o:['Lúc nào cũng nên','Khi kho không có, hoặc cần bản mới hơn','Khi máy không có mạng','Khi lười gõ sudo'], a:1, e:'Có trong kho và đủ dùng thì apt. Còn lại mới xách tay.'},
+  {q:'Lệnh nào cho biết máy Ubuntu là loại <b>arm64</b> hay <b>amd64</b>?', o:['dpkg --print-architecture','ls -l','whoami','apt update'], a:0, e:'In một chữ: arm64 hoặc amd64. Chọn file tải theo chữ đó.'},
+  {q:'Máy ảo chạy trên Mac chip <b>M2</b>. Tải file nào?', o:['jq-linux-amd64','jq-linux-arm64','jq-windows.exe','jq-macos-amd64'], a:1, e:'Mac M1 trở đi: máy ảo là arm64.'},
+  {q:'Tải file về xong, <code>ls -l</code> thấy <code>-rw-rw-r--</code>. Chạy thì sao?', o:['Chạy bình thường','Permission denied: chưa có quyền x','Exec format error','Máy tự chmod'], a:1, e:'Không có chữ x nào: chưa được phép chạy. chmod +x.'},
+  {q:'Thấy dòng này nghĩa là gì?', c:'-bash: ./jq-linux-amd64: cannot execute binary file: Exec format error', o:['Chưa chmod +x','File viết cho loại máy khác','Sai mật khẩu','Hết dung lượng'], a:1, e:'Phích cắm không vừa ổ: tải lại đúng loại.'},
+  {q:'Vì sao chạy file ở thư mục nhà phải gõ <code>./jq-linux-arm64</code>?', o:['Cho chạy nhanh hơn','Máy chỉ tìm lệnh trong các ngăn tủ của $PATH, ./ = file ở ngay đây','Vì thiếu sudo','Vì file quá to'], a:1, e:'Thư mục nhà không nằm trong $PATH.'},
+  {q:'Cất jq vào đâu để gõ <code>jq</code> ở đâu cũng chạy?', o:['~/Desktop','/usr/local/bin/jq','/tmp','/etc/jq'], a:1, e:'/usr/local/bin là tủ dành cho đồ tự lắp, nằm sẵn trong $PATH.'},
+  {q:'Gỡ jq đã cài tay thế nào?', o:['sudo apt remove jq','sudo rm /usr/local/bin/jq','rm -r /usr','chmod -x jq'], a:1, e:'apt không biết món xách tay. Gỡ = xoá đúng file đã cất.'}
+]), { label:'Câu', last:true, pass:6 });
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

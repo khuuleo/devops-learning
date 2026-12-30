@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bắt đầu ở đây | Series DevOps từ con số 0</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1f;--panel:#121a33;--panel2:#18223f;--line:#26335c;--ink:#e9edf8;--muted:#97a3c6;--blue:#4f8cff;--green:#2ecc9a;--orange:#ffb547;--red:#ff6b6b;--purple:#a78bfa;--cyan:#38d5f0;--font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg);min-height:100vh;padding:36px 20px 60px}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+h1{font-size:44px;font-weight:800;margin:12px 0 4px;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#c8d2f0;font-size:17px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.resume{margin:22px 0 10px;display:flex;align-items:center;gap:18px;border-color:#2ecc9a88}
+.resume .big{font-size:34px}
+.resume h2{font-size:20px;margin-bottom:2px}
+.resume p{color:var(--muted);font-size:14.5px}
+.go{margin-left:auto;background:var(--green);color:#002116;font-weight:800;border-radius:12px;padding:10px 18px;white-space:nowrap}
+.go.alt{background:var(--blue);color:#fff}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 26px}
+.how .card{padding:12px 14px;font-size:14px;color:#d5dbef}
+.how b{display:block;font-size:15px;margin-bottom:3px;color:#fff}
+.month{margin-top:26px}
+.mh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.mh h2{font-size:24px}
+.mh a{font-size:14px;color:var(--cyan);border-bottom:1px dashed var(--cyan)}
+.wk{display:grid;grid-template-columns:92px 1fr;gap:12px;margin-bottom:10px}
+.wn{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:14px}
+.items{display:flex;flex-direction:column;gap:8px}
+.it{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;transition:.2s}
+a.it:hover{border-color:var(--blue);background:#16204a}
+.it .no{font-family:var(--mono);font-weight:800;font-size:20px;color:var(--cyan);text-align:center}
+.it .t{font-weight:700;font-size:16px}
+.it .d{font-size:13.5px;color:var(--muted);margin-top:2px}
+.it .parts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.it .parts span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#cbd3ef}
+.it .r{text-align:right;min-width:150px}
+.bar{height:6px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-top:6px;width:150px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green))}
+.pct{font-size:12px;color:var(--muted)}
+.it.todo{opacity:.55;border-style:dashed}
+.it.cur{border-color:var(--green);box-shadow:0 0 0 3px #2ecc9a22}
+.demo{font-size:12.5px;color:var(--orange);display:inline-block;margin-top:4px}
+.demo:hover{text-decoration:underline}
+.foot{margin-top:30px;font-size:14px;color:var(--muted);line-height:1.7}
+.foot code{font-family:var(--mono);background:#0d1430;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--cyan);font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+  <span class="badge">Series DevOps từ con số 0</span>
+  <h1>Bắt đầu ở đây</h1>
+  <p class="sub">Mỗi bài là <b>một file</b>: lý thuyết → luyện tập, trắc nghiệm → LAB → bài tập về nhà. Học theo thứ tự số từ trên xuống.</p>
+
+  <div class="card resume" id="resume"></div>
+
+  <div class="how">
+    <div class="card"><b>📘 Lý thuyết</b>Hoạt hình dừng từng bước, bấm <b style="display:inline">Space</b> để đi tiếp.</div>
+    <div class="card"><b>🧩 Luyện tập</b>Tự trả lời trước, rồi mới bấm xem đáp án.</div>
+    <div class="card"><b>🧪 LAB</b>Gõ lệnh trên máy thật, tích ✓ từng bước. Tiến độ tự lưu.</div>
+    <div class="card"><b>🎬 Demo</b>Người dạy mở kịch bản trong thư mục <b style="display:inline">Demo</b>.</div>
+  </div>
+
+  <div id="plan"></div>
+
+  <div class="foot">
+    📁 <b>Thư mục <code>Demo</code></b>: script và kịch bản demo của từng bài (người dạy dùng).<br>
+    🗄️ <b>Thư mục <code>Lưu trữ</code></b> (chỉ có trên máy người dạy): các file cũ trước khi gộp (bản tách lý thuyết / lab, Bài 02 bản chuyên sâu, file skill). Không cần mở khi học.<br>
+    💡 Trang này nhớ bài bạn mở gần nhất <b>trên máy này, trong trình duyệt này</b>. Mở bằng trình duyệt khác thì chưa có dữ liệu.
+  </div>
+</div>
+<script>
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } } };
+const D = 'Demo/';
+const PLAN = [
+  { m:'Tháng 01 · Mạng căn bản', prog:'00 - Chương trình tháng 01.html', weeks:[
+    { w:'Tuần 01', items:[
+      { no:'01', t:'Nhập môn 1 · Ai làm gì trong đội phần mềm', d:'Một app = một nhà hàng: Designer, Frontend, Backend, PO, QC và DevOps', f:'01 - Nhập môn 1 - Ai làm gì trong đội phần mềm.html', id:'nhapmon1', parts:['Lý thuyết','Luyện tập 8 câu','Trắc nghiệm 8 câu','2 LAB','Bài tập'], demo:'Nhập môn 1 - Mổ xẻ một app' },
+      { no:'02', t:'Nhập môn 2 · Máy tính hoạt động như thế nào', d:'Máy tính = nhà bếp: CPU đầu bếp, RAM mặt bàn, ổ lưu trữ tủ kho, GPU phụ bếp', f:'02 - Nhập môn 2 - Máy tính hoạt động như thế nào.html', id:'nhapmon2', parts:['Lý thuyết','Luyện tập 8 câu','Trắc nghiệm 8 câu','2 LAB','Bài tập'], demo:'Nhập môn 2 - Nhìn vào bên trong máy' },
+      { no:'03', t:'Nhập môn 3 · Hệ điều hành và Linux cho người mới', d:'Hệ điều hành = người quản lý nhà hàng; Linux = một động cơ, nhiều hãng xe', f:'03 - Nhập môn 3 - Hệ điều hành và Linux cho người mới.html', id:'nhapmon3', parts:['Lý thuyết','Luyện tập 8 câu','Trắc nghiệm 8 câu','2 LAB','Bài tập'], demo:'Nhập môn 3 - Người quản lý đang bận gì' },
+      { no:'04', t:'Nhập môn 4 · Code là gì và quản lý code', d:'Code = công thức nấu ăn (lần lượt, lặp lại, nếu… thì…); Git = sổ ghi mọi lần sửa', f:'04 - Nhập môn 4 - Code là gì và quản lý code.html', id:'nhapmon4', parts:['Lý thuyết','Luyện tập 4 câu','Trắc nghiệm 8 câu','2 LAB','Bài tập'], demo:'Nhập môn 4 - Lịch sử một file' } ]},
+    { w:'Tuần 02', items:[
+      { no:'05', t:'Bài 01 · Mạng căn bản', d:'Khu phố và số nhà: gói tin, IP, cùng / khác mạng, router, Default Gateway, HTTP / HTTPS', f:'05 - Bài 01 - Mạng căn bản.html', id:'bai01-ontap', parts:['Lý thuyết','Luyện tập','Máy tính khu phố','Bánh xe IP','Phố bắt đầu ở đâu','Trắc nghiệm 10 câu','3 LAB','Bài tập'], demo:'Bài 01 - HTTP và HTTPS' } ]},
+    { w:'Tuần 03', items:[
+      { no:'06', t:'Bài 02 · DNS, Port, TCP & UDP', d:'Hình ảnh “đi giao hàng”: danh bạ, cửa phòng, ký nhận hay tờ rơi; đọc lỗi refused / timeout', f:'06 - Bài 02 - DNS Port TCP UDP.html', id:'bai02', parts:['Lý thuyết','Luyện tập 8 câu','2 LAB','Bài tập'], demo:'Bài 02 - Danh bạ và gõ cửa phòng' } ]},
+    { w:'Tuần 04', items:[
+      { no:'07', t:'Nhập môn 5 · Làm quen Terminal', d:'2 buổi · Buổi 1: ô chat với máy, pwd · ls · cd · mkdir, Tab · ↑ · Ctrl+C, đọc lỗi · Buổi 2: làm việc với file: touch · cat · vi · cp · mv · rm, đường dẫn tuyệt đối / tương đối', f:'07 - Nhập môn 5 - Làm quen Terminal.html', id:'nhapmon5', parts:['Buổi 1','Trắc nghiệm 10 câu','3 LAB','Buổi 2','Tập vi','Đường dẫn','Trắc nghiệm 10 câu','4 LAB','Bài tập'], demo:'Nhập môn 5 - Chuột và lệnh' },
+      { no:'08', t:'Nhập môn 6 · Terminal nâng cao', d:'2 buổi · trực ca cho cửa hàng giả ghi log liên tục · Buổi 1: head · tail · tail -f · vi sửa cấu hình · grep · | · wc -l · find · Buổi 2: history · Ctrl+R · !! · alias · > >> · && · * · du -sh', f:'08 - Nhập môn 6 - Terminal nâng cao.html', id:'nhapmon6', parts:['Buổi 1','Máy mô phỏng trực ca','Trắc nghiệm 8 câu','3 LAB','Buổi 2','Máy mô phỏng gõ nhanh','Trắc nghiệm 8 câu','3 LAB','Bài tập'], demo:'Nhập môn 6 - Cửa hàng ra log' },
+      { no:'09', t:'Kiểm tra cuối tháng 01', d:'A trình bày sổ tay · B trắc nghiệm 20 câu · C ca trực giả lập 5 sự cố · phiếu kết quả tự cộng', f:'09 - Kiểm tra cuối tháng 01.html', id:'kiemtra01', parts:['Trình bày','Trắc nghiệm 20 câu','Ca trực 5 sự cố','Phiếu kết quả'], demo:'Kiểm tra tháng 01 - Ca trực giả lập' } ]} ]},
+  { m:'Tháng 02 · Linux cơ bản', prog:'00 - Chương trình tháng 02.html', weeks:[
+    { w:'Tuần 05', items:[
+      { no:'10', t:'Bài 03 · Linux là gì và cài Linux', d:'Nhân + bản phân phối, cài máy ảo, dấu nhắc, cấu trúc lệnh, SSH', f:'10 - Bài 03 - Linux là gì và cài Linux.html', id:'bai03-lab', parts:['Lý thuyết','Trắc nghiệm 12 câu','6 LAB','Bài tập'], demo:'Bài 03 - Cài Ubuntu và SSH' } ]},
+    { w:'Tuần 06', items:[
+      { no:'11', t:'Bài 04 · Thư mục và file', d:'Cây thư mục như toà nhà văn phòng, đường dẫn, đọc / tạo / chép / chuyển / xoá file, grep', f:'11 - Bài 04 - Thư mục và file.html', id:'bai04-lab', parts:['Lý thuyết','Trắc nghiệm 12 câu','7 LAB','Bài tập'], demo:'Bài 04 - Tham quan thư mục và kho báu' } ]},
+    { w:'Tuần 07', items:[
+      { no:'12', t:'Bài 05 · User, sudo & phân quyền', d:'Toà nhà công ty: nhân viên, phòng ban, giám đốc, tờ quy định trên tủ; chmod, chown', f:'12 - Bài 05 - User sudo và phân quyền.html', id:'bai05', parts:['Lý thuyết','Luyện tập 8 câu','4 LAB','Bài tập'], demo:'Bài 05 - Công ty nhỏ 3 nhân viên' } ]},
+    { w:'Tuần 08', items:[
+      { no:'13', t:'Bài 06 · SSH và các bài Linux tiếp theo', todo:true },
+      { no:'18', t:'Kiểm tra cuối giai đoạn Linux', todo:true } ]} ]}
+];
+const enc = f => f.split('/').map(encodeURIComponent).join('/');
+const last = store.get('devops-last', null);
+const all = PLAN.flatMap(m => m.weeks.flatMap(w => w.items));
+const curItem = last && all.find(i => i.f === last.file);
+const $plan = document.getElementById('plan');
+$plan.innerHTML = PLAN.map(m => `<div class="month"><div class="mh"><h2>📅 ${m.m}</h2><a href="${enc(m.prog)}">Xem chương trình tháng →</a></div>` +
+  m.weeks.map(w => `<div class="wk"><div class="wn">${w.w}</div><div class="items">` + w.items.map(i => {
+    if (i.todo) return `<div class="it todo"><span class="no">${i.no}</span><div><div class="t">${i.t}</div><div class="d">🆕 Chưa soạn</div></div><span></span></div>`;
+    const seen = i.id ? store.get('devops-seen-' + i.id, 0) : 0, tot = i.id ? store.get('devops-total-' + i.id, 0) : 0;
+    const pct = tot ? Math.round(seen / tot * 100) : 0;
+    const labs = i.id ? Object.values(store.get('devops-' + i.id + '-lab', {})).filter(Boolean).length : 0;
+    const right = i.id ? `<div class="pct">${tot ? `Đã xem ${seen}/${tot} trang` : 'Chưa mở'}${labs ? ` · ✓ ${labs} bước LAB` : ''}</div><div class="bar"><div style="width:${pct}%"></div></div>` : '';
+    return `<a class="it${curItem === i ? ' cur' : ''}" href="${enc(i.f)}"><span class="no">${i.no}</span><div><div class="t">${i.t}</div>${i.d ? `<div class="d">${i.d}</div>` : ''}<div class="parts">${i.parts.map(p => `<span>${p}</span>`).join('')}</div>${i.demo ? `<span class="demo" data-href="${enc(D + i.demo + '/KICH-BAN-DEMO.md')}">🎬 Kịch bản demo</span>` : ''}</div><div class="r">${right}</div></a>`;
+  }).join('') + `</div></div>`).join('') + `</div>`).join('');
+document.querySelectorAll('.demo').forEach(s => s.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); location.href = s.dataset.href; }));
+const R = document.getElementById('resume');
+if (curItem){
+  const ago = Math.round((Date.now() - last.at) / 86400000);
+  R.innerHTML = `<span class="big">▶️</span><div><h2>Tiếp tục: ${curItem.t}</h2><p>Lần trước dừng ở trang <b>${last.slide}/${last.total}</b>${ago > 0 ? ` · ${ago} ngày trước` : ' · hôm nay'}</p></div><a class="go" href="${enc(curItem.f)}#${last.slide}">Mở tiếp trang ${last.slide} →</a>`;
+} else {
+  const first = all.find(i => !i.todo);
+  R.innerHTML = `<span class="big">👋</span><div><h2>Chưa mở bài nào trên máy này</h2><p>Bắt đầu từ bài đầu tiên, hoặc chọn bài đang học ở danh sách bên dưới.</p></div><a class="go alt" href="${enc(first.f)}">Mở ${first.t.split(' · ')[0]} →</a>`;
+}
+</script>
+</body>
+</html>

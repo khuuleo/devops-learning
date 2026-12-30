@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 07 — Cài phần mềm bằng apt | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.analogy::before{content:"💡 Liên tưởng: "}
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:5px 0}
+/* chat */
+.chatbox{background:#050816;border:1px solid var(--line);border-radius:16px;padding:14px 16px;height:420px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;opacity:0;transform:translateY(8px);animation:bIn .5s forwards}
+.bub.me{align-self:flex-end;background:#1d3a7a;border:1px solid #4f8cff77;font-family:var(--mono)}
+.bub.pc{align-self:flex-start;background:#18223f;border:1px solid var(--line);font-family:var(--mono);white-space:pre-wrap}
+.bub.err{border-color:var(--red);color:#ffc2c2}
+.bub .who{display:block;font-family:var(--font);font-size:12px;color:var(--muted);margin-bottom:2px}
+@keyframes bIn{to{opacity:1;transform:none}}
+/* prompt */
+.pr-big{font-family:var(--mono);font-size:40px;text-align:center;margin:26px 0 6px;letter-spacing:.01em}
+.pr-big .pp{border-radius:8px;padding:0 4px;transition:.5s}
+.pr-big .pp.on{background:#ffb54733;outline:2px solid var(--orange)}
+.cur{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* parts */
+.cp-big{font-family:var(--mono);font-size:46px;text-align:center;margin:30px 0 70px;font-weight:700}
+.cpx{position:relative;display:inline-block}
+.glb{position:absolute;left:50%;top:100%;margin-top:10px;transform:translateX(-50%);font-style:normal;font-family:var(--font);font-size:15px;font-weight:700;white-space:nowrap;line-height:1.3;text-align:center;color:#fff}
+.glb small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.glb.reveal{transform:translateX(-50%) translateY(10px)}.glb.reveal.shown{transform:translateX(-50%)}
+.cpx{border-radius:10px;padding:2px 10px;transition:.5s}
+.cpx.c1{background:#4f8cff33;outline:2px solid var(--blue);color:#9cc2ff}
+.cpx.c2{background:#ffb54730;outline:2px solid var(--orange);color:#ffd79a}
+.cpx.c3{background:#2ecc9a2a;outline:2px solid var(--green);color:#8ff0cc}
+.cp-lb{display:flex;justify-content:center;gap:60px;margin-top:12px;text-align:center;font-weight:700;font-size:16px}
+.cp-lb small{font-weight:400;color:var(--muted)}
+/* nav tree */
+.tw{position:absolute;left:0;top:0}.tw line{stroke:#3a4a80;stroke-width:3;stroke-dasharray:8 7}
+.tw line.reveal{opacity:0}.tw line.reveal.shown{opacity:1}
+.pin{font-size:30px;filter:drop-shadow(0 4px 8px #000)}
+.term{position:absolute;background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px;line-height:1.6;color:#e9edf8;overflow:auto}
+.term.static{position:relative}
+.term .l{opacity:0;animation:bIn .4s forwards;white-space:pre-wrap}
+.term .p{color:var(--green)}.term .e{color:#ff9c9c}.term .m{color:var(--muted)}.term .k{color:var(--orange);font-weight:700}
+.cmdrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cmdrow span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14.5px}
+/* simulator */
+.sim{background:#050816;border:1px solid var(--line);border-radius:14px;padding:12px 14px;height:470px;display:flex;flex-direction:column;font-family:var(--mono);font-size:14.5px}
+.sim-out{flex:1;overflow:auto;line-height:1.6;white-space:pre-wrap}
+.sim-out .p{color:var(--green)}.sim-out .e{color:#ff9c9c}.sim-out .m{color:var(--muted)}.sim-out .d{color:#9cc2ff;font-weight:700}
+.sim-in{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.sim-pr{color:var(--green);white-space:nowrap}
+#simIn{flex:1;background:transparent;border:0;outline:none;color:#fff;font-family:var(--mono);font-size:15px}
+.mis div{font-size:14.5px;padding:5px 8px;border-radius:8px;margin:3px 0;color:#cbd3ef}
+.mis div.ok{background:#2ecc9a22;color:#bdf3df}
+.mis div.ok::before{content:"✅ "}.mis div:not(.ok)::before{content:"⬜ "}
+/* keys */
+.keyc{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kbd.big{font-size:18px;padding:6px 12px;min-width:92px;text-align:center}
+.keyc small{color:var(--muted);font-size:13.5px}
+/* lỗi */
+.errt{margin-top:8px}.errt td{font-size:15px;padding:9px 12px;vertical-align:middle}
+.er{cursor:pointer}.er:hover{background:#ffffff08}
+.er .ea{display:none}.er.on .eh{display:none}.er.on .ea{display:inline;animation:bIn .5s forwards}
+.eh{color:var(--muted);font-style:italic}
+/* bảng lệnh */
+.ntab td,.ntab th{font-size:14.5px;padding:6px 10px}
+.ntab td:last-child{color:var(--muted)}
+/* luyện tập */
+.prac-top{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.prac-top .muted{flex:1;font-size:15px}
+.prac-score{font-size:18px;white-space:nowrap}.prac-score b{color:var(--green);font-size:22px}
+.prac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:230px}
+.pq .qn{font-size:13px;color:var(--cyan);font-weight:700}
+.pq .qt{font-size:14.5px;line-height:1.45}
+.pq .ops{display:flex;flex-wrap:wrap;gap:6px}
+.pq .ops .btn{padding:5px 10px;font-size:13.5px}
+.btn.right{background:#2ecc9a33!important;border-color:var(--green)!important}
+.btn.wrong{background:#ff6b6b2a!important;border-color:var(--red)!important}
+.fbx{font-size:13px;line-height:1.45;color:#cfd6ef}
+.pq.ok{border-color:#2ecc9a88}.pq.no{border-color:#ff6b6b88}
+
+/* ---------- Buổi 2: vi ---------- */
+.vi-scr{background:#050816;border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:15px;height:250px;display:flex;flex-direction:column;overflow:hidden;outline:none}
+.vi-live{height:300px;cursor:text}
+.vi-live:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f033}
+.vi-buf{flex:1;padding:10px 14px;line-height:1.6;white-space:pre;overflow:hidden;color:#e9edf8}
+.vi-buf .tl{color:#4f6db8}
+.vi-buf .cur{background:var(--green);color:#050816}
+.vi-st{min-height:30px;padding:4px 14px;border-top:1px solid #1b2546;color:#cfd6ee;font-weight:700;white-space:pre}
+.vi-st.ins{color:var(--orange)}
+.vi-st.err{color:#ff9c9c}
+.vi-off{display:flex;align-items:center;justify-content:center;flex:1;color:var(--muted);font-family:var(--font);font-size:15px;text-align:center;padding:20px}
+
+.dpath{position:absolute;font-family:var(--mono);font-size:16px;background:#0b1129;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;color:#e9edf8;line-height:1.5}
+.dpath.abs{border-color:var(--green)}.dpath.abs b{color:var(--green)}
+.dpath.rel{border-color:var(--orange)}.dpath.rel b{color:var(--orange)}
+.dpath .m{color:var(--muted);font-family:var(--font);font-size:13.5px}
+
+/* ===== Bài 06 SSH ===== */
+.sshcmd{font-family:var(--mono);font-size:44px;font-weight:800;text-align:center;margin-top:4px}
+.sshcmd .pp{padding:0 6px;border-radius:8px;transition:.4s}
+.sshcmd .pp.on{background:#ffb54733;outline:2px solid var(--orange);color:var(--orange)}
+.bldg,.pocket{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px;transition:.4s}
+.bldg .bh,.pocket .bh{font-weight:700;font-size:15px;margin-bottom:8px}
+.bldg .bip{font-family:var(--mono);font-size:15px;color:var(--cyan);margin-bottom:8px}
+.bldg .door,.door{border:2px dashed var(--orange);border-radius:10px;padding:8px;text-align:center;font-weight:700;font-size:15px;transition:.4s;background:#ffb54712}
+.door span{font-weight:400;font-size:13px}
+.door.good{border-style:solid;border-color:var(--green);background:#2ecc9a22}
+.door.bad{border-style:solid;border-color:var(--red);background:#ff6b6b22}
+.bldg .staff{margin-top:10px;font-size:14px}
+.bldg.hl,.pocket.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.bldg.good,.pocket.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33}
+.key{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:15px;background:#121a3a;transition:.4s}
+.key span{display:block;font-size:12.5px;color:var(--muted)}
+.key.hl{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f044}
+.key.good{border-color:var(--green);box-shadow:0 0 0 3px #2ecc9a44}
+.key.pub{border-style:dashed}
+.pocket .lock{font-size:13.5px;color:var(--orange);margin-top:4px}
+.alist{margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.alist .ak{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#121a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alist .ak span{font-family:var(--font);color:var(--muted)}
+.alist .ak.new{border-color:var(--green);background:#2ecc9a1c;animation:bIn .5s}
+.flist{font-family:var(--mono);font-size:14px;line-height:1.9}
+.flist div{padding:0 6px;border-radius:6px}
+.flist .new{background:#2ecc9a22;outline:1px solid var(--green);animation:bIn .5s}
+.flist .warn{background:#ff6b6b22;outline:1px solid var(--red)}
+.ans4 .term{margin:6px 0}
+.prac3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prac3 .qt code{font-size:12.5px;word-break:break-word}
+.ub{color:#8ae234;font-weight:700}.ubd{color:#729fcf;font-weight:700}
+.ar{color:#2ecc9a;font-weight:700;font-size:1.1em}.ar.bad{color:#ff6b6b}.dr{color:#38d5f0;font-weight:700}
+.term.mini{font-size:12.5px;padding:6px 10px;line-height:1.5}
+
+.shop{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px;transition:.4s}
+.shop .bh{font-weight:700;font-size:15px}.shop .sub2{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.shelf{display:flex;flex-wrap:wrap;gap:8px}
+.shelf span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#121a3a;font-size:14.5px;transition:.4s}
+.shelf span.hl{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f044}
+.shop.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.stamp{position:absolute;width:360px;text-align:center;border:3px dashed #ffb547;border-radius:14px;padding:10px;font-size:22px;font-weight:800;color:#ffb547;background:#ffb54712}
+.stamp span{font-size:13px;font-weight:400}
+.nb{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--orange);color:#1b1200;font-family:var(--font);font-weight:800;font-size:12px;margin-right:4px}
+.flist .gone{opacity:.35;text-decoration:line-through}
+.desk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#121a3a;font-size:14.5px;transition:.4s;display:flex;align-items:center;gap:6px}
+.desk span:last-child{color:var(--muted);font-size:12.5px;margin-left:auto}
+.lamp{width:14px;height:14px;border-radius:50%;background:#555;display:inline-block;transition:.4s;flex:none}
+.lamp.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.lamp.offr{background:var(--red);box-shadow:0 0 8px var(--red)}
+.bldg.dark{opacity:.45}
+.reboot{margin-top:10px;text-align:center;font-weight:800;color:var(--orange);font-size:15px}
+.board{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px}
+.board .bh{font-weight:700;font-size:15px;margin-bottom:8px}
+.board .bl{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:15px;background:#121a3a;transition:.4s}
+.board .bl.gone{opacity:.45;text-decoration:line-through;border-color:var(--red)}
+.board .bl.new{border-color:var(--green);background:#2ecc9a1c}
+.board .sub2{font-size:12.5px;color:var(--muted);margin-top:6px}
+.node .sub.bad{color:var(--red)}
+.hlw{background:#ffb54744;color:#fff;border-radius:3px;padding:0 2px}
+.combo td,.combo th{text-align:center;font-size:14px}
+.combo td.ok{background:#2ecc9a22}.combo td.warn{background:#ff6b6b26}.combo td.mid{background:#ffb5471c}.combo td.off{background:#ffffff08}
+
+/* ===== Quy trình 6 bước cài phần mềm ===== */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.fs{border:2px solid var(--line);border-radius:12px;padding:8px 8px 10px;background:#0b1129;text-align:center;transition:.45s;opacity:.4}
+.fs .n{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;background:#2a3566;font-weight:800;font-size:14px}
+.fs .i{font-size:26px;display:block;margin:4px 0 2px}
+.fs b{display:block;font-size:14.5px}
+.fs span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.fs.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}.fs.on .n{background:var(--cyan);color:#04121a}
+.fs.done{opacity:1;border-color:var(--green)}.fs.done .n{background:var(--green);color:#03210f}
+.fs.skip{opacity:.55;border-style:dashed}
+.fcard{border:1px solid var(--line);border-radius:12px;background:#121a3a;padding:10px 14px;margin-top:12px;min-height:120px}
+.fcard h3{font-size:16px;margin-bottom:4px}
+.flowbar{display:flex;gap:6px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+.flowbar span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;opacity:.4;background:#0b1129}
+.flowbar span.on{opacity:1;border-color:var(--green);background:#2ecc9a22;font-weight:700}
+.ftag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--green);color:var(--green);font-size:12px;letter-spacing:0;text-transform:none;vertical-align:middle}
+.ftab td:first-child{white-space:nowrap;font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu: 'Trên điện thoại anh cài app ở đâu?' (App Store, CH Play). 'Ubuntu cũng có một cửa hàng như vậy, chỉ khác là mua bằng lệnh.' Cả bài gõ trong máy ảo ubuntu-cua-toi: vào bằng ssh ubuntu@IP (Bài 06) hoặc multipass shell ubuntu-cua-toi.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-green">Tháng 2 · Linux cơ bản</span><span class="tag t-orange">Bài 07</span></div>
+  <div class="cover-title rise" style="--d:.15s">Cài phần mềm<br>bằng apt</div>
+  <div class="cover-sub rise" style="--d:.3s">Buổi 1: cửa hàng phần mềm chính hãng của Ubuntu, mang hàng về lắp, không dùng thì gỡ · Buổi 2: bật, tắt phần mềm và cho nó tự bật khi máy khởi động · Buổi 3: sửa cấu hình, restart hay reload</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 3 buổi · 90 phút</div><div class="card">🛒 App Store của Ubuntu · 🛎️ lễ tân nginx</div><div class="card">🎬 Demo: cài, bật tắt, sửa cấu hình</div><div class="card">🧩 8 + 6 + 6 câu · 5 LAB · 17 bước</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Ôn nhanh: Bài 05 sudo = xin chữ ký giám đốc. Học viên đã gặp 'are you root?' khi cài cowsay ở Bài 05, hôm nay hiểu trọn chuyện cài phần mềm. Bài 06: vào máy ảo bằng ssh. Bài 04: thư mục ~/so-tay trong máy ảo (dùng để xem bằng tree).">
+  <div class="kicker">Buổi 1 · Mở đầu</div>
+  <h2>Cài phần mềm trên Linux: <em>đi chợ bằng lệnh</em></h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Đã học</h3><ul class="ul">
+      <li>🔑 Bài 06: vào máy ảo bằng <code>ssh ubuntu@IP</code></li>
+      <li>👑 Bài 05: <code>sudo</code> = xin <b>chữ ký giám đốc</b>. Đã gặp lỗi <i>are you root?</i> khi cài cowsay</li>
+      <li>📁 Bài 04: thư mục <code>~/so-tay</code> trong máy ảo</li>
+      <li>🌐 Bài 01: mở web bằng IP trên trình duyệt</li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>🏬 Hiểu <b>kho phần mềm</b> của Ubuntu là gì</li>
+      <li>📋 Lấy danh mục mới: <code>sudo apt update</code></li>
+      <li>📦 Cài và gỡ: <code>sudo apt install</code>, <code>sudo apt remove</code></li>
+      <li>👀 Đọc màn hình lúc cài, biết khi nào gõ <b>Y</b></li>
+      <li>🚦 Đọc <b>3 lỗi</b> hay gặp và tự sửa</li></ul></div>
+  </div>
+  <div class="rise" style="--d:.4s"><div class="flowbar"><span class="on">① Xác định</span><span class="on">② Tải &amp; cài</span><span class="">③ Cấu hình</span><span class="">④ Bật &amp; kiểm tra</span><span class="on">⑤ Sử dụng</span><span class="on">⑥ Bảo trì</span></div><p class="small muted" style="text-align:center;margin-top:4px">Buổi 1 đi qua các bước sáng màu</p></div>
+  <div class="analogy rise" style="--d:.5s;margin-top:12px">Trên điện thoại, bạn mở <b>App Store</b>, tìm tên app, bấm <b>Tải</b>. Trên Ubuntu cũng y như vậy, chỉ là thay vì bấm thì <b>gõ một câu lệnh</b>. Hàng đều là <b>hàng chính hãng</b>, đã được Ubuntu kiểm tra.</div>
+</section>
+
+<section class="slide" data-anim="flow" data-notes="Bản đồ của cả bài. Liên tưởng cho kế toán: vòng đời một tài sản cố định (đề xuất mua → mua và lắp đặt → cài thông số → bàn giao, đưa vào dùng → sử dụng → bảo trì, thanh lý). Cài phần mềm trên server cũng đi đúng 6 bước đó. Mỗi buổi của bài sẽ đánh dấu đang ở bước nào. Lưu ý: apt tự bật nginx ngay sau khi cài, nên buổi 1 dùng được luôn; ngoài đời thường sửa cấu hình (③) rồi mới bật hoặc reload (④).">
+  <div class="kicker">Bản đồ của bài</div>
+  <h2>Cài một phần mềm luôn đi <em>6 bước</em></h2>
+  <div class="flow" id="fl"><div class="fs" id="fl1"><span class="n">1</span><span class="i">🔎</span><b>Xác định</b><span>cần gì, lấy ở đâu</span></div><div class="fs" id="fl2"><span class="n">2</span><span class="i">📦</span><b>Tải &amp; cài</b><span>mang về, lắp vào</span></div><div class="fs" id="fl3"><span class="n">3</span><span class="i">📋</span><b>Cấu hình</b><span>viết nội quy</span></div><div class="fs" id="fl4"><span class="n">4</span><span class="i">🛎️</span><b>Bật &amp; kiểm tra</b><span>start · enable · status</span></div><div class="fs" id="fl5"><span class="n">5</span><span class="i">🌐</span><b>Sử dụng</b><span>dùng thử thật</span></div><div class="fs" id="fl6"><span class="n">6</span><span class="i">🧰</span><b>Bảo trì</b><span>cập nhật · gỡ · ghi sổ</span></div></div>
+  <div class="fcard" id="flCard"><h3 id="flH">🗺️ Ví dụ xuyên suốt: dựng web server <b>nginx</b></h3><div class="small" id="flB">Bấm Space để đi từng bước.</div></div>
+  <div class="analogy reveal" data-step="6" style="margin-top:12px">Giống <b>vòng đời một tài sản cố định</b> trong kế toán: đề xuất mua → mua về, lắp đặt → cài thông số → bàn giao, đưa vào dùng → sử dụng → bảo trì, thanh lý.</div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-anim="kho" data-notes="Đi chậm từng bước. Bước 2 rất hay bị hiểu sai: apt update CHƯA cài gì, chỉ lấy tờ danh mục (giá và hàng mới nhất). Bước 4 nối Bài 05: cài vào /usr/bin là cài cho cả toà nhà, nên phải có chữ ký giám đốc. User ubuntu của Multipass được giám đốc tin sẵn, nên sudo không hỏi mật khẩu.">
+  <div class="kicker">Phần 1 · Kho phần mềm</div>
+  <h2>3 việc ở cửa hàng: <em>xem danh mục</em>, <em>mua</em>, <em>trả lại</em></h2>
+  <div class="stage" style="height:350px;margin-top:4px">
+    <div class="bldg" id="khVm" style="left:0;top:0;width:360px;height:250px">
+      <div class="bh">🏢 Máy ảo <b>ubuntu-cua-toi</b></div>
+      <div class="key" id="khList">📋 Tờ danh mục: <b id="khListS">cũ, lâu chưa cập nhật</b></div>
+      <div class="flist" id="khApps"><div>🧰 ls · cd · cat · vi …</div></div>
+    </div>
+    <div class="shop" id="khShop" style="left:800px;top:0;width:360px;height:250px">
+      <div class="bh">🏬 Kho phần mềm Ubuntu</div>
+      <div class="sub2">archive.ubuntu.com · hàng chục nghìn món</div>
+      <div class="shelf"><span id="khTree">🌳 tree</span><span>🌐 nginx</span><span>📊 htop</span><span>🐮 cowsay</span><span>🔤 figlet</span><span>…</span></div>
+    </div>
+    <div class="stamp reveal" data-step="4" id="khStamp" style="left:400px;top:10px">👑 sudo<br><span>chữ ký giám đốc</span></div>
+    <div class="mover chip" id="khChip">📋</div>
+    <div class="term static mini" id="khTerm" style="position:absolute;left:0;top:262px;width:1160px;height:84px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Đọc màn hình lúc cài nginx, từ trên xuống. Học viên chỉ cần nhận ra 4 chỗ: sẽ mang về món gì, tải bao nhiêu, câu hỏi Y/n, và chữ Setting up (lắp xong). Không cần hiểu các dòng còn lại. Cài 1 món nhỏ như tree thì apt không hỏi Y/n, cài thẳng luôn.">
+  <div class="kicker">Phần 2 · Đọc màn hình</div>
+  <h2>Lúc cài, máy nói gì? Chỉ cần đọc <em>4 chỗ</em></h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px">
+    <div class="term static" style="font-size:13px;line-height:1.65">
+      <div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ sudo apt install nginx</div>
+      <div class="l m">Reading package lists... Done</div>
+      <div class="l m">Building dependency tree... Done</div>
+      <div class="l m">The following additional packages will be installed:</div>
+      <div class="l m">  nginx-common</div>
+      <div class="l"><span class="nb">①</span> The following NEW packages will be installed:</div>
+      <div class="l">  <b>nginx nginx-common</b></div>
+      <div class="l m">0 upgraded, 2 newly installed, 0 to remove …</div>
+      <div class="l"><span class="nb">②</span> Need to get 564 kB of archives.</div>
+      <div class="l m">After this operation, 1,596 kB of additional disk space …</div>
+      <div class="l"><span class="nb">③</span> <span class="k">Do you want to continue? [Y/n]</span> <b>Y</b></div>
+      <div class="l m">Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main …</div>
+      <div class="l m">Unpacking nginx …</div>
+      <div class="l"><span class="nb">④</span> <span class="p">Setting up nginx …</span></div>
+    </div>
+    <div>
+      <div class="card rise" style="--d:.1s;padding:8px 12px"><b>① Sẽ mang về món gì</b><p class="small">Bạn xin <code>nginx</code>, máy tự mang thêm <code>nginx-common</code> là <b>phụ kiện đi kèm</b> (dòng <i>additional packages</i>). Như mua máy in, hộp có sẵn dây cáp.</p></div>
+      <div class="card rise" style="--d:.25s;padding:8px 12px;margin-top:8px"><b>② Tải bao nhiêu</b><p class="small">Dung lượng tải về và chỗ chiếm trên ổ. Số trên máy bạn có thể khác.</p></div>
+      <div class="card rise" style="--d:.4s;padding:8px 12px;margin-top:8px;border-color:#ffb54788"><b>③ Máy hỏi: tiếp tục không?</b><p class="small">Gõ <b>Y</b> rồi Enter. Gõ <b>n</b> là huỷ, không cài gì. Món nhỏ như <code>tree</code> thì máy <b>không hỏi</b>, cài luôn.</p></div>
+      <div class="card rise" style="--d:.55s;padding:8px 12px;margin-top:8px"><b>④ Setting up = lắp xong</b><p class="small">Dấu nhắc <code>$</code> quay lại, không có dòng <code>E:</code> nào là thành công.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="3 lỗi gặp gần như mỗi ngày. Mẹo đọc lỗi của apt: dòng bắt đầu bằng E: là lỗi (Error), đọc phần CUỐI dòng. Lỗi 2 có 2 lý do: gõ sai tên, hoặc máy mới chưa chạy apt update nên tờ danh mục còn trống. Lỗi 3 không phải lỗi của apt: là Ubuntu tốt bụng gợi ý luôn lệnh cài. Nếu gợi ý có cả dòng snap và dòng apt thì chọn dòng apt.">
+  <div class="kicker">Phần 3 · Đọc lỗi</div>
+  <h2><em>3 lỗi</em> hay gặp khi đi chợ</h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>👑 1 · Quên sudo</h3>
+      <div class="term static mini"><div class="l">$ apt install tree</div><div class="l e">E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?</div></div>
+      <p class="small"><b>are you root?</b> = “anh có phải giám đốc không?”. Gõ lại, thêm <code>sudo</code> ở đầu.</p></div>
+    <div class="card rise" style="--d:.3s"><h3>🔤 2 · Không có món đó</h3>
+      <div class="term static mini"><div class="l">$ sudo apt install ngnix</div><div class="l e">E: Unable to locate package ngnix</div></div>
+      <p class="small">Danh mục <b>không có món tên đó</b>. Thường do <b>gõ sai tên</b> (ngnix → nginx). Máy mới thì có thể do <b>chưa</b> <code>sudo apt update</code>.</p></div>
+    <div class="card rise" style="--d:.5s"><h3>🔍 3 · Chưa cài</h3>
+      <div class="term static mini"><div class="l">$ tree</div><div class="l">Command 'tree' not found, but can be installed with:</div><div class="l m">sudo snap install tree  # …, or</div><div class="l k">sudo apt  install tree  # …</div></div>
+      <p class="small">Máy <b>chưa có</b> lệnh này, và <b>gợi ý luôn</b> lệnh cài. Chọn dòng có <code>apt</code>.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:14px">Mẹo đọc lỗi: dòng bắt đầu bằng <b>E:</b> là lỗi. Đọc <b>đoạn cuối</b> của dòng đó: <i>are you root?</i> · <i>Unable to locate package</i>. Hai cụm này đủ để biết phải sửa gì.</div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, đọc to dòng máy in rồi chọn. Thẻ 5 và 6 là 2 câu hỏi máy hỏi lại, không phải lỗi.">
+  <div class="kicker">Phần 3 · Tự thử</div>
+  <h2>Tự thử: dòng này <em>nghĩa là gì</em>?</h2>
+  <div class="prac-top"><span class="muted">Đọc dòng chữ máy in ra, chọn ý nghĩa đúng.</span><span class="prac-score">Đúng: <b id="b7Score">0</b> / 6</span><button class="btn" id="b7Reset">↻ Làm lại</button></div>
+  <div class="prac prac3" id="b7Prac"></div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Bài 07 - Đi chợ phần mềm/KICH-BAN-DEMO.md. Phần 2 (nginx) là phần học viên thích nhất: tự mở trình duyệt trên Mac, gõ IP máy ảo, thấy trang Welcome to nginx. Nói: 'Vừa rồi anh dựng một web server thật, chỉ bằng một lệnh.' Bài 09 sẽ dùng lại nginx.">
+  <div class="kicker">🎬 Demo</div>
+  <h2>Demo: <em>chưa có</em> → cài → dùng → gỡ → <em>web server</em></h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>① tree: chưa có</h3><ol class="ul small">
+      <li><code>tree</code> → máy báo chưa có, gợi ý lệnh cài</li>
+      <li><code>sudo apt update</code>: lấy danh mục</li>
+      <li><code>sudo apt install tree</code></li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>② Dùng rồi gỡ</h3><ol class="ul small">
+      <li><code>tree ~/so-tay</code>: thấy cây thư mục của Bài 04</li>
+      <li><code>sudo apt remove tree</code> → <b>Y</b></li>
+      <li><code>tree</code> → lại báo chưa có</li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>③ Dựng web server</h3><ol class="ul small">
+      <li><code>sudo apt install nginx</code> → <b>Y</b></li>
+      <li>Trên Mac mở trình duyệt: <code>http://IP-máy-ảo</code></li>
+      <li>Thấy trang <b>Welcome to nginx!</b></li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">👀 Học viên để ý: cùng một chữ <code>tree</code>, trước khi cài thì <b>không có</b>, sau khi cài thì <b>chạy được</b>, gỡ ra thì lại <b>không có</b>. Và chỉ một lệnh là máy ảo thành <b>web server</b> như Bài 01.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra để dán vào sổ tay. Mọi lệnh hôm nay gõ TRONG máy ảo, trừ việc mở trình duyệt.">
+  <div class="kicker">Bảng tra</div>
+  <h2>apt: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Việc</th><th>Lệnh</th><th>Hình ảnh</th></tr>
+    <tr><td>Lấy danh mục mới nhất (chưa cài gì)</td><td><code>sudo apt update</code></td><td>lấy tờ danh mục</td></tr>
+    <tr><td>Cài một phần mềm</td><td><code>sudo apt install tree</code></td><td>mua và lắp</td></tr>
+    <tr><td>Gỡ một phần mềm</td><td><code>sudo apt remove tree</code> → <b>Y</b></td><td>trả lại hàng</td></tr>
+    <tr><td>Dùng phần mềm vừa cài</td><td><code>tree ~/so-tay</code></td><td>bóc hộp dùng</td></tr>
+    <tr><td>Máy hỏi <i>[Y/n]</i></td><td>gõ <b>Y</b> rồi Enter · <b>n</b> là huỷ</td><td>“tính tiền nhé?”</td></tr>
+    <tr><td>Lỗi <i>are you root?</i></td><td>thêm <code>sudo</code> ở đầu</td><td>thiếu chữ ký giám đốc</td></tr>
+    <tr><td>Lỗi <i>Unable to locate package</i></td><td>sửa tên · chạy <code>sudo apt update</code></td><td>danh mục không có món đó</td></tr>
+    <tr><td><i>Command '…' not found, but can be installed with</i></td><td>chạy dòng <code>sudo apt install …</code> được gợi ý</td><td>chưa mua món này</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại từng ô bằng hình ảnh cửa hàng.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ buổi 1 trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>🏬 Kho phần mềm</h3><p class="small">Cửa hàng chính hãng của Ubuntu. Hàng đã kiểm tra, an toàn hơn tải lung tung trên mạng.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>📋 apt update</h3><p class="small">Lấy tờ danh mục mới. <b>Chưa cài gì cả.</b> Chạy trước khi cài, nhất là trên máy mới.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>📦 install · remove</h3><p class="small">Mua và lắp · trả lại. Máy hỏi <i>[Y/n]</i> thì gõ <b>Y</b>.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>👑 sudo</h3><p class="small">Cài cho cả toà nhà nên cần chữ ký giám đốc. Thiếu là <i>are you root?</i></p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>🚦 Đọc lỗi</h3><p class="small">Dòng <b>E:</b> là lỗi, đọc đoạn cuối · <i>are you root?</i> → thêm sudo · <i>Unable to locate package</i> → sửa tên / apt update · <i>not found, but can be installed with</i> → chạy lệnh apt được gợi ý</p></div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt. Bài 08 ngay sau là cài phần mềm không có trong kho.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>⬆️ Nâng cấp cả máy</h3><p class="small"><code>sudo apt upgrade</code>: thay mọi món đang dùng bằng bản mới. Server thật làm có lịch, có kiểm tra trước.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>🔎 Tìm món trong kho</h3><p class="small"><code>apt search</code>, <code>apt show</code>: xem kho có gì, món đó là gì.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>📦 Cửa hàng khác</h3><p class="small"><code>snap</code> (dòng snap trong lời gợi ý), thêm kho ngoài (PPA). Mỗi loại có ưu nhược riêng.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>🧳 Món không có trong kho</h3><p class="small">Tải về, tự lắp bằng tay: <b>Bài 08 · Cài phần mềm thủ công</b>, ngay buổi sau.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, không nhắc. Đạt 6/8 rồi mới sang LAB.">
+  <div class="kicker">Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm: 8 câu</h2>
+  <div class="quiz" id="quizMain"></div>
+</section>
+
+<section class="slide lab" data-notes="Mọi lệnh gõ TRONG máy ảo. Vào bằng ssh ubuntu@IP (Bài 06), không được thì multipass shell ubuntu-cua-toi. Bước 1.2 cố tình gõ tree khi chưa có. Nếu học viên đã từng cài tree, bước 1.2 sẽ chạy được luôn: cho qua, bước 2.3 sẽ gỡ.">
+  <div class="kicker">LAB 1 · Mua hàng <span class="ftag">① ② ⑤</span></div>
+  <h2>🧪 LAB 1: Lấy danh mục, <em>mua</em> và dùng thử</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B7L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Vào máy ảo, lấy danh mục mới</label>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@192.168.64.5</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo apt update</span></div>
+      <div class="expect">Thay IP bằng IP máy bạn (<code>multipass list</code>). Thấy các dòng <code>Hit:</code> / <code>Get:</code> (lấy danh mục từ từng kho), cuối cùng <i>Reading package lists... Done</i>. Máy không hỏi mật khẩu: user ubuntu được tin sẵn.</div>
+    </div>
+    <div class="step" data-id="B7L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Gọi món chưa có</label>
+      <div class="cmd" data-os="mac linux"><span>tree</span></div>
+      <div class="expect"><i>Command 'tree' not found, but can be installed with:</i> và gợi ý lệnh cài. Máy chưa có <code>tree</code>, mà biết nó nằm trong kho.</div>
+    </div>
+    <div class="step" data-id="B7L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Mua và lắp</label>
+      <div class="cmd" data-os="mac linux"><span>sudo apt install tree</span></div>
+      <div class="expect">Thấy <i>The following NEW packages will be installed: tree</i>, rồi <i>Setting up tree</i>. Món nhỏ nên máy không hỏi Y/n. Dấu nhắc quay lại, không có dòng <code>E:</code>.</div>
+    </div>
+    <div class="step" data-id="B7L4">
+      <label class="sh"><input type="checkbox"><span class="id">1.4</span> Bóc hộp dùng thử</label>
+      <div class="cmd" data-os="mac linux"><span>tree ~/so-tay</span></div>
+      <div class="expect">Cây thư mục sổ tay của Bài 04: <code>2026</code> → <code>thang-01</code>, <code>ghi-chu.txt</code>… Dòng cuối đếm số thư mục và file, kiểu <i>2 directories, 1 file</i>. Chưa có <code>~/so-tay</code> thì gõ <code>tree</code> để xem thư mục nhà.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.1 và 2.2 cố tình làm sai để đọc lỗi. Bước 2.3: sau khi gỡ, bash có thể báo '/usr/bin/tree: No such file or directory' thay vì gợi ý cài: máy còn nhớ chỗ cũ của tree, cũng nghĩa là đã gỡ. Bước 2.4: trình duyệt mở trên Mac, không phải trong máy ảo.">
+  <div class="kicker">LAB 2 · Đọc lỗi &amp; dọn <span class="ftag">② ⑥ ⑤</span></div>
+  <h2>🧪 LAB 2: Làm sai cho biết, rồi <em>dựng web server</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B7L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Quên chữ ký giám đốc</label>
+      <div class="cmd" data-os="mac linux"><span>apt remove tree</span></div>
+      <div class="expect">Dòng <code>E:</code> kết thúc bằng <i>are you root?</i>. Không có gì bị gỡ.</div>
+    </div>
+    <div class="step" data-id="B7L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Gõ sai tên món</label>
+      <div class="cmd" data-os="mac linux"><span>sudo apt install ngnix</span></div>
+      <div class="expect"><i>E: Unable to locate package ngnix</i>: danh mục không có món tên đó. Tên đúng là <code>nginx</code> (n-g-i-n-x).</div>
+    </div>
+    <div class="step" data-id="B7L7">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Trả lại tree</label>
+      <div class="cmd" data-os="mac linux"><span>sudo apt remove tree</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Máy hỏi Do you want to continue? [Y/n] → gõ Y, Enter</span></div>
+      <div class="cmd" data-os="mac linux"><span>tree</span></div>
+      <div class="expect"><i>The following packages will be REMOVED: tree</i>. Gõ <code>tree</code> lại: máy báo chưa có. (Hoặc <i>/usr/bin/tree: No such file or directory</i>: máy còn nhớ chỗ cũ, cũng là đã gỡ.)</div>
+    </div>
+    <div class="step" data-id="B7L8">
+      <label class="sh"><input type="checkbox"><span class="id">2.4</span> Một lệnh, một web server</label>
+      <div class="cmd" data-os="mac linux"><span>sudo apt install nginx</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Gõ Y khi máy hỏi. Xong thì trên Mac mở trình duyệt, gõ http://192.168.64.5 (IP máy ảo)</span></div>
+      <div class="expect">Màn hình có <i>nginx nginx-common</i>, câu hỏi <i>[Y/n]</i>, rồi <i>Setting up nginx</i>. Trình duyệt hiện <b>Welcome to nginx!</b> Giữ nginx lại, Bài 09 sẽ dùng.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUỔI 2 ================= -->
+<section class="slide divider" data-notes="Bắt đầu buổi 2. Ôn 5 phút: học viên vào máy ảo, mở trình duyệt http://IP thấy Welcome to nginx (đã cài ở LAB 2). Hỏi: 'Nếu tối nay máy ảo khởi động lại, sáng mai trang này còn không?' Hôm nay trả lời câu đó.">
+  <div class="cover-badge rise"><span class="tag t-green">Buổi 2</span><span class="tag t-orange">Bài 07</span></div>
+  <div class="cover-title rise" style="--d:.15s">Bật, tắt phần mềm<br>và lịch trực khi khởi động</div>
+  <div class="cover-sub rise" style="--d:.3s">nginx là một lễ tân trực suốt ngày: hỏi xem có đang làm không, cho nghỉ, gọi đi làm lại, và ghi tên vào lịch trực mỗi sáng</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">🛎️ Một hình ảnh: lễ tân và lịch trực</div><div class="card">🔁 Thử khởi động lại thật</div><div class="card">🧩 6 câu</div><div class="card">🧪 1 LAB · 4 bước</div></div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Nối buổi 1: nginx đã cài và đang chạy. Nhấn mạnh 2 câu hỏi KHÁC NHAU: 'đang làm không?' và 'mai có tự đi làm không?'. Người mới hay nhầm hai câu này.">
+  <div class="kicker">Buổi 2 · Mở đầu</div>
+  <h2>Cài xong rồi, giờ <em>điều khiển</em> nó</h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Buổi 1 đã có</h3><ul class="ul">
+      <li>📦 <code>sudo apt install nginx</code>: đã cài, đang chạy</li>
+      <li>🌐 Trình duyệt vào <code>http://IP</code> thấy <b>Welcome to nginx!</b></li>
+      <li>👑 Việc gì đụng tới cả toà nhà thì cần <code>sudo</code></li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>🔎 Xem phần mềm <b>đang chạy hay đã tắt</b>: <code>systemctl status</code></li>
+      <li>⏹️ ▶️ <b>Tắt</b> và <b>bật</b> lại: <code>stop</code>, <code>start</code></li>
+      <li>📅 Cho phần mềm <b>tự bật khi máy khởi động</b>: <code>enable</code>, <code>disable</code></li>
+      <li>✅ Kiểm tra đã có trong lịch chưa: <code>systemctl is-enabled</code></li></ul></div>
+  </div>
+  <div class="rise" style="--d:.4s"><div class="flowbar"><span class="">① Xác định</span><span class="">② Tải &amp; cài</span><span class="">③ Cấu hình</span><span class="on">④ Bật &amp; kiểm tra</span><span class="">⑤ Sử dụng</span><span class="">⑥ Bảo trì</span></div><p class="small muted" style="text-align:center;margin-top:4px">Buổi 2: bước ④ Bật &amp; kiểm tra</p></div>
+  <div class="analogy rise" style="--d:.5s;margin-top:12px">Kế toán quen với hai việc khác nhau: nhân viên <b>hôm nay có đi làm không</b> (chấm công) và nhân viên <b>có trong lịch trực tuần sau không</b> (xếp lịch). Phần mềm trên server cũng có đúng hai câu hỏi đó.</div>
+</section>
+
+<section class="slide" data-anim="dv" data-notes="Đi chậm. Bước 2–4: start/stop chỉ là CHUYỆN HÔM NAY. Bước 5–6: enable/disable là LỊCH TRỰC, chỉ có tác dụng khi máy khởi động lại. Câu hỏi bẫy sau bước 6: 'Đang chạy mà disable thì sao?' (vẫn chạy tới khi máy khởi động lại).">
+  <div class="kicker">Buổi 2 · Phần 1 · Lễ tân nginx</div>
+  <h2>Lễ tân nginx: <em>hôm nay</em> và <em>lịch trực</em></h2>
+  <div class="stage" style="height:360px;margin-top:4px">
+    <div class="bldg" id="dvVm" style="left:0;top:0;width:400px;height:250px">
+      <div class="bh">🏢 Máy ảo <b>ubuntu-cua-toi</b></div>
+      <div class="desk" id="dvDesk"><span class="lamp" id="dvLamp"></span> 🛎️ <b>nginx</b> <span id="dvDeskS">đang trực</span></div>
+      <div class="desk off2"><span class="lamp on"></span> 🔑 <b>ssh</b> <span>đang trực (cửa 22, Bài 06)</span></div>
+      <div class="reboot reveal" data-step="6" id="dvBoot">🔁 khởi động lại…</div>
+    </div>
+    <div class="node" id="dvWeb" style="left:440px;top:20px;width:220px;height:110px"><span class="ico" id="dvWebI">🌐</span>Trình duyệt trên Mac<span class="sub" id="dvWebS">Welcome to nginx!</span></div>
+    <div class="board reveal" data-step="5" id="dvBoard" style="left:780px;top:0;width:380px;height:250px">
+      <div class="bh">📅 Lịch trực khi mở cửa (khởi động)</div>
+      <div class="bl" id="dvBn">✅ nginx</div>
+      <div class="bl">✅ ssh</div>
+      <div class="sub2">enable = ghi tên · disable = gạch tên</div>
+    </div>
+    <div class="term static mini" id="dvTerm" style="position:absolute;left:0;top:262px;width:1160px;height:94px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Đọc màn hình status: chỉ cần 2 dòng. Dòng Loaded trả lời 'có trong lịch không' (chữ enabled/disabled sau dấu chấm phẩy đầu tiên; bỏ qua chữ preset). Dòng Active trả lời 'đang làm không'. Nếu màn hình dừng lại có chữ (END) hoặc lines 1-…, bấm q để thoát. Bảng 4 ô bên phải: ô 'đang chạy nhưng không có trong lịch' là bẫy hay gặp nhất ngoài đời: hôm nay chạy tốt, máy khởi động lại là web chết.">
+  <div class="kicker">Buổi 2 · Phần 2 · Đọc status</div>
+  <h2>Màn hình status: chỉ cần đọc <em>2 dòng</em></h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px">
+    <div>
+      <div class="term static" style="font-size:12.5px;line-height:1.65">
+        <div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ systemctl status nginx</div>
+        <div class="l"><span class="p">●</span> nginx.service - A high performance web server and a reverse proxy server</div>
+        <div class="l"><span class="nb">1</span>    Loaded: loaded (/usr/lib/systemd/system/nginx.service; <b class="hlw">enabled</b>; preset: enabled)</div>
+        <div class="l"><span class="nb">2</span>    Active: <b class="p">active (running)</b> since Wed 2026-12-30 10:15:02 UTC; 5min ago</div>
+        <div class="l m">       Docs: man:nginx(8)</div>
+        <div class="l m">   Main PID: 1234 (nginx)</div>
+        <div class="l m">     Memory: 2.9M</div>
+        <div class="l m">     CGroup: /system.slice/nginx.service …</div>
+      </div>
+      <div class="card rise" style="--d:.1s;padding:8px 12px;margin-top:10px"><p class="small"><span class="nb">1</span> <b>Loaded … enabled</b> = có tên trong <b>lịch trực</b> (tự bật khi khởi động). <code>disabled</code> = không có.<br><span class="nb">2</span> <b>Active: active (running)</b> = <b>đang làm</b>. <code>inactive (dead)</code> = đang nghỉ.<br>Màn hình dừng có chữ <code>(END)</code> thì bấm <span class="kbd">q</span>.</p></div>
+    </div>
+    <div>
+      <table class="ntab rise combo" style="--d:.3s">
+        <tr><th></th><th>📅 enabled<br><span class="small">có trong lịch</span></th><th>📅 disabled<br><span class="small">không trong lịch</span></th></tr>
+        <tr><th>▶️ active<br><span class="small">đang làm</span></th><td class="ok">✅ Bình thường của server</td><td class="warn">⚠️ Hôm nay chạy, <b>khởi động lại là mất</b></td></tr>
+        <tr><th>⏹️ inactive<br><span class="small">đang nghỉ</span></th><td class="mid">Đang nghỉ, <b>khởi động lại tự bật</b></td><td class="off">⏹️ Tắt hẳn</td></tr>
+      </table>
+      <div class="card rise" style="--d:.5s;padding:8px 12px;margin-top:10px"><p class="small">Hỏi nhanh từng câu, máy trả lời <b>một chữ</b>:<br><code>systemctl is-enabled nginx</code> → <b>enabled</b> / <b>disabled</b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Bài 07 - Đi chợ phần mềm/KICH-BAN-DEMO.md, phần 3. Màn hình chia đôi: Terminal và trình duyệt. Mỗi lệnh xong thì tải lại trình duyệt cho học viên thấy.">
+  <div class="kicker">🎬 Demo · Buổi 2</div>
+  <h2>Demo: tắt, bật, <em>gạch lịch</em> rồi khởi động lại</h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>① Hôm nay</h3><ol class="ul small">
+      <li><code>systemctl status nginx</code>: đọc 2 dòng</li>
+      <li><code>sudo systemctl stop nginx</code> → trình duyệt lỗi</li>
+      <li><code>sudo systemctl start nginx</code> → trang hiện lại</li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>② Gạch lịch, khởi động lại</h3><ol class="ul small">
+      <li><code>sudo systemctl disable nginx</code></li>
+      <li><code>systemctl is-enabled nginx</code> → disabled</li>
+      <li>Trình duyệt <b>vẫn chạy</b>: disable không tắt ngay</li>
+      <li><code>sudo reboot</code>, chờ, SSH lại → trình duyệt <b>lỗi</b></li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>③ Ghi lại vào lịch</h3><ol class="ul small">
+      <li><code>sudo systemctl enable nginx</code></li>
+      <li><code>sudo reboot</code>, chờ, SSH lại</li>
+      <li>Trình duyệt hiện lại Welcome</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">👀 Học viên để ý bước ②: gạch tên khỏi lịch nhưng lễ tân <b>vẫn ngồi làm</b> tới hết hôm nay. Chỉ khi toà nhà <b>mở cửa lại</b> (khởi động lại) mới thấy khác.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra buổi 2. Lệnh xem (status, is-enabled) không cần sudo. Lệnh thay đổi (start, stop, enable, disable, reboot) cần sudo.">
+  <div class="kicker">Buổi 2 · Bảng tra</div>
+  <h2>systemctl: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Việc</th><th>Lệnh</th><th>Hình ảnh</th></tr>
+    <tr><td>Đang chạy không? Có trong lịch không?</td><td><code>systemctl status nginx</code> · bấm <span class="kbd">q</span> nếu bị dừng</td><td>hỏi lễ tân</td></tr>
+    <tr><td>Tắt ngay bây giờ</td><td><code>sudo systemctl stop nginx</code></td><td>cho nghỉ hôm nay</td></tr>
+    <tr><td>Bật ngay bây giờ</td><td><code>sudo systemctl start nginx</code></td><td>gọi đi làm lại</td></tr>
+    <tr><td>Tự bật khi máy khởi động</td><td><code>sudo systemctl enable nginx</code></td><td>ghi tên vào lịch trực</td></tr>
+    <tr><td>Không tự bật khi khởi động</td><td><code>sudo systemctl disable nginx</code></td><td>gạch tên khỏi lịch</td></tr>
+    <tr><td>Có trong lịch chưa?</td><td><code>systemctl is-enabled nginx</code> → enabled / disabled</td><td>xem lịch</td></tr>
+    <tr><td>Khởi động lại máy</td><td><code>sudo reboot</code>, chờ ~30 giây, SSH lại</td><td>đóng rồi mở cửa toà nhà</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại, nhất là 2 câu hỏi khác nhau.">
+  <div class="kicker">Buổi 2 · Tổng kết</div>
+  <h2>Ghi nhớ buổi 2 trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>🛎️ Dịch vụ</h3><p class="small">Phần mềm chạy nền, trực suốt ngày (nginx, ssh). Điều khiển bằng <code>systemctl</code>.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>▶️ ⏹️ Hôm nay</h3><p class="small"><code>start</code> · <code>stop</code>: có tác dụng <b>ngay</b>, mất khi khởi động lại.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>📅 Lịch trực</h3><p class="small"><code>enable</code> · <code>disable</code>: chỉ có tác dụng <b>lần khởi động sau</b>.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>🔎 Kiểm tra</h3><p class="small"><code>status</code>: dòng <b>Active</b> và dòng <b>Loaded</b>. <code>is-enabled</code>: một chữ.</p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>⚠️ Bẫy hay gặp</h3><p class="small">Cài xong, <code>start</code> chạy ngon, nhưng quên <code>enable</code>. Hôm sau server khởi động lại là web chết. Server thật: phần mềm quan trọng luôn phải <b>active + enabled</b>.</p></div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt. Bài 09 học tiến trình (htop, kill), Bài 10 tự viết một dịch vụ của mình.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Khởi động lại phần mềm</h3><p class="small"><code>systemctl restart</code> (tắt rồi bật), <code>reload</code> (đọc lại cấu hình, không tắt).</p></div>
+    <div class="card rise" style="--d:.25s"><h3>⚡ Ghi lịch và bật luôn</h3><p class="small"><code>enable --now</code>: một lệnh làm cả hai việc. Hôm nay tách ra cho dễ thấy khác nhau.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>📒 Nhật ký của dịch vụ</h3><p class="small"><code>journalctl -u nginx</code>: xem log của một dịch vụ (Bài 10).</p></div>
+    <div class="card rise" style="--d:.55s"><h3>✍️ Tự viết một dịch vụ</h3><p class="small">Biến chương trình của mình thành lễ tân có lịch trực: <b>Bài 10 · Chạy tay hay systemd service</b>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm. Đạt 5/6 rồi sang LAB 3.">
+  <div class="kicker">Buổi 2 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm buổi 2: 6 câu</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<section class="slide lab" data-notes="Cần trình duyệt trên Mac mở sẵn http://IP. Bước 3.3 và 3.4 có khởi động lại máy ảo: SSH bị ngắt là bình thường. Chờ khoảng 30 giây rồi SSH lại; nếu thấy Connection refused (kiểu 3 của Bài 06) là máy đang khởi động, chờ thêm. Cuối LAB nginx phải về lại active + enabled.">
+  <div class="kicker">LAB 3 · Bật / tắt <span class="ftag">④</span></div>
+  <h2>🧪 LAB 3: Cho nghỉ, gọi đi làm, <em>xếp lịch trực</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">4</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B7L9">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Hỏi lễ tân</label>
+      <div class="cmd" data-os="mac linux"><span>systemctl status nginx</span></div>
+      <div class="expect">Dòng <b>Active: active (running)</b> (đang làm), dòng <b>Loaded</b> có chữ <b>enabled</b> (có trong lịch). Màn hình dừng có <code>(END)</code> thì bấm <span class="kbd">q</span>.</div>
+    </div>
+    <div class="step" data-id="B7L10">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Cho nghỉ, rồi gọi đi làm lại</label>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl stop nginx</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Tải lại trình duyệt trên Mac: không vào được</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl start nginx</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Tải lại trình duyệt: Welcome to nginx! hiện lại</span></div>
+      <div class="expect"><code>stop</code> và <code>start</code> không in gì nếu thành công. Giữa hai lệnh, <code>systemctl status nginx</code> sẽ thấy <i>inactive (dead)</i>.</div>
+    </div>
+    <div class="step" data-id="B7L11">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Gạch tên khỏi lịch, khởi động lại</label>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl disable nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>systemctl is-enabled nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo reboot</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Chờ khoảng 30 giây, rồi trên Mac: ssh ubuntu@IP, gõ systemctl status nginx</span></div>
+      <div class="expect"><code>disable</code> in vài dòng có chữ <i>Removed</i>, <code>is-enabled</code> in <b>disabled</b>. Trình duyệt <b>vẫn chạy</b> tới khi khởi động lại. Sau khởi động lại: <i>inactive (dead)</i>, trình duyệt không vào được.</div>
+    </div>
+    <div class="step" data-id="B7L12">
+      <label class="sh"><input type="checkbox"><span class="id">3.4</span> Ghi lại vào lịch, khởi động lại</label>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl enable nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>systemctl is-enabled nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo reboot</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Chờ khoảng 30 giây, ssh ubuntu@IP lại, gõ systemctl status nginx</span></div>
+      <div class="expect"><code>enable</code> in vài dòng có chữ <i>Created symlink</i>, <code>is-enabled</code> in <b>enabled</b>. Sau khởi động lại: <b>active (running)</b>, trình duyệt hiện Welcome. Không cần <code>start</code>: lịch trực tự gọi.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUỔI 3 ================= -->
+<section class="slide divider" data-notes="Bắt đầu buổi 3. Ôn 5 phút: systemctl status nginx, đọc dòng Active và Loaded. Nhắc Nhập môn 6: sửa cua-hang.conf bằng vi thì log đổi theo. Hôm nay làm đúng việc đó với một phần mềm thật.">
+  <div class="cover-badge rise"><span class="tag t-green">Buổi 3</span><span class="tag t-orange">Bài 07</span></div>
+  <div class="cover-title rise" style="--d:.15s">Sửa cấu hình,<br>rồi restart hay reload</div>
+  <div class="cover-sub rise" style="--d:.3s">Đổi bảng nội quy của nginx trong /etc/nginx, kiểm tra trước khi áp dụng, rồi bảo lễ tân đọc lại nội quy mới</div>
+  <div class="cover-meta rise" style="--d:.45s"><div class="card">📋 Bảng nội quy · 🛎️ lễ tân nginx</div><div class="card">🚪 Đổi cửa 80 → 8080</div><div class="card">🧩 6 câu</div><div class="card">🧪 LAB 4–5 · 5 bước</div></div>
+  <div class="hint rise" style="--d:.6s"><span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Nối Nhập môn 6 (file cấu hình = bảng nội quy dán trong bếp) và Bài 02 (port = cửa phòng). Hôm nay chỉ sửa đúng 1 file: /etc/nginx/sites-available/default, và chỉ đổi số cửa. Mọi file trong /etc thuộc về root nên sửa phải có sudo (Bài 05).">
+  <div class="kicker">Buổi 3 · Mở đầu</div>
+  <h2>Phần mềm làm theo <em>bảng nội quy</em> của nó</h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Đã học</h3><ul class="ul">
+      <li>🔧 Nhập môn 6: sửa <code>cua-hang.conf</code> bằng <code>vi</code>, cửa hàng đổi cách làm ngay</li>
+      <li>🚪 Bài 02: port = <b>cửa phòng</b>, web thường mở cửa <b>80</b></li>
+      <li>📁 Bài 04: <code>/etc</code> = phòng cất <b>giấy tờ cài đặt</b> của cả máy</li>
+      <li>🛎️ Buổi 2: <code>systemctl status / start / stop</code></li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>📋 Tìm và <b>sửa</b> file cấu hình của nginx trong <code>/etc/nginx</code></li>
+      <li>✅ <b>Kiểm tra</b> cấu hình trước khi áp dụng: <code>sudo nginx -t</code></li>
+      <li>🔄 Áp dụng bằng <code>reload</code> (không tắt) hoặc <code>restart</code> (tắt rồi bật)</li>
+      <li>🧯 Sửa hỏng thì <b>trả lại bản cũ</b> từ file sao lưu</li></ul></div>
+  </div>
+  <div class="rise" style="--d:.4s"><div class="flowbar"><span class="">① Xác định</span><span class="">② Tải &amp; cài</span><span class="on">③ Cấu hình</span><span class="on">④ Bật &amp; kiểm tra</span><span class="">⑤ Sử dụng</span><span class="">⑥ Bảo trì</span></div><p class="small muted" style="text-align:center;margin-top:4px">Buổi 3: bước ③ Cấu hình, rồi quay lại ④ để áp dụng</p></div>
+  <div class="analogy rise" style="--d:.5s;margin-top:12px">Ở công ty, sửa nội quy xong phải <b>báo cho nhân viên</b> thì họ mới làm theo. Dán tờ mới lên tường mà không ai đọc thì mọi người vẫn làm theo tờ cũ. nginx cũng vậy: sửa file xong phải <b>reload</b>.</div>
+</section>
+
+<section class="slide" data-anim="cfg" data-notes="Đi chậm, nhất là bước 3: sửa file xong mà trình duyệt vẫn như cũ, vì nginx đang làm theo nội quy CŨ đã đọc lúc khởi động. Bước 4: nginx -t giống nhờ người soát lại văn bản trước khi ban hành. Bước 6: Main PID không đổi, chứng tỏ reload không tắt nginx.">
+  <div class="kicker">Buổi 3 · Phần 1 · Sửa nội quy</div>
+  <h2>Sửa nội quy: <em>cửa 80</em> thành <em>cửa 8080</em></h2>
+  <div class="stage" style="height:360px;margin-top:4px">
+    <div class="vi-scr" id="cfScr" style="position:absolute;left:0;top:0;width:520px;height:170px"><div class="vi-buf" id="cfBuf"></div><div class="vi-st" id="cfSt"></div></div>
+    <div class="small muted" style="position:absolute;left:0;top:176px">📋 <code>/etc/nginx/sites-available/default</code> · dòng 22–23</div>
+    <div class="bldg" id="cfVm" style="left:560px;top:0;width:280px;height:200px">
+      <div class="bh">🛎️ Lễ tân <b>nginx</b></div>
+      <div class="key" id="cfRule">📋 Nội quy đang theo: <b id="cfRuleS">cửa 80</b></div>
+      <div class="key" id="cfPid">🪪 Main PID: <b id="cfPidS">1234</b></div>
+    </div>
+    <div class="node" id="cfWeb" style="left:880px;top:0;width:280px;height:200px"><span class="ico" id="cfWebI">🌐</span>Trình duyệt trên Mac<span class="sub" id="cfWebS">http://IP → Welcome ✅</span></div>
+    <div class="term static mini" id="cfTerm" style="position:absolute;left:0;top:210px;width:1160px;height:144px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="Bằng chứng nhìn được của reload và restart: Main PID và giờ ở dòng Active since. Reload: PID giữ nguyên, giờ since giữ nguyên. Restart: PID mới, since đổi thành bây giờ. Quy tắc dùng: sửa cấu hình thì reload; reload không ăn hoặc phần mềm treo thì restart. Cột bên phải là lý do PHẢI chạy nginx -t trước: restart với cấu hình hỏng là nginx tắt luôn, web chết.">
+  <div class="kicker">Buổi 3 · Phần 2 · restart hay reload</div>
+  <h2><em>reload</em> đọc lại nội quy · <em>restart</em> tắt rồi bật</h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>📖 reload: ngồi đọc nội quy mới</h3>
+      <p class="small">Lễ tân <b>vẫn ngồi đó</b>, đọc tờ mới rồi làm theo. Khách đang được phục vụ <b>không bị ngắt</b>.</p>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ sudo systemctl reload nginx</div><div class="l m">Active: active (running) since <b>10:15:02</b> …</div><div class="l m">Main PID: <b class="p">1234</b>  ← giữ nguyên</div></div>
+      <p class="small" style="margin-top:6px">✅ Dùng khi <b>vừa sửa cấu hình</b>.</p></div>
+    <div class="card rise" style="--d:.3s"><h3>🔁 restart: về nhà rồi quay lại</h3>
+      <p class="small">Lễ tân <b>rời ghế</b> rồi vào lại: cửa đóng một chút, khách đang dở bị ngắt.</p>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ sudo systemctl restart nginx</div><div class="l m">Active: active (running) since <b>10:42:37</b> …</div><div class="l m">Main PID: <b class="k">2081</b>  ← số mới</div></div>
+      <p class="small" style="margin-top:6px">✅ Dùng khi phần mềm <b>treo</b>, hoặc reload không ăn.</p></div>
+  </div>
+  <div class="card rise" style="--d:.5s;margin-top:12px;border-color:#ff6b6b88"><h3>🧯 Nội quy viết sai thì sao?</h3><p class="small"><b>reload</b> với file sai: nginx báo lỗi, <b>vẫn làm theo nội quy cũ</b>, web còn sống. <b>restart</b> với file sai: nginx tắt rồi <b>không bật lên được</b>, web chết. Vì vậy luôn <code>sudo nginx -t</code> <b>trước</b> khi reload hay restart.</p></div>
+</section>
+
+<section class="slide" data-notes="Đọc lỗi của nginx -t: dòng [emerg] ghi luôn TÊN FILE và SỐ DÒNG sau dấu hai chấm. sites-enabled/default chính là file sites-available/default (một lối tắt, học sau). Lỗi hay gặp nhất: thiếu dấu ; cuối dòng, nginx tưởng dòng 22 nối sang dòng 23.">
+  <div class="kicker">Buổi 3 · Phần 3 · Kiểm tra trước</div>
+  <h2><code>sudo nginx -t</code>: soát lại <em>trước khi ban hành</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>✅ Viết đúng</h3>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ sudo nginx -t</div><div class="l">nginx: the configuration file /etc/nginx/nginx.conf syntax is <b class="p">ok</b></div><div class="l">nginx: configuration file /etc/nginx/nginx.conf test is <b class="p">successful</b></div></div>
+      <p class="small" style="margin-top:6px">Thấy <b>ok</b> và <b>successful</b> thì mới <code>reload</code>.</p></div>
+    <div class="card rise" style="--d:.3s"><h3>❌ Quên dấu <code>;</code> ở cuối dòng 22</h3>
+      <div class="term static mini"><div class="l"><span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ sudo nginx -t</div><div class="l e">nginx: [emerg] invalid parameter "listen" in /etc/nginx/sites-enabled/default:<b>23</b></div><div class="l e">nginx: configuration file /etc/nginx/nginx.conf test <b>failed</b></div></div>
+      <p class="small" style="margin-top:6px">Số sau dấu <b>:</b> là <b>số dòng</b> có vấn đề (lỗi ở dòng 22 lan sang 23). Mở lại bằng <code>sudo vi</code> sửa cho đúng, <b>chưa reload</b>.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:14px">Giống kế toán in báo cáo nháp, <b>soát lại</b> rồi mới nộp sếp. <code>nginx -t</code> chỉ <b>đọc thử</b>, không thay đổi gì, chạy bao nhiêu lần cũng được.</div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Bài 07 - Đi chợ phần mềm/KICH-BAN-DEMO.md, phần 4. Chia màn hình: Terminal và trình duyệt. Cố tình làm sai một lần (xoá dấu ;) để học viên thấy nginx -t bắt lỗi trước khi hỏng web.">
+  <div class="kicker">🎬 Demo · Buổi 3</div>
+  <h2>Demo: sửa cửa, <em>soát lỗi</em>, reload, trả lại</h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>① Sao lưu, sửa</h3><ol class="ul small">
+      <li><code>sudo cp /etc/nginx/sites-available/default ~/default.bak</code></li>
+      <li><code>sudo vi /etc/nginx/sites-available/default</code>: 80 → 8080</li>
+      <li>Trình duyệt <b>vẫn</b> vào cửa 80 được</li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>② Soát lỗi, áp dụng</h3><ol class="ul small">
+      <li>Cố tình xoá dấu <code>;</code> → <code>sudo nginx -t</code> báo dòng 23</li>
+      <li>Sửa lại → <code>nginx -t</code> ok</li>
+      <li><code>sudo systemctl reload nginx</code> → cửa 80 đóng, <code>:8080</code> mở</li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>③ restart, trả lại</h3><ol class="ul small">
+      <li><code>restart</code>: Main PID đổi số</li>
+      <li><code>sudo cp ~/default.bak /etc/nginx/sites-available/default</code></li>
+      <li><code>nginx -t</code> → <code>reload</code> → cửa 80 mở lại</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">👀 Học viên để ý: sửa file xong <b>chưa có gì xảy ra</b>. Chỉ sau <code>reload</code> trình duyệt mới đổi. Và lần viết sai, web <b>không hề chết</b> vì đã soát trước.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra buổi 3. Thứ tự 4 bước là thói quen của DevOps với MỌI phần mềm, không riêng nginx: sao lưu → sửa → kiểm tra → áp dụng.">
+  <div class="kicker">Buổi 3 · Bảng tra</div>
+  <h2>Sửa cấu hình: <em>4 bước</em> lần nào cũng vậy</h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Bước</th><th>Lệnh</th><th>Hình ảnh</th></tr>
+    <tr><td>① Sao lưu</td><td><code>sudo cp /etc/nginx/sites-available/default ~/default.bak</code></td><td>photo nội quy cũ</td></tr>
+    <tr><td>② Sửa</td><td><code>sudo vi /etc/nginx/sites-available/default</code></td><td>viết nội quy mới</td></tr>
+    <tr><td>③ Kiểm tra</td><td><code>sudo nginx -t</code> → <b>ok</b> · <b>successful</b></td><td>soát lại trước khi ban hành</td></tr>
+    <tr><td>④ Áp dụng</td><td><code>sudo systemctl reload nginx</code></td><td>báo lễ tân đọc lại</td></tr>
+    <tr><td>Treo · reload không ăn</td><td><code>sudo systemctl restart nginx</code></td><td>về nhà rồi quay lại</td></tr>
+    <tr><td>Hỏng · muốn quay lại</td><td><code>sudo cp ~/default.bak /etc/nginx/sites-available/default</code> rồi ③ ④</td><td>dán lại tờ cũ</td></tr>
+    <tr><td>Xem có áp dụng chưa</td><td><code>systemctl status nginx</code>: Main PID, giờ <i>since</i></td><td>hỏi lễ tân</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại 4 bước, không nhìn slide.">
+  <div class="kicker">Buổi 3 · Tổng kết</div>
+  <h2>Ghi nhớ buổi 3 trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>📋 Cấu hình</h3><p class="small">Nằm trong <code>/etc/tên-phần-mềm</code>. nginx: <code>/etc/nginx/sites-available/default</code>. Sửa phải có <code>sudo</code>.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>✅ nginx -t</h3><p class="small">Soát trước khi áp dụng. Lỗi ghi rõ <b>file:số dòng</b>.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>📖 reload</h3><p class="small">Đọc lại nội quy, không tắt. PID giữ nguyên. Dùng sau khi sửa cấu hình.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>🔁 restart</h3><p class="small">Tắt rồi bật. PID mới. Dùng khi treo. File sai mà restart là web chết.</p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>🧭 Thói quen 4 bước</h3><p class="small"><b>Sao lưu</b> (<code>cp … .bak</code>) → <b>Sửa</b> (<code>sudo vi</code>) → <b>Kiểm tra</b> (<code>nginx -t</code>) → <b>Áp dụng</b> (<code>reload</code>). Sửa file xong mà không áp dụng thì phần mềm <b>vẫn làm theo bản cũ</b>.</p></div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>🔗 sites-available và sites-enabled</h3><p class="small">Hai thư mục: <i>available</i> = tủ cất các trang web, <i>enabled</i> = những trang đang bật (lối tắt <code>ln -s</code>).</p></div>
+    <div class="card rise" style="--d:.25s"><h3>🌐 Nhiều trang web một máy</h3><p class="small">Thêm file mới trong <code>sites-available</code>: mỗi trang một cửa hoặc một tên miền.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>🔎 Lỗi sau khi reload</h3><p class="small"><code>journalctl -u nginx</code> và file <code>/var/log/nginx/error.log</code> (dùng <code>tail</code>, <code>grep</code> của Nhập môn 6).</p></div>
+    <div class="card rise" style="--d:.55s"><h3>⚙️ Phần mềm khác</h3><p class="small">Mỗi phần mềm có lệnh soát riêng (vd <code>sshd -t</code>). Không có reload thì dùng restart.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm. Đạt 5/6 rồi sang LAB 4.">
+  <div class="kicker">Buổi 3 · Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm buổi 3: 6 câu</h2>
+  <div class="quiz" id="quiz3"></div>
+</section>
+
+<section class="slide lab" data-notes="Mở sẵn trình duyệt http://IP trên Mac. Bước 4.2: dòng 22 và 23 có số 80, đổi cả hai thành 8080, giữ nguyên dấu ; ở cuối. Dòng có dấu # ở đầu là ghi chú, không sửa. Sang LAB 5 phải làm bước 5.2 để trả cửa 80 lại cho các bài sau.">
+  <div class="kicker">LAB 4 · Sửa cấu hình <span class="ftag">③ ④ ⑤</span></div>
+  <h2>🧪 LAB 4: Đổi cửa, <em>soát</em> rồi reload</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B7L13">
+      <label class="sh"><input type="checkbox"><span class="id">4.1</span> Xem nội quy hiện tại, sao lưu</label>
+      <div class="cmd" data-os="mac linux"><span>systemctl status nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep listen /etc/nginx/sites-available/default</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo cp /etc/nginx/sites-available/default ~/default.bak</span></div>
+      <div class="expect">Ghi lại số <b>Main PID</b>. <code>grep</code> thấy <code>listen 80 default_server;</code> và <code>listen [::]:80 default_server;</code> (dòng có <code>#</code> là ghi chú). <code>cp</code> không in gì.</div>
+    </div>
+    <div class="step" data-id="B7L14">
+      <label class="sh"><input type="checkbox"><span class="id">4.2</span> Sửa 80 thành 8080</label>
+      <div class="cmd" data-os="mac linux"><span>sudo vi /etc/nginx/sites-available/default</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Mũi tên xuống dòng 22 (listen 80 …) → i → sửa 80 thành 8080 → làm tương tự dòng 23 → Esc → :wq</span></div>
+      <div class="cmd" data-os="mac linux"><span>grep listen /etc/nginx/sites-available/default</span></div>
+      <div class="expect">Hai dòng đầu giờ là <code>8080</code>, vẫn còn dấu <code>;</code>. Tải lại trình duyệt <code>http://IP</code>: <b>vẫn vào được</b>. nginx chưa đọc nội quy mới.</div>
+    </div>
+    <div class="step" data-id="B7L15">
+      <label class="sh"><input type="checkbox"><span class="id">4.3</span> Soát rồi reload</label>
+      <div class="cmd" data-os="mac linux"><span>sudo nginx -t</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl reload nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>systemctl status nginx</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Trình duyệt: http://IP không vào được, http://IP:8080 thấy Welcome</span></div>
+      <div class="expect"><code>nginx -t</code> in <b>ok</b> và <b>successful</b> (nếu <i>failed</i>: đọc số dòng, sửa lại, chưa reload). Main PID <b>giống</b> số ở bước 4.1.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 5.2 bắt buộc: trả cửa 80 lại cho các bài sau (Bài 09, 10 dùng nginx ở cửa 80).">
+  <div class="kicker">LAB 5 · restart &amp; trả lại <span class="ftag">④ ③ ⑥</span></div>
+  <h2>🧪 LAB 5: So <em>restart</em>, rồi trả lại nội quy cũ</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">2</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B7L16">
+      <label class="sh"><input type="checkbox"><span class="id">5.1</span> Thử restart, so Main PID</label>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl restart nginx</span></div>
+      <div class="cmd" data-os="mac linux"><span>systemctl status nginx</span></div>
+      <div class="expect">Main PID là <b>số mới</b>, giờ ở dòng <i>Active … since</i> là <b>vừa xong</b>. <code>http://IP:8080</code> vẫn vào được.</div>
+    </div>
+    <div class="step" data-id="B7L17">
+      <label class="sh"><input type="checkbox"><span class="id">5.2</span> Trả lại nội quy cũ</label>
+      <div class="cmd" data-os="mac linux"><span>sudo cp ~/default.bak /etc/nginx/sites-available/default</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo nginx -t</span></div>
+      <div class="cmd" data-os="mac linux"><span>sudo systemctl reload nginx</span></div>
+      <div class="expect"><code>http://IP</code> (cửa 80) lại thấy Welcome, <code>:8080</code> không vào được nữa. Các bài sau dùng cửa 80.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Chốt cả bài: đọc to từng hàng. Học viên phải tự nói được lệnh của mỗi bước cho nginx. Đây cũng là 'phiếu cài đặt' dùng lại cho mọi phần mềm sau này (bài tập E-6).">
+  <div class="kicker">Tổng kết cả bài</div>
+  <h2>nginx đi đủ <em>6 bước</em></h2>
+  <div class="flowbar"><span class="on">① Xác định</span><span class="on">② Tải &amp; cài</span><span class="on">③ Cấu hình</span><span class="on">④ Bật &amp; kiểm tra</span><span class="on">⑤ Sử dụng</span><span class="on">⑥ Bảo trì</span></div>
+  <table class="ntab ftab rise" style="--d:.1s;margin-top:10px">
+    <tr><th>Bước</th><th>Với nginx</th><th>Học ở</th></tr>
+    <tr><td>① Xác định</td><td>Cần web server → nginx · có trong kho → đi đường <code>apt</code></td><td>Buổi 1</td></tr>
+    <tr><td>② Tải &amp; cài</td><td><code>sudo apt update</code> · <code>sudo apt install nginx</code></td><td>Buổi 1 · LAB 1–2</td></tr>
+    <tr><td>③ Cấu hình</td><td>Sao lưu → <code>sudo vi /etc/nginx/sites-available/default</code> → <code>sudo nginx -t</code></td><td>Buổi 3 · LAB 4</td></tr>
+    <tr><td>④ Bật &amp; kiểm tra</td><td><code>sudo systemctl start · enable · reload nginx</code> · <code>systemctl status nginx</code> · <code>is-enabled</code></td><td>Buổi 2–3 · LAB 3–5</td></tr>
+    <tr><td>⑤ Sử dụng</td><td>Trình duyệt trên Mac: <code>http://IP</code> (hoặc <code>:8080</code> sau khi đổi cửa)</td><td>Buổi 1–3</td></tr>
+    <tr><td>⑥ Bảo trì</td><td>Gỡ: <code>sudo apt remove</code> · trả cấu hình cũ: <code>cp … .bak</code> · cập nhật: <code>apt upgrade</code> (học sau) · ghi sổ</td><td>Buổi 1, 3</td></tr>
+  </table>
+  <div class="analogy rise" style="--d:.4s;margin-top:12px">Gặp phần mềm mới (Bài 08 jq, Bài 10 dịch vụ của riêng bạn), cứ hỏi lần lượt 6 câu này. Có món <b>không cần</b> bước ③ ④: công cụ gõ lệnh như <code>tree</code>, <code>jq</code> không chạy nền nên không có <code>systemctl</code>.</div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. E-6 trình bày 5 phút đầu buổi sau (Bài 08 cài thủ công).">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 8 bài tập Bài 07 (cả 3 buổi)</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Chữ to</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Cài <code>figlet</code> rồi chạy <code>figlet Xin chao</code>. Lần đầu thử gõ <code>figlet</code> trước khi cài để đọc lời gợi ý.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>sudo apt install figlet</code> → <code>figlet Xin chao</code> in chữ to bằng ký tự.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Chuẩn bị Bài 09</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Cài <code>htop</code>, chạy thử, nhìn 10 giây rồi thoát bằng phím <b>q</b>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>sudo apt install htop</code> → <code>htop</code>. Màn hình nhiều màu, cột CPU, RAM: Bài 09 sẽ đọc kỹ.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Sổ tay 3 lỗi</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghi vào sổ tay 3 lỗi của bài: dòng máy in · nghĩa là gì · sửa thế nào.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">are you root? → thêm sudo · Unable to locate package → sửa tên, apt update · not found, but can be installed with → chạy dòng apt được gợi ý.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Trang web của bạn</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Sửa trang Welcome của nginx thành tên cửa hàng của bạn, rồi tải lại trình duyệt.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>sudo vi /var/www/html/index.nginx-debian.html</code> → tìm dòng <code>&lt;h1&gt;Welcome to nginx!&lt;/h1&gt;</code>, sửa chữ ở giữa → <code>:wq</code>. Cần sudo vì file thuộc về root (Bài 05).</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Lễ tân của cửa 22</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Dịch vụ cho bạn SSH vào (Bài 06) tên là <code>ssh</code>. Nó đang chạy không? Có trong lịch trực không? <b>Chỉ xem, đừng stop nó.</b></p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>systemctl status ssh</code> và <code>systemctl is-enabled ssh</code>. Lỡ stop ssh thì vào lại bằng <code>multipass shell ubuntu-cua-toi</code> rồi <code>sudo systemctl start ssh</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Phiếu cài đặt 6 bước</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Không nhìn slide, viết “phiếu cài đặt” cho nginx: mỗi bước ① → ⑥ một dòng việc và một lệnh. Rồi làm phiếu cho <code>figlet</code>: bước nào có, bước nào bỏ qua, vì sao. Trình bày 5 phút buổi sau.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">nginx: như bảng “nginx đi đủ 6 bước”. figlet: ① có trong kho ② <code>sudo apt install figlet</code> ③ ④ <b>bỏ qua</b> (công cụ gõ lệnh, không chạy nền) ⑤ <code>figlet Xin chao</code> ⑥ <code>sudo apt remove figlet</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-7</span><b>Cố tình viết sai</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Sao lưu, rồi xoá dấu <code>;</code> cuối dòng 22 của <code>/etc/nginx/sites-available/default</code>. Chạy <code>sudo nginx -t</code>: lỗi báo dòng mấy? Trả lại bản sao lưu. <b>Không reload khi đang sai.</b></p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><i>invalid parameter "listen" in …/default:23</i>. Trả lại: <code>sudo cp ~/default.bak /etc/nginx/sites-available/default</code> → <code>sudo nginx -t</code> phải ok.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-8</span><b>Bằng chứng reload và restart</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Chạy <code>reload</code> rồi <code>restart</code>, mỗi lần xem <code>systemctl status nginx</code>. Ghi vào sổ tay Main PID và giờ <i>since</i> của từng lần.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">reload: PID và giờ since giữ nguyên. restart: PID mới, since đổi thành giờ vừa chạy.</div></details></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai07';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+/* ===================== Bài 07 · apt ===================== */
+const T = sel => { const el = $(sel); return {
+  clear(){ el.innerHTML = ''; },
+  add(h, c = ''){ const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = h; el.appendChild(d); while (el.children.length > 40) el.firstChild.remove(); el.scrollTop = el.scrollHeight; return d; } }; };
+const VM = '<span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ';
+
+players.kho = async (P) => {
+  P.plan(5);
+  const t = T('#khTerm'); t.clear();
+  $('#khListS').textContent = 'cũ, lâu chưa cập nhật'; $('#khApps').innerHTML = '<div>🧰 ls · cd · cat · vi …</div>';
+  ['#khVm','#khShop','#khList','#khTree'].forEach(x => P.hl(x, false));
+  await P.step('Ubuntu có sẵn một <b>kho phần mềm</b> chính hãng, như <b>App Store</b>');
+  P.hl('#khShop'); await P.wait(900);
+  await P.step('<b>sudo apt update</b>: lấy <b>tờ danh mục</b> mới nhất về. <b>Chưa cài gì cả</b>');
+  P.hl('#khShop', false); t.add(VM + 'sudo apt update');
+  await P.move('#khChip', '#khShop', '#khList', { dur:1600, text:'📋 danh mục mới', cls:'chip' }); P.hide('#khChip');
+  $('#khListS').textContent = 'mới nhất, hôm nay'; P.hl('#khList', 'good');
+  t.add('Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease', 'm'); t.add('Reading package lists... Done'); await P.wait(700);
+  await P.step('<b>sudo apt install tree</b>: tra danh mục, <b>mang hàng về</b> và <b>lắp</b> vào máy');
+  P.hl('#khList', false); P.hl('#khTree', 'hl'); t.add(VM + 'sudo apt install tree');
+  await P.move('#khChip', '#khTree', '#khApps', { dur:1700, text:'📦 tree', cls:'chip g' }); P.hide('#khChip');
+  $('#khApps').insertAdjacentHTML('beforeend', '<div class="new">🌳 tree</div>'); P.hl('#khVm', 'good'); t.add('Setting up tree …', 'p'); await P.wait(700);
+  await P.step('Lắp cho <b>cả toà nhà</b> nên cần <b>chữ ký giám đốc</b>: <b>sudo</b> (Bài 05)');
+  P.show(4); P.hl('#khVm', false); P.hl('#khTree', false);
+  t.add(VM + 'apt install tree  <span class="m">← quên sudo</span>'); t.add('E: Unable to acquire the dpkg frontend lock …, are you root?', 'e'); await P.wait(900);
+  await P.step('<b>sudo apt remove tree</b>: <b>trả lại hàng</b>. Máy hỏi <b>[Y/n]</b> → gõ <b>Y</b>');
+  t.add(VM + 'sudo apt remove tree'); t.add('Do you want to continue? [Y/n] <b>Y</b>', 'k');
+  await P.move('#khChip', '#khApps', '#khShop', { dur:1500, text:'↩️ tree', cls:'chip r' }); P.hide('#khChip');
+  $('#khApps').lastElementChild.className = 'gone'; t.add('Removing tree …', 'm'); await P.wait(600);
+  P.done('📋 <b>update</b> lấy danh mục · 📦 <b>install</b> mua và lắp · ↩️ <b>remove</b> trả lại · 👑 luôn có <b>sudo</b>');
+};
+
+/* ---------- Tự thử ---------- */
+function choiceCards(box, scoreEl, items, render){
+  let score = 0; scoreEl.textContent = 0;
+  box.innerHTML = items.map(render).join('');
+  box.querySelectorAll('[data-i]').forEach(card => {
+    const it = items[+card.dataset.i];
+    card.querySelectorAll('.ops .btn').forEach(b => b.onclick = () => {
+      if (card.dataset.done) return; card.dataset.done = '1';
+      const k = +b.dataset.k, ok = k === it.a;
+      card.querySelectorAll('.ops .btn').forEach((x, j) => { x.disabled = true; if (j === it.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      card.classList.add(ok ? 'ok' : 'no');
+      card.querySelector('.fbx').innerHTML = (ok ? '🎉 <b>Đúng!</b> ' : '🤔 <b>Chưa đúng.</b> ') + it.e;
+      if (ok) scoreEl.textContent = ++score;
+    });
+  });
+}
+const prRender = (p, i) => `<div class="pq" data-i="${i}"><span class="qn">Thẻ ${i + 1}</span><div class="qt">${p.q}</div><div class="ops">${p.o.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><div class="fbx"></div></div>`;
+const B7 = [
+  {q:'<code>E: Unable to acquire the dpkg frontend lock (…), are you root?</code>', o:['Quên sudo','Sai tên món','Mất mạng'], a:0, e:'are you root? = “anh có phải giám đốc không?”. Gõ lại với sudo ở đầu.'},
+  {q:'<code>E: Unable to locate package figlt</code>', o:['Máy hết chỗ','Danh mục không có món tên figlt: gõ sai tên','Phải gõ Y'], a:1, e:'Sửa thành figlet. Nếu chắc chắn tên đúng thì chạy sudo apt update rồi thử lại.'},
+  {q:'<code>Command \'htop\' not found, but can be installed with: … sudo apt install htop</code>', o:['htop bị hỏng','Máy chưa có htop, và gợi ý lệnh cài','Phải cài lại Ubuntu'], a:1, e:'Ubuntu gợi ý luôn lệnh cài. Chọn dòng có apt.'},
+  {q:'Máy ảo mới tạo, gõ đúng tên <code>sudo apt install tree</code> mà vẫn <code>Unable to locate package tree</code>', o:['tree không còn trên đời','Tờ danh mục còn trống: chạy sudo apt update trước','Phải dùng root'], a:1, e:'Máy mới chưa có danh mục. apt update lấy danh mục về, rồi cài lại.'},
+  {q:'<code>Do you want to continue? [Y/n]</code>', o:['Lỗi, phải dừng','Máy hỏi có tiếp tục cài/gỡ không: gõ Y','Máy đòi mật khẩu'], a:1, e:'Gõ Y rồi Enter để làm tiếp. Gõ n là huỷ, không có gì thay đổi.'},
+  {q:'Chạy <code>sudo apt update</code> xong. <code>tree</code> đã được cài chưa?', o:['Rồi','Chưa: update chỉ lấy danh mục'], a:1, e:'update chỉ lấy tờ danh mục mới. Muốn có tree phải sudo apt install tree.'}
+];
+const b7Init = () => choiceCards($('#b7Prac'), $('#b7Score'), B7, prRender);
+$('#b7Reset').onclick = b7Init; b7Init();
+
+/* ---------- Trắc nghiệm ---------- */
+function spread(Q){ return Q.map((x, i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+makeQuiz($('#quizMain'), spread([
+  {q:'<code>sudo apt update</code> làm gì?', o:['Cài mọi phần mềm mới','Lấy tờ danh mục mới nhất, chưa cài gì','Nâng cấp Ubuntu','Xoá phần mềm cũ'], a:1, e:'update chỉ cập nhật danh mục. Cài là việc của install.'},
+  {q:'Lệnh nào cài <code>tree</code>?', o:['sudo apt install tree','apt tree','sudo install tree','sudo apt update tree'], a:0, e:'sudo apt install tên-món.'},
+  {q:'Lệnh nào gỡ <code>tree</code>?', o:['sudo apt delete tree','sudo apt remove tree','rm tree','sudo apt uninstall tree'], a:1, e:'remove = trả lại hàng. Máy hỏi [Y/n] thì gõ Y.'},
+  {q:'Vì sao cài phần mềm phải có <code>sudo</code>?', o:['Cho chạy nhanh hơn','Cài cho cả máy, cần quyền giám đốc (root)','Để có mạng','Không cần, chỉ là thói quen'], a:1, e:'Phần mềm được lắp vào chỗ chung của toà nhà, chỉ giám đốc mới được sửa.'},
+  {q:'Thấy dòng này, sửa thế nào?', c:'E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?', o:['Gõ lại, thêm sudo ở đầu','Khởi động lại máy','Sửa tên món','Chạy apt update'], a:0, e:'are you root? = thiếu chữ ký giám đốc.'},
+  {q:'Thấy dòng này nghĩa là gì?', c:'E: Unable to locate package ngnix', o:['Kho bị sập','Danh mục không có món tên ngnix: gõ sai tên','Thiếu sudo','Cài xong rồi'], a:1, e:'Tên đúng là nginx. Gõ đúng mà vẫn lỗi thì chạy sudo apt update.'},
+  {q:'Máy hỏi <code>Do you want to continue? [Y/n]</code>. Muốn cài tiếp, gõ gì?', o:['n','Y','exit','Ctrl+C'], a:1, e:'Y = đồng ý. n hoặc Ctrl+C là huỷ.'},
+  {q:'Cài nginx xong trong máy ảo. Kiểm tra trên Mac thế nào?', o:['Mở trình duyệt, gõ http://IP-máy-ảo','Gõ nginx trên Mac','Mở Finder','Chạy apt update trên Mac'], a:0, e:'nginx là web server: trình duyệt vào IP máy ảo sẽ thấy trang Welcome to nginx!'}
+]), { label:'Câu', last:false, pass:6 });
+
+/* ================= BUỔI 2 ================= */
+players.dv = async (P) => {
+  P.plan(6);
+  const t = T('#dvTerm'); t.clear();
+  const lamp = c => { $('#dvLamp').className = 'lamp ' + c; };
+  const web = ok => { $('#dvWebI').textContent = ok ? '🌐' : '🚫'; $('#dvWebS').textContent = ok ? 'Welcome to nginx!' : 'Không kết nối được'; $('#dvWebS').className = 'sub' + (ok ? '' : ' bad'); P.hl('#dvWeb', ok ? 'good' : 'bad'); };
+  const st = s => { $('#dvDeskS').textContent = s; };
+  lamp('on'); st('đang trực'); web(true); P.hl('#dvWeb', false); $('#dvBn').className = 'bl'; $('#dvBn').textContent = '✅ nginx'; $('#dvVm').classList.remove('dark');
+  await P.step('nginx là <b>dịch vụ</b>: chương trình <b>chạy nền</b>, trực suốt ngày như <b>lễ tân</b>');
+  P.hl('#dvDesk' , false); P.hl('#dvVm'); await P.wait(900); P.hl('#dvVm', false);
+  await P.step('<b>systemctl status nginx</b>: hỏi “đang làm không?” → <b>active (running)</b>');
+  t.add(VM + 'systemctl status nginx'); t.add('     Active: <b class="p">active (running)</b> since …'); await P.wait(800);
+  await P.step('<b>sudo systemctl stop nginx</b>: cho nghỉ. Trình duyệt <b>không vào được</b>');
+  t.add(VM + 'sudo systemctl stop nginx'); await P.wait(600); lamp('offr'); st('đang nghỉ'); web(false);
+  t.add(VM + 'systemctl status nginx'); t.add('     Active: <b class="e">inactive (dead)</b> since …'); await P.wait(800);
+  await P.step('<b>sudo systemctl start nginx</b>: gọi đi làm lại. Trang Welcome hiện lại');
+  t.add(VM + 'sudo systemctl start nginx'); await P.wait(600); lamp('on'); st('đang trực'); web(true); await P.wait(700);
+  await P.step('<b>Lịch trực</b> khi máy khởi động: <b>disable</b> gạch tên. Hôm nay vẫn làm bình thường');
+  P.show(5); P.hl('#dvWeb', false); t.add(VM + 'sudo systemctl disable nginx'); await P.wait(500);
+  $('#dvBn').className = 'bl gone'; $('#dvBn').textContent = '✖️ nginx';
+  t.add(VM + 'systemctl is-enabled nginx'); t.add('<b class="e">disabled</b>'); await P.wait(900);
+  await P.step('<b>sudo reboot</b>: toà nhà mở cửa lại, <b>chỉ ai có tên trong lịch</b> mới tự đến');
+  P.show(6); t.add(VM + 'sudo reboot'); $('#dvVm').classList.add('dark'); lamp(''); st('…'); web(false); await P.wait(1600);
+  $('#dvVm').classList.remove('dark'); $('#dvBoot').textContent = '✅ đã khởi động xong'; lamp('offr'); st('không đến (không có trong lịch)');
+  t.add('<span class="m">… SSH lại …</span>'); t.add(VM + 'systemctl status nginx'); t.add('     Active: <b class="e">inactive (dead)</b>'); await P.wait(800);
+  $('#dvBoot').textContent = '🔁 khởi động lại…';
+  P.done('▶️⏹️ <b>start/stop</b> = hôm nay · 📅 <b>enable/disable</b> = lịch khi khởi động · muốn sống sót qua reboot: <b>enable</b>');
+};
+
+makeQuiz($('#quiz2'), spread([
+  {q:'Muốn biết nginx <b>đang chạy hay đã tắt</b>?', o:['systemctl status nginx','sudo apt install nginx','nginx','systemctl enable nginx'], a:0, e:'status: xem dòng Active.'},
+  {q:'Trong màn hình status, dòng nào cho biết <b>đang chạy</b>?', c:'Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)\nActive: active (running) since Wed 2026-12-30 10:15:02 UTC', o:['Dòng Loaded','Dòng Active','Không dòng nào','Cả hai đều không liên quan'], a:1, e:'Active = đang làm hay nghỉ. Loaded … enabled = có trong lịch khởi động.'},
+  {q:'Tắt nginx <b>ngay bây giờ</b>?', o:['sudo systemctl disable nginx','sudo systemctl stop nginx','sudo apt remove nginx','systemctl status nginx'], a:1, e:'stop tắt ngay. disable chỉ gạch tên khỏi lịch, hôm nay vẫn chạy.'},
+  {q:'Muốn nginx <b>tự bật mỗi khi máy khởi động</b>?', o:['sudo systemctl start nginx','sudo systemctl enable nginx','sudo reboot','sudo apt update'], a:1, e:'enable = ghi tên vào lịch trực.'},
+  {q:'<code>systemctl is-enabled nginx</code> in ra <code>disabled</code>. Nghĩa là?', o:['nginx đang bị lỗi','Khởi động lại máy thì nginx sẽ không tự bật','nginx chưa được cài','nginx đang chạy rất tốt'], a:1, e:'disabled = không có trong lịch. Còn đang chạy hay không thì xem status.'},
+  {q:'nginx đang <b>active</b> nhưng <b>disabled</b>. Khởi động lại máy thì sao?', o:['Vẫn chạy như cũ','nginx tắt, trang web không vào được','Máy không khởi động được','nginx bị gỡ khỏi máy'], a:1, e:'Hôm nay chạy, nhưng không có trong lịch nên sau reboot không tự bật. Phần mềm quan trọng phải active + enabled.'}
+]), { label:'Câu', last:false, pass:5 });
+
+/* ================= BUỔI 3 ================= */
+const VI = (bufSel, stSel) => {
+  const buf = $(bufSel), st = $(stSel);
+  return {
+    draw(lines, cur, mode, msg){
+      const rows = lines.map((raw, r) => { if (cur && cur[0] === r){ const c = Math.min(cur[1], raw.length); return esc(raw.slice(0, c)) + `<span class="cur">${esc(raw[c] || ' ')}</span>` + esc(raw.slice(c + 1)); } return esc(raw); });
+      buf.innerHTML = rows.join('\n');
+      st.className = 'vi-st' + (mode === 'insert' ? ' ins' : '');
+      st.textContent = msg !== undefined ? msg : (mode === 'insert' ? '-- INSERT --' : '');
+    },
+    off(h){ buf.innerHTML = `<div class="vi-off">${h}</div>`; st.className = 'vi-st'; st.textContent = ''; }
+  };
+};
+players.cfg = async (P) => {
+  P.plan(6);
+  const v = VI('#cfBuf', '#cfSt'), t = T('#cfTerm'); t.clear();
+  const L = ['server {', '    listen 80 default_server;', '    listen [::]:80 default_server;', '    root /var/www/html;', '    …'];
+  const rule = x => { $('#cfRuleS').textContent = x; }, pid = x => { $('#cfPidS').textContent = x; };
+  const web = (txt, ok) => { $('#cfWebS').innerHTML = txt; $('#cfWebI').textContent = ok ? '🌐' : '🚫'; P.hl('#cfWeb', ok ? 'good' : 'bad'); };
+  rule('cửa 80'); pid('1234'); P.hl('#cfWeb', false); P.hl('#cfVm', false); $('#cfWebI').textContent = '🌐'; $('#cfWebS').innerHTML = 'http://IP → Welcome ✅';
+  v.off('📋 Nội quy của nginx nằm trong <b>/etc/nginx</b>');
+  await P.step('Nội quy của nginx nằm trong <b>/etc/nginx</b>. Hôm nay sửa file <b>sites-available/default</b>');
+  t.add(VM + 'grep listen /etc/nginx/sites-available/default'); t.add('\tlisten 80 default_server;'); t.add('\tlisten [::]:80 default_server;'); await P.wait(800);
+  await P.step('Sao lưu trước, rồi <b>sudo vi</b>: đổi <b>80</b> thành <b>8080</b> ở 2 dòng <b>listen</b>');
+  t.add(VM + 'sudo cp /etc/nginx/sites-available/default ~/default.bak'); t.add(VM + 'sudo vi /etc/nginx/sites-available/default');
+  const a = [...L]; v.draw(a, [1, 11], 'normal', '"default" 91L'); await P.wait(800);
+  for (const r of [1, 2]){ const c = a[r].indexOf('80'); v.draw(a, [r, c + 2], 'insert'); await P.wait(400); a[r] = a[r].slice(0, c) + '8080' + a[r].slice(c + 2); v.draw(a, [r, c + 4], 'insert'); await P.wait(700); }
+  v.draw(a, [2, 20], 'normal', ':wq'); await P.wait(800);
+  await P.step('Lưu xong mà trình duyệt <b>vẫn như cũ</b>: lễ tân chưa đọc tờ mới');
+  v.off('💾 Đã lưu: <b>listen 8080</b>'); P.hl('#cfVm'); rule('cửa 80 (tờ cũ!)'); web('http://IP → vẫn Welcome ✅', true); await P.wait(900);
+  await P.step('<b>sudo nginx -t</b>: soát lại nội quy trước khi ban hành. Thấy <b>ok</b> mới làm tiếp');
+  P.hl('#cfVm', false); P.hl('#cfWeb', false); t.add(VM + 'sudo nginx -t'); await P.wait(500);
+  t.add('nginx: the configuration file /etc/nginx/nginx.conf syntax is <b class="p">ok</b>'); t.add('nginx: configuration file /etc/nginx/nginx.conf test is <b class="p">successful</b>'); await P.wait(800);
+  await P.step('<b>sudo systemctl reload nginx</b>: lễ tân <b>ngồi nguyên</b>, đọc nội quy mới');
+  t.add(VM + 'sudo systemctl reload nginx'); await P.wait(600); rule('cửa 8080 ✅'); P.hl('#cfVm', 'good');
+  web('http://IP → không vào được 🚫<br>http://IP:8080 → Welcome ✅', true); await P.wait(900);
+  await P.step('Main PID <b>không đổi</b>: reload không tắt nginx. <b>restart</b> thì PID đổi số');
+  t.add(VM + 'systemctl status nginx'); t.add('   Main PID: <b class="p">1234</b> (nginx)  ← vẫn số cũ'); P.hl('#cfPid', 'good'); await P.wait(1000);
+  t.add(VM + 'sudo systemctl restart nginx'); await P.wait(500); pid('2081'); P.hl('#cfPid', 'hl'); t.add('   Main PID: <b class="k">2081</b> (nginx)  ← restart: số mới'); await P.wait(800);
+  P.done('📋 sao lưu → ✍️ sửa → ✅ <b>nginx -t</b> → 📖 <b>reload</b> · 🔁 <b>restart</b> khi treo');
+};
+
+makeQuiz($('#quiz3'), spread([
+  {q:'File cấu hình của phần mềm trên Linux thường nằm ở đâu?', o:['/home','/etc','/tmp','/bin'], a:1, e:'/etc = phòng cất giấy tờ cài đặt của cả máy. nginx: /etc/nginx.'},
+  {q:'Vừa sửa <code>/etc/nginx/sites-available/default</code> và lưu. Trình duyệt vẫn như cũ. Vì sao?', o:['Sửa sai file','nginx chưa đọc lại cấu hình: cần reload','Phải cài lại nginx','Trình duyệt bị hỏng'], a:1, e:'nginx đang làm theo nội quy cũ đã đọc lúc khởi động. reload để đọc tờ mới.'},
+  {q:'Lệnh nào <b>soát</b> cấu hình nginx trước khi áp dụng?', o:['sudo nginx -t','sudo systemctl status nginx','sudo apt update','cat nginx'], a:0, e:'nginx -t chỉ đọc thử, báo ok hoặc báo lỗi kèm số dòng.'},
+  {q:'<code>reload</code> khác <code>restart</code> thế nào?', o:['Giống hệt nhau','reload đọc lại cấu hình mà không tắt; restart tắt rồi bật','reload gỡ phần mềm','restart chỉ đổi màu chữ'], a:1, e:'reload: Main PID giữ nguyên. restart: PID mới, khách đang dở bị ngắt.'},
+  {q:'Thấy dòng này, làm gì?', c:'nginx: [emerg] invalid parameter "listen" in /etc/nginx/sites-enabled/default:23\nnginx: configuration file /etc/nginx/nginx.conf test failed', o:['reload ngay cho nhanh','Mở file, sửa quanh dòng 22–23 (thường thiếu dấu ;), nginx -t lại','Gỡ nginx','Khởi động lại máy'], a:1, e:'Chưa ok thì chưa reload. Lỗi ghi rõ file và số dòng.'},
+  {q:'Sửa hỏng cấu hình, muốn <b>quay lại bản cũ</b> nhanh nhất?', o:['Cài lại Ubuntu','sudo cp ~/default.bak /etc/nginx/sites-available/default rồi nginx -t, reload','Xoá file default','sudo systemctl stop nginx'], a:1, e:'Vì đã sao lưu trước khi sửa: chép bản cũ đè lại, soát, rồi reload.'}
+]), { label:'Câu', last:true, pass:5 });
+
+/* ---------- Bản đồ 6 bước ---------- */
+players.flow = async (P) => {
+  P.plan(6);
+  const D = [
+    ['🔎 ① Xác định: cần gì, lấy ở đâu?', 'Cần một <b>web server</b> → chọn <b>nginx</b>. Kho Ubuntu có sẵn → đi đường <b>apt</b> (bài này). Kho không có, hoặc cần bản mới → <b>xách tay</b> (Bài 08). <span class="ftag">Buổi 1</span>'],
+    ['📦 ② Tải &amp; cài: mang về, lắp vào', '<code>sudo apt update</code> lấy danh mục · <code>sudo apt install nginx</code> mang về và lắp. Với nginx, apt <b>tự bật luôn</b> sau khi cài. <span class="ftag">Buổi 1</span>'],
+    ['📋 ③ Cấu hình: viết nội quy', 'Phần mềm làm theo file cấu hình trong <code>/etc</code>. nginx: <code>/etc/nginx/sites-available/default</code>, vd đổi cửa 80 → 8080. Sửa xong <code>sudo nginx -t</code> để soát. <span class="ftag">Buổi 3</span>'],
+    ['🛎️ ④ Bật &amp; kiểm tra: cho đi làm, hỏi thăm', '<code>systemctl status</code> · <code>start</code> · <code>stop</code> · <code>enable</code> (tự bật khi khởi động) · <code>reload</code> sau khi sửa cấu hình. Chỉ phần mềm <b>chạy nền</b> (dịch vụ) mới có bước này. <span class="ftag">Buổi 2–3</span>'],
+    ['🌐 ⑤ Sử dụng: dùng thử thật', 'Trình duyệt trên Mac vào <code>http://IP</code> → <b>Welcome to nginx!</b> Có dùng được thật mới là cài xong. <span class="ftag">Buổi 1–3</span>'],
+    ['🧰 ⑥ Bảo trì: cập nhật, gỡ, ghi sổ', 'Không dùng nữa: <code>sudo apt remove</code>. Sửa cấu hình hỏng: trả lại bản sao lưu. Ghi sổ đã cài gì, sửa gì. Cập nhật cả máy: <code>apt upgrade</code> (học sau). <span class="ftag">Buổi 1, 3</span>']];
+  for (let k = 1; k <= 6; k++) $('#fl' + k).className = 'fs';
+  $('#flH').innerHTML = '🗺️ Ví dụ xuyên suốt: dựng web server <b>nginx</b>'; $('#flB').innerHTML = 'Bấm Space để đi từng bước.';
+  const caps = ['<b>① Xác định</b>: cần phần mềm gì, lấy ở đâu', '<b>② Tải &amp; cài</b>: mang về, lắp vào máy', '<b>③ Cấu hình</b>: viết nội quy cho phần mềm', '<b>④ Bật &amp; kiểm tra</b>: cho đi làm, hỏi thăm', '<b>⑤ Sử dụng</b>: dùng thử thật, đúng như cần chưa', '<b>⑥ Bảo trì</b>: cập nhật, gỡ, ghi sổ'];
+  for (let k = 0; k < 6; k++){
+    await P.step(caps[k]);
+    if (k) $('#fl' + k).className = 'fs done';
+    $('#fl' + (k + 1)).className = 'fs on'; $('#flH').innerHTML = D[k][0]; $('#flB').innerHTML = D[k][1];
+    if (k === 5) P.show(6);
+    await P.wait(700);
+  }
+  $('#fl6').className = 'fs done';
+  P.done('🗺️ Xác định → Tải &amp; cài → Cấu hình → Bật &amp; kiểm tra → Sử dụng → Bảo trì');
+};
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

@@ -79,7 +79,7 @@ td small{color:var(--muted)}
 
   <h2>📊 Tổng quan đề xuất</h2>
   <div class="grid4">
-    <div class="card stat"><div class="n">Tuần 05–10</div><p>16 buổi (B15–B30) · mỗi buổi ~90 phút · 3 buổi/tuần · Linux kéo dài thêm 4 buổi, tháng 3 lùi theo</p></div>
+    <div class="card stat"><div class="n">Tuần 05–10</div><p>18 buổi (B15–B32) · mỗi buổi ~90 phút · 3 buổi/tuần · Linux kéo dài thêm 4 buổi, tháng 3 lùi theo</p></div>
     <div class="card stat"><div class="n">8 bài + 1</div><p>3 bài đã có · 5 bài mới · 1 bài kiểm tra</p></div>
     <div class="card stat"><div class="n">~35 lệnh</div><p>Dạng ngắn nhất, theo quy tắc “lệnh tối giản”</p></div>
     <div class="card stat"><div class="n">0 script</div><p>Chỉ có 1 file <code>chao.sh</code> nhỏ ở Bài 05 để hiểu quyền <code>x</code></p></div>
@@ -101,19 +101,19 @@ td small{color:var(--muted)}
     <tr><td class="b">10</td><td>T05 · B15–B17</td><td><b>Bài 03 · Linux là gì &amp; cài Linux</b><br><small>nhân + bản phân phối, cài Multipass, dấu nhắc, cấu trúc lệnh, 3 phím, đọc lỗi, SSH</small></td><td>Động cơ &amp; hãng xe</td><td><span class="tag ok">✅ Đã có</span></td></tr>
     <tr><td class="b">11</td><td>T06 · B18–B20</td><td><b>Bài 04 · Thư mục &amp; file</b><br><small>6 phòng chính, đường dẫn, cat/head/tail, mkdir/touch/cp/mv/rm, vi, grep, kho báu</small></td><td>Toà nhà văn phòng</td><td><span class="tag ok">✅ Đã có</span></td></tr>
     <tr><td class="b">12</td><td>T07 · B21–B23</td><td><b>Bài 05 · User, sudo &amp; phân quyền</b><br><small>user, group, root, sudo, đọc rwx, chmod, chown, không 777</small></td><td>Toà nhà công ty</td><td><span class="tag ok">✅ Đã có</span></td></tr>
-    <tr><td class="b">13</td><td>T08 · B24</td><td><b>Bài 06 · SSH: kết nối vào Linux</b> <span class="tag ok">thực hành ~80%</span><br><small>SSH từ Mac vào máy ảo, chìa khoá SSH, scp, đọc 4 kiểu trả lời</small></td><td>Đi vào toà nhà bằng thẻ từ</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
-    <tr><td class="b">14</td><td>T08 · B25</td><td><b>Bài 07 · Cài phần mềm bằng apt</b></td><td>Cửa hàng phần mềm chính hãng</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
-    <tr><td class="b">15</td><td>T08 · B26</td><td><b>Bài 08 · Cài phần mềm thủ công</b> <span class="tag ok">mới theo góp ý</span><br><small>tải file, chọn đúng loại máy, chmod +x, /usr/local/bin, gỡ bằng tay</small></td><td>Hàng xách tay, tự lắp</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
-    <tr><td class="b">16</td><td>T09 · B27</td><td><b>Bài 09 · Tiến trình &amp; dịch vụ</b></td><td>Nhân viên đang làm việc · lễ tân trực 24/7</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
-    <tr><td class="b">17</td><td>T09 · B28–B29</td><td><b>Bài 10 · Chạy tay hay systemd service</b> <span class="tag ok">mới theo góp ý</span><br><small>chạy tay vs dịch vụ, enable, tự khởi động lại, journalctl, tự viết file .service</small></td><td>Nhân viên thời vụ · nhân viên có hợp đồng</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
-    <tr><td class="b">18</td><td>T10 · B30</td><td><b>Kiểm tra cuối giai đoạn Linux</b> (gộp ôn tập)</td><td>Ca trực Linux</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">13</td><td>T08 · B24</td><td><b>Bài 06 · SSH: kết nối vào Linux</b> <span class="tag ok">thực hành ~80%</span><br><small>SSH từ Mac vào máy ảo, chìa khoá SSH, scp, đọc 4 kiểu trả lời</small></td><td>Đi vào toà nhà bằng thẻ từ</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">14</td><td>T08 · B25–B27</td><td><b>Bài 07 · Cài phần mềm bằng apt</b><br><small>buổi 2: systemctl status / start / stop / enable / is-enabled · buổi 3: sửa /etc/nginx, nginx -t, reload / restart</small></td><td>Cửa hàng phần mềm chính hãng</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">15</td><td>T08 · B28</td><td><b>Bài 08 · Cài phần mềm thủ công</b> <span class="tag ok">mới theo góp ý</span><br><small>tải file, chọn đúng loại máy, chmod +x, /usr/local/bin, gỡ bằng tay</small></td><td>Hàng xách tay, tự lắp</td><td><span class="tag ok">✅ Đã có</span></td></tr>
+    <tr><td class="b">16</td><td>T09 · B29</td><td><b>Bài 09 · Tiến trình &amp; dịch vụ</b></td><td>Nhân viên đang làm việc · lễ tân trực 24/7</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">17</td><td>T09 · B30–B31</td><td><b>Bài 10 · Chạy tay hay systemd service</b> <span class="tag ok">mới theo góp ý</span><br><small>chạy tay vs dịch vụ, enable, tự khởi động lại, journalctl, tự viết file .service</small></td><td>Nhân viên thời vụ · nhân viên có hợp đồng</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
+    <tr><td class="b">18</td><td>T10 · B32</td><td><b>Kiểm tra cuối giai đoạn Linux</b> (gộp ôn tập)</td><td>Ca trực Linux</td><td><span class="tag new">🆕 Cần soạn</span></td></tr>
   </table>
-  <p style="margin-top:8px;font-size:14px;color:var(--muted)">Số file: 12 Bài 06 SSH · 13 Bài 07 apt · 14 Bài 08 cài thủ công · 15 Bài 09 tiến trình · 16 Bài 10 systemd service · 17 Kiểm tra. Phần tiếp theo (Git) bắt đầu từ file 18, buổi B31.</p>
+  <p style="margin-top:8px;font-size:14px;color:var(--muted)">Số file: 12 Bài 06 SSH · 13 Bài 07 apt · 14 Bài 08 cài thủ công · 15 Bài 09 tiến trình · 16 Bài 10 systemd service · 17 Kiểm tra. Phần tiếp theo (Git) bắt đầu từ file 18, buổi B33.</p>
 
   <h2>🆕 Chi tiết các bài cần soạn</h2>
 
   <div class="lesson" style="border-color:var(--green)">
-    <div class="lh"><span class="pill" style="background:var(--green)">13</span><h3>Bài 06 · SSH: kết nối vào Linux</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Thực hành ~80%</span><span class="meta">Tuần 08 · B24 · 1 buổi · demo: <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--green)">13</span><h3>Bài 06 · SSH: kết nối vào Linux</h3><span class="tag ok">✅ Đã có · 13 - Bài 06</span><span class="tag ok">Thực hành ~80%</span><span class="meta">Tuần 08 · B24 · 1 buổi · demo: <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ</code></span></div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> tiếp <b>toà nhà công ty</b> của Bài 05. SSH = <b>đi vào toà nhà từ xa</b> qua cửa số <b>22</b>. Bảo vệ hỏi <b>mật mã</b> (mật khẩu) hoặc quẹt <b>thẻ từ</b> (chìa khoá SSH). Thẻ có 2 nửa: <b>thẻ riêng</b> giữ trong túi, không đưa ai · <b>mẫu thẻ</b> (file <code>.pub</code>) đưa cho bảo vệ dán lên cửa. Máy ảo Multipass <b>chỉ mở bằng thẻ từ</b>, nên học viên phải tự làm thẻ mới vào được.</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Lý thuyết ngắn (3 trang)</h4><ul>
@@ -123,7 +123,7 @@ td small{color:var(--muted)}
       </ul></div>
       <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>multipass list</code> <code>ssh ubuntu@IP</code> <code>ssh-keygen</code> <code>ls ~/.ssh</code> <code>cat ~/.ssh/id_ed25519.pub</code> <code>vi ~/.ssh/authorized_keys</code> <code>scp bao-cao.txt ubuntu@IP:</code> <code>scp ubuntu@IP:/etc/hostname .</code> <code>exit</code><p style="margin-top:6px;font-size:14px;color:var(--muted)"><code>ssh-keygen</code>: bấm Enter 3 lần. Nếu máy hỏi <i>Overwrite (y/n)?</i> thì gõ <b>n</b> (đã có thẻ, dùng luôn). Không dạy <code>-t</code>, <code>-p</code>, <code>ssh-copy-id</code> (máy ảo không cho đăng nhập bằng mật khẩu nên lệnh này không chạy).</p></div>
       <div><h4>🎬 Demo bám lý thuyết</h4><p>Người dạy làm trọn trên màn hình: SSH vào máy ảo → bị từ chối <i>(publickey)</i> → làm thẻ → dán mẫu thẻ bằng <code>vi</code> → SSH lại: <b>vào thẳng, không hỏi mật khẩu</b>. Thêm (nếu còn giờ): xoá và tạo lại máy ảo để thấy cảnh báo <i>REMOTE HOST IDENTIFICATION HAS CHANGED</i> và cách đọc nó.</p></div>
-      <div><h4>🧪 LAB (3 LAB · 12 bước)</h4><ul>
+      <div><h4>🧪 LAB (3 LAB · 9 bước: đã gộp cho vừa giới hạn 9 bước một buổi)</h4><ul>
         <li><b>LAB 1 · Gõ cửa và đọc câu trả lời</b>: lấy IP bằng <code>multipass list</code> · <code>ssh ubuntu@IP</code> → yes → <i>Permission denied (publickey)</i> · <code>ssh ubuntu@localhost</code> → <i>Connection refused</i> (Mac không mở cửa 22) · SSH vào IP không có thật → đứng chờ → Ctrl+C</li>
         <li><b>LAB 2 · Làm thẻ từ</b>: <code>ssh-keygen</code> · <code>ls ~/.ssh</code> nhận ra thẻ riêng và mẫu thẻ · <code>cat</code> mẫu thẻ, copy · <code>multipass shell</code> rồi <code>vi ~/.ssh/authorized_keys</code> dán vào dòng cuối</li>
         <li><b>LAB 3 · Vào bằng thẻ &amp; chép file</b>: <code>ssh ubuntu@IP</code> vào thẳng · <code>whoami</code>, <code>hostname</code>, <code>exit</code> · <code>scp</code> một file lên rồi SSH vào <code>ls</code> thấy nó · <code>scp</code> chép <code>/etc/hostname</code> về Mac</li>
@@ -134,20 +134,21 @@ td small{color:var(--muted)}
     </div>
   </div>
   <div class="lesson">
-    <div class="lh"><span class="pill" style="background:var(--orange)">14</span><h3>Bài 07 · Cài phần mềm bằng apt</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 08 · B25 · 1 buổi · demo: <code>Demo/Bài 07 - Đi chợ phần mềm</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--orange)">14</span><h3>Bài 07 · Cài phần mềm bằng apt</h3><span class="tag ok">✅ Đã có · 14 - Bài 07</span><span class="meta">Tuần 08 · B25–B27 · 3 buổi · demo: <code>Demo/Bài 07 - Đi chợ phần mềm</code></span></div>
+    <div class="img" style="border-color:#2ecc9a88">➕ <b>Buổi 2 (thêm 30/12 theo góp ý):</b> bật / tắt phần mềm và lịch trực khi khởi động. Hình ảnh: nginx là <b>lễ tân</b>, <code>start</code>/<code>stop</code> = hôm nay có làm không, <code>enable</code>/<code>disable</code> = có tên trong <b>lịch trực</b> mỗi lần máy khởi động không. Lệnh: <code>systemctl status nginx</code> <code>sudo systemctl stop/start nginx</code> <code>sudo systemctl enable/disable nginx</code> <code>systemctl is-enabled nginx</code> <code>sudo reboot</code>. Trang đọc status (dòng Loaded và Active, bảng 4 ô active/enabled) · trắc nghiệm 6 câu · LAB 3 (4 bước, có khởi động lại thật).<br>➕ <b>Buổi 3 (thêm 30/12):</b> sửa cấu hình <code>/etc/nginx/sites-available/default</code> (đổi cửa 80 → 8080), thói quen 4 bước <b>sao lưu → sửa → <code>sudo nginx -t</code> → <code>reload</code></b>, so <code>reload</code> (không tắt, PID giữ) và <code>restart</code> (tắt rồi bật, PID mới) · 6 câu · LAB 4–5 (5 bước, cuối buổi trả lại cửa 80).</div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Linux có một <b>cửa hàng phần mềm chính hãng</b>, giống App Store trên Mac và điện thoại. <code>apt update</code> = lấy <b>tờ danh mục</b> mới nhất · <code>apt install</code> = mang về và lắp · <code>apt remove</code> = gỡ đi. Lắp cho cả toà nhà nên cần <b>chữ ký giám đốc</b> (<code>sudo</code>, nối Bài 05).</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Kho phần mềm</b>: nơi Ubuntu cất sẵn hàng nghìn phần mềm an toàn</li><li><b>Cập nhật danh mục</b> trước khi cài (<code>apt update</code>)</li><li><b>Cài</b> và <b>gỡ</b> một phần mềm</li><li><b>Vì sao cần sudo</b>: cài cho mọi user trong máy</li><li><b>Đọc 3 lỗi</b>: quên sudo · gõ sai tên · chưa cài</li></ul></div>
       <div class="cmds"><h4>⌨️ Lệnh (tối giản)</h4><code>sudo apt update</code> <code>sudo apt install tree</code> <code>tree</code> <code>sudo apt remove tree</code> <code>sudo apt install nginx</code><p style="margin-top:6px;font-size:14px;color:var(--muted)">Không dạy <code>-y</code>: máy hỏi “Do you want to continue? [Y/n]” thì gõ <code>Y</code>. Đọc lỗi: <code>are you root?</code> · <code>Unable to locate package</code> · <code>Command 'tree' not found, but can be installed with…</code> (đã chạy thử trên Ubuntu 24.04).</p></div>
       <div><h4>🎬 Demo bám lý thuyết</h4><p>Gõ <code>tree</code> → máy báo chưa có và <b>gợi ý luôn lệnh cài</b> → cài → <code>tree ~/so-tay</code> thấy lại cây thư mục của Bài 04 → gỡ → lại báo chưa có. Cuối buổi cài <b>Nginx</b>, học viên mở trình duyệt vào IP máy ảo thấy trang <b>Welcome to nginx</b> (chuẩn bị cho Bài 09).</p></div>
       <div><h4>🧪 LAB</h4><ul><li><b>LAB 1 · Mua hàng</b> (4 bước): cập nhật danh mục · gõ <code>tree</code> khi chưa cài · cài <code>tree</code> · chạy <code>tree ~/so-tay</code></li><li><b>LAB 2 · Đọc lỗi &amp; dọn</b> (4 bước): cài mà quên sudo · gõ sai tên gói · gỡ <code>tree</code> · cài <code>nginx</code> rồi mở trang Welcome</li></ul></div>
-      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử 6 thẻ “lỗi này nghĩa là gì?” · Trắc nghiệm 8 câu · 6 bài tập (cài <code>cowsay</code> cho vui, cài <code>htop</code> chuẩn bị Bài 09…).</p></div>
+      <div><h4>🧩 Trắc nghiệm · bài tập</h4><p>Tự thử 6 thẻ “lỗi này nghĩa là gì?” · Trắc nghiệm 8 câu · 6 bài tập (cài <code>figlet</code> cho vui (cowsay đã cài ở Bài 05), cài <code>htop</code> chuẩn bị Bài 09, xem dịch vụ <code>ssh</code>…).</p></div>
       <div><h4>📦 Để học sau (không dạy)</h4><p><code>apt upgrade</code> (nâng cấp cả máy), <code>apt search</code>, snap, thêm kho ngoài (PPA). Cài phần mềm <b>không có trong kho</b>: Bài 08 ngay sau.</p></div>
       
     </div>
   </div>
   <div class="lesson" style="border-color:var(--green)">
-    <div class="lh"><span class="pill" style="background:var(--green)">15</span><h3>Bài 08 · Cài phần mềm thủ công</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 08 · B26 · 1 buổi · demo: <code>Demo/Bài 08 - Hàng xách tay</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--green)">15</span><h3>Bài 08 · Cài phần mềm thủ công</h3><span class="tag ok">✅ Đã có · 15 - Bài 08</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 08 · B28 · 1 buổi · demo: <code>Demo/Bài 08 - Hàng xách tay</code></span></div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> <code>apt</code> là <b>mua ở cửa hàng chính hãng</b>: đóng gói sẵn, lắp sẵn, có người lo cập nhật. Cài thủ công là <b>mua hàng xách tay</b>: tự đi lấy hàng ở trang của hãng, tự kiểm tra <b>đúng loại máy</b>, tự lắp, tự cất vào chỗ dùng chung, và tự lo khi cần thay bản mới. Hay gặp trong DevOps vì nhiều công cụ (kubectl, terraform…) phát hành kiểu này.</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Khái niệm mới (5)</h4><ul>
@@ -168,7 +169,8 @@ td small{color:var(--muted)}
     </div>
   </div>
   <div class="lesson">
-    <div class="lh"><span class="pill" style="background:var(--orange)">16</span><h3>Bài 09 · Tiến trình &amp; dịch vụ</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 09 · B27 · 1 buổi · demo: <code>Demo/Bài 09 - Lễ tân nghỉ việc</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--orange)">16</span><h3>Bài 09 · Tiến trình &amp; dịch vụ</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 09 · B29 · 1 buổi · demo: <code>Demo/Bài 09 - Lễ tân nghỉ việc</code></span></div>
+    <div class="img" style="border-color:#ffb54788">⚠️ <b>Đổi 30/12:</b> <code>systemctl status / start / stop / enable / disable / is-enabled</code> và <code>sudo reboot</code> đã dạy ở <b>Bài 07 buổi 2</b>. Bài này chỉ ôn 5 phút, không dạy lại: LAB 2 bỏ phần stop/start, giữ <code>curl localhost</code>, <code>free -h</code>, <code>df -h</code>, có thể thêm phần <code>htop</code>.</div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Tiếp tục <b>toà nhà công ty</b> của Bài 05: mỗi chương trình đang chạy là <b>một nhân viên đang làm việc</b>, có <b>số thẻ</b> (PID). <code>htop</code> = <b>bảng chấm công</b> trực tiếp. <code>kill</code> = mời một người về nghỉ. <b>Dịch vụ</b> = nhân viên <b>trực ca 24/7</b> như lễ tân (Nginx), do <b>quản lý ca</b> (systemd) gọi đi làm. <code>free</code>/<code>df</code> = mặt bàn và tủ kho của <b>nhà bếp</b> (Nhập môn 2).</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Tiến trình</b> và <b>PID</b> (số thẻ nhân viên)</li><li><b>Xem ai đang bận</b> bằng <code>htop</code></li><li><b>Cho nghỉ</b>: <code>Ctrl+C</code> (người mình đang nói chuyện) và <code>kill</code> (người khác)</li><li><b>Dịch vụ</b>: xem, tắt, bật bằng <code>systemctl</code></li><li><b>Sức khoẻ máy</b>: RAM còn bao nhiêu, ổ đĩa đầy chưa</li></ul></div>
@@ -181,7 +183,8 @@ td small{color:var(--muted)}
     </div>
   </div>
   <div class="lesson" style="border-color:var(--green)">
-    <div class="lh"><span class="pill" style="background:var(--green)">17</span><h3>Bài 10 · Chạy tay hay systemd service</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 09 · B28–B29 · 2 buổi · demo: <code>Demo/Bài 10 - Thời vụ và chính thức</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--green)">17</span><h3>Bài 10 · Chạy tay hay systemd service</h3><span class="tag new">🆕 Cần soạn</span><span class="tag ok">Mới theo góp ý</span><span class="meta">Tuần 09 · B30–B31 · 2 buổi · demo: <code>Demo/Bài 10 - Thời vụ và chính thức</code></span></div>
+    <div class="img" style="border-color:#ffb54788">⚠️ <b>Đổi 30/12:</b> <code>systemctl status / start / stop / enable / disable / is-enabled</code> và <code>sudo reboot</code> đã dạy ở <b>Bài 07 buổi 2</b>. Buổi 1 bỏ phần enable/disable/reboot, tập trung chạy tay vs dịch vụ và <code>journalctl -u</code>; có thể gộp Bài 10 còn 1 buổi rưỡi.</div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> tiếp <b>toà nhà công ty</b>. Chạy tay một chương trình giống thuê <b>nhân viên thời vụ</b>: mình gọi thì đến, mình về (tắt Terminal) là họ về theo, ốm thì không ai thay. Giao cho systemd giống ký <b>hợp đồng chính thức</b> qua <b>phòng nhân sự</b> (systemd): sáng nào cũng tự đi làm (<code>enable</code>), ốm thì có người gọi lại (tự khởi động lại), có <b>sổ chấm công</b> ghi mọi chuyện (<code>journalctl</code>).</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Buổi 1 · Phân loại (4 khái niệm)</h4><ul>
@@ -208,7 +211,7 @@ td small{color:var(--muted)}
     </div>
   </div>
   <div class="lesson">
-    <div class="lh"><span class="pill" style="background:var(--red)">18</span><h3>Kiểm tra cuối giai đoạn Linux · Ca trực Linux</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 10 · B30 · 1 buổi · demo: <code>Demo/Kiểm tra Linux - Ca trực</code></span></div>
+    <div class="lh"><span class="pill" style="background:var(--red)">18</span><h3>Kiểm tra cuối giai đoạn Linux · Ca trực Linux</h3><span class="tag new">🆕 Cần soạn</span><span class="meta">Tuần 10 · B32 · 1 buổi · demo: <code>Demo/Kiểm tra Linux - Ca trực</code></span></div>
     <div class="img">🖼️ <b>Hình tượng xuyên suốt:</b> Giống tháng 1: học viên là <b>người trực ca</b> của một máy Linux nhỏ. Mỗi ticket là một tình huống thật, đọc lỗi rồi tự xử lý bằng lệnh đã học.</div>
     <div class="lbody" style="margin-top:12px">
       <div><h4>💡 Khái niệm mới (tối đa 5)</h4><ul><li><b>Không có khái niệm mới</b>: chỉ dùng lại Bài 03–10</li><li>Ôn tập được gộp vào phần A và B</li></ul></div>
@@ -265,12 +268,12 @@ td small{color:var(--muted)}
   <h2>📦 Danh sách cần soạn (theo thứ tự ưu tiên, sau khi duyệt)</h2>
   <table style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
     <tr><th>#</th><th>Hạng mục</th><th>Loại</th><th>Cần trước buổi</th></tr>
-    <tr><td class="b">1</td><td><code>13 - Bài 06 - SSH và kết nối vào Linux.html</code> + <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B24</td></tr>
-    <tr><td class="b">2</td><td><code>14 - Bài 07 - Cài phần mềm bằng apt.html</code> + <code>Demo/Bài 07 - Đi chợ phần mềm/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B25</td></tr>
-    <tr><td class="b">3</td><td><code>15 - Bài 08 - Cài phần mềm thủ công.html</code> + <code>Demo/Bài 08 - Hàng xách tay/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B26</td></tr>
-    <tr><td class="b">4</td><td><code>16 - Bài 09 - Tiến trình và dịch vụ.html</code> + <code>Demo/Bài 09 - Lễ tân nghỉ việc/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B27</td></tr>
-    <tr><td class="b">5</td><td><code>17 - Bài 10 - Chạy tay hay systemd service.html</code> + <code>Demo/Bài 10 - Thời vụ và chính thức/ (file so-tay.service mẫu)</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B28</td></tr>
-    <tr><td class="b">6</td><td><code>18 - Kiểm tra cuối giai đoạn Linux.html</code> + <code>Demo/Kiểm tra Linux - Ca trực/tao-su-co.sh</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B30</td></tr>
+    <tr><td class="b">1</td><td><code>13 - Bài 06 - SSH và kết nối vào Linux.html</code> + <code>Demo/Bài 06 - Vào toà nhà bằng thẻ từ/</code></td><td><span class="tag ok">✅ Đã có</span></td><td>B24</td></tr>
+    <tr><td class="b">2</td><td><code>14 - Bài 07 - Cài phần mềm bằng apt.html</code> + <code>Demo/Bài 07 - Đi chợ phần mềm/</code></td><td><span class="tag ok">✅ Đã có</span></td><td>B25</td></tr>
+    <tr><td class="b">3</td><td><code>15 - Bài 08 - Cài phần mềm thủ công.html</code> + <code>Demo/Bài 08 - Hàng xách tay/</code></td><td><span class="tag ok">✅ Đã có</span></td><td>B28</td></tr>
+    <tr><td class="b">4</td><td><code>16 - Bài 09 - Tiến trình và dịch vụ.html</code> + <code>Demo/Bài 09 - Lễ tân nghỉ việc/</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B29</td></tr>
+    <tr><td class="b">5</td><td><code>17 - Bài 10 - Chạy tay hay systemd service.html</code> + <code>Demo/Bài 10 - Thời vụ và chính thức/ (file so-tay.service mẫu)</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B30</td></tr>
+    <tr><td class="b">6</td><td><code>18 - Kiểm tra cuối giai đoạn Linux.html</code> + <code>Demo/Kiểm tra Linux - Ca trực/tao-su-co.sh</code></td><td><span class="tag new">🆕 Cần soạn</span></td><td>B32</td></tr>
     <tr><td class="b">7</td><td>Cập nhật trang <code>00 - Bắt đầu ở đây</code>, skill (lộ trình, số file), chương trình tháng 3 (lùi buổi)</td><td><span class="tag up">🔄</span></td><td>Cùng lúc với từng bài</td></tr>
   </table>
   <p style="margin-top:28px;font-size:13px;color:var(--muted)">Bản kế hoạch v2 cũ được cất trong <code>Lưu trữ/</code>.</p>

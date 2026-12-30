@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===================================================================
+     KHUÔN BÀI GIẢNG — Series "DevOps từ con số 0"
+     Sao chép file này, đổi LESSON_ID, tiêu đề, rồi thay các slide mẫu.
+     Giữ nguyên phần CSS nền tảng + toàn bộ phần ENGINE (thẻ script) ở cuối file.
+     =================================================================== -->
+<title>Bài 06 — SSH và kết nối vào Linux | Series DevOps từ con số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#121a33; --panel2:#18223f; --line:#26335c;
+  --ink:#e9edf8; --muted:#97a3c6; --blue:#4f8cff; --green:#2ecc9a;
+  --orange:#ffb547; --red:#ff6b6b; --purple:#a78bfa; --cyan:#38d5f0;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spd:1.6; /* hệ số tốc độ (JS đặt lại): lớn hơn = chậm hơn */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#132a3a 0%,transparent 60%),var(--bg)}
+#deck{position:absolute;left:50%;top:calc((100vh - 60px)/2);width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:36px 60px 24px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.active{opacity:1;visibility:visible}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+h2{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px;max-width:930px}
+h2 em{font-style:normal;color:var(--orange)}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p,li{font-size:17px;line-height:1.55;color:#d5dbef}
+.muted{color:var(--muted)} .small{font-size:14.5px}
+b,strong{color:#fff}
+code,.mono{font-family:var(--mono)}
+code{background:#0d1430;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--cyan)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.t-blue{background:#4f8cff22;color:var(--blue);border:1px solid #4f8cff55}
+.t-green{background:#2ecc9a22;color:var(--green);border:1px solid #2ecc9a55}
+.t-orange{background:#ffb54722;color:var(--orange);border:1px solid #ffb54755}
+.t-red{background:#ff6b6b22;color:var(--red);border:1px solid #ff6b6b55}
+.t-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa55}
+.t-cyan{background:#38d5f022;color:var(--cyan);border:1px solid #38d5f055}
+.analogy{border-left:4px solid var(--orange);background:#ffb5470f;padding:10px 14px;border-radius:0 12px 12px 0;font-size:15.5px;line-height:1.5}
+.analogy::before{content:"💡 Liên tưởng đời thường: ";font-weight:700;color:var(--orange)}
+.btn{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue);background:#1d2a52}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{background:#38d5f022;border-color:var(--cyan);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:#070c1f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;color:#cfe0ff;overflow:hidden}
+.code .k{color:var(--orange)} .code .g{color:var(--green)} .code .c{color:#6c7aa6} .code .r{color:var(--red)}
+
+/* ---------- Hiệu ứng xuất hiện (tự chậm theo --spd) ---------- */
+.rise,.pop,.fade{opacity:0}
+.slide.active .rise{animation:rise calc(.6s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .pop{animation:pop calc(.5s * var(--spd)) cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) * var(--spd))}
+.slide.active .fade{animation:fadein calc(.5s * var(--spd)) forwards;animation-delay:calc(var(--d,0s) * var(--spd))}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* Phần tử "lộ dần theo bước": thêm class reveal, engine bật .shown */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity calc(.5s * var(--spd)),transform calc(.5s * var(--spd))}
+.reveal.shown{opacity:1;transform:none}
+
+/* ---------- Sân khấu hoạt hình ---------- */
+.stage{position:relative}
+.node{position:absolute;background:var(--panel2);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:600;transition:border-color .3s,box-shadow .3s;padding:6px}
+.node .ico{font-size:28px;line-height:1.1}
+.node .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033,0 0 30px #38d5f055}
+.node.bad{border-color:var(--red);box-shadow:0 0 0 4px #ff6b6b33,0 0 30px #ff6b6b55}
+.node.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33,0 0 30px #2ecc9a55}
+.mover{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5}
+.chip{background:var(--orange);color:#1c1300;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:10px;white-space:nowrap;font-family:var(--mono);box-shadow:0 6px 20px #0008}
+.chip.g{background:var(--green);color:#002116} .chip.r{background:var(--red);color:#2a0000} .chip.c{background:var(--cyan);color:#06202a}
+.wire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#3a4a80 0 10px,transparent 10px 18px)}
+.anc{position:absolute;width:2px;height:2px}
+.caption{font-size:17px;min-height:28px;color:#fff;font-weight:600;text-align:center}
+
+/* ---------- Thanh điều khiển bước (engine tự chèn vào slide có data-anim) ---------- */
+.stepbar{position:absolute;right:60px;top:34px;display:flex;align-items:center;gap:8px;z-index:8}
+.stepbar .cnt{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.stepbar .nx{font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.stepbar.waiting .nx{background:var(--green);border-color:var(--green);color:#002116;animation:pulse 1.4s infinite}
+.stepbar.done .nx{background:transparent;color:var(--green);border-color:#2ecc9a66}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc9a88}50%{box-shadow:0 0 0 8px #2ecc9a00}}
+
+/* ---------- Thanh điều hướng ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#070b18cc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+#progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));transition:width .4s;z-index:20}
+#counter{font-family:var(--mono);color:var(--muted);min-width:64px;text-align:center;font-size:14px}
+#dots{display:flex;gap:4px}
+#dots span{width:7px;height:7px;border-radius:50%;background:#2a3765;cursor:pointer;transition:.2s}
+#dots span.on{background:var(--cyan);transform:scale(1.4)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font-family:var(--font);background:transparent;color:var(--muted);border:0;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#06202a}
+#notes{position:fixed;right:16px;bottom:72px;width:390px;max-height:50vh;overflow:auto;background:#0f1630f2;border:1px solid var(--orange);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:none;z-index:30;color:#f1e5cc}
+#notes.show{display:block}
+#notes h4{color:var(--orange);margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Chọn hệ điều hành cho lệnh ---------- */
+body.os-mac [data-os]:not([data-os~="mac"]){display:none!important}
+body.os-win [data-os]:not([data-os~="win"]){display:none!important}
+body.os-linux [data-os]:not([data-os~="linux"]){display:none!important}
+
+/* ---------- Bìa ---------- */
+#s-cover{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.cover-badge{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+.cover-title{font-size:84px;font-weight:800;line-height:1.02;background:linear-gradient(90deg,#fff,#9cc2ff 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.cover-sub{font-size:25px;color:#c8d2f0;margin-bottom:30px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;max-width:880px}
+.cover-meta .card{padding:11px 16px;font-size:15.5px}
+.hint{margin-top:34px;color:var(--muted);font-size:15px}
+.kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;margin:0 2px;color:#fff}
+
+/* ---------- LAB ---------- */
+.labhead{display:flex;align-items:center;gap:12px;margin:-6px 0 12px}
+.labprog{font-size:14px;color:var(--muted)} .labprog b{color:var(--green)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;transition:.3s}
+.step.done{border-color:#2ecc9a99;background:linear-gradient(180deg,#143a35,#122a2e)}
+.step .sh{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;cursor:pointer}
+.step .sh input{width:19px;height:19px;accent-color:var(--green);cursor:pointer;flex:none}
+.step .sh .id{font-family:var(--mono);color:var(--cyan);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:#050816;border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;margin:6px 0;font-family:var(--mono);font-size:13.5px;color:#fff}
+.cmd span{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd span::before{content:"$ ";color:var(--green)}
+.cmd.note span::before{content:"# ";color:#6c7aa6}
+.cmd.note{color:#aab6d8}
+.cp{font-family:var(--font);background:#18223f;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:12px;padding:3px 8px;cursor:pointer;flex:none}
+.cp:hover{color:#fff;border-color:var(--blue)}
+.expect{font-size:13.5px;color:#cfe8dc;line-height:1.45}
+.expect::before{content:"👀 Kết quả mong đợi: ";color:var(--green);font-weight:700}
+
+/* ---------- Bài tập ---------- */
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ex .eh{display:flex;gap:8px;align-items:baseline}
+.ex .no{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.ex .lv{margin-left:auto;font-size:12px;white-space:nowrap}
+.ex p{font-size:14.5px;line-height:1.45}
+.ex summary{cursor:pointer;font-size:13px;color:var(--orange);font-weight:600;list-style:none;margin-top:5px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"▸ "} .ex details[open] summary::before{content:"▾ "}
+.ex .ans{font-size:13.5px;color:#cfe8dc;border-left:3px solid var(--green);padding-left:10px;margin-top:5px;line-height:1.5}
+
+/* ---------- Trắc nghiệm ---------- */
+.quiz{max-width:960px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbar{height:8px;background:#1f2a50;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.qtext{font-size:21px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.qcode{margin-bottom:12px;font-size:13px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-family:var(--font);font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .lt{width:28px;height:28px;border-radius:8px;background:#0b1129;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.right{border-color:var(--green);background:#123a33}
+.opt.wrong{border-color:var(--red);background:#3a1620}
+.opt:disabled{cursor:default}
+.qexp{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;margin-top:4px;animation:rise .4s both}
+.qexp.ok{background:#2ecc9a18;border:1px solid #2ecc9a66}
+.qexp.no{background:#ff6b6b14;border:1px solid #ff6b6b66}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.score{font-size:60px;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Trang chia “Phần thực hành” ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;padding-left:90px}
+.divider .cover-title{font-size:64px}
+
+/* ---------- CSS riêng của bài này: thêm bên dưới ---------- */
+.analogy::before{content:"💡 Liên tưởng: "}
+.ul{padding-left:20px}.ul li{font-size:16.5px;margin:5px 0}
+/* chat */
+.chatbox{background:#050816;border:1px solid var(--line);border-radius:16px;padding:14px 16px;height:420px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;opacity:0;transform:translateY(8px);animation:bIn .5s forwards}
+.bub.me{align-self:flex-end;background:#1d3a7a;border:1px solid #4f8cff77;font-family:var(--mono)}
+.bub.pc{align-self:flex-start;background:#18223f;border:1px solid var(--line);font-family:var(--mono);white-space:pre-wrap}
+.bub.err{border-color:var(--red);color:#ffc2c2}
+.bub .who{display:block;font-family:var(--font);font-size:12px;color:var(--muted);margin-bottom:2px}
+@keyframes bIn{to{opacity:1;transform:none}}
+/* prompt */
+.pr-big{font-family:var(--mono);font-size:40px;text-align:center;margin:26px 0 6px;letter-spacing:.01em}
+.pr-big .pp{border-radius:8px;padding:0 4px;transition:.5s}
+.pr-big .pp.on{background:#ffb54733;outline:2px solid var(--orange)}
+.cur{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* parts */
+.cp-big{font-family:var(--mono);font-size:46px;text-align:center;margin:30px 0 70px;font-weight:700}
+.cpx{position:relative;display:inline-block}
+.glb{position:absolute;left:50%;top:100%;margin-top:10px;transform:translateX(-50%);font-style:normal;font-family:var(--font);font-size:15px;font-weight:700;white-space:nowrap;line-height:1.3;text-align:center;color:#fff}
+.glb small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.glb.reveal{transform:translateX(-50%) translateY(10px)}.glb.reveal.shown{transform:translateX(-50%)}
+.cpx{border-radius:10px;padding:2px 10px;transition:.5s}
+.cpx.c1{background:#4f8cff33;outline:2px solid var(--blue);color:#9cc2ff}
+.cpx.c2{background:#ffb54730;outline:2px solid var(--orange);color:#ffd79a}
+.cpx.c3{background:#2ecc9a2a;outline:2px solid var(--green);color:#8ff0cc}
+.cp-lb{display:flex;justify-content:center;gap:60px;margin-top:12px;text-align:center;font-weight:700;font-size:16px}
+.cp-lb small{font-weight:400;color:var(--muted)}
+/* nav tree */
+.tw{position:absolute;left:0;top:0}.tw line{stroke:#3a4a80;stroke-width:3;stroke-dasharray:8 7}
+.tw line.reveal{opacity:0}.tw line.reveal.shown{opacity:1}
+.pin{font-size:30px;filter:drop-shadow(0 4px 8px #000)}
+.term{position:absolute;background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px;line-height:1.6;color:#e9edf8;overflow:auto}
+.term.static{position:relative}
+.term .l{opacity:0;animation:bIn .4s forwards;white-space:pre-wrap}
+.term .p{color:var(--green)}.term .e{color:#ff9c9c}.term .m{color:var(--muted)}.term .k{color:var(--orange);font-weight:700}
+.cmdrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cmdrow span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14.5px}
+/* simulator */
+.sim{background:#050816;border:1px solid var(--line);border-radius:14px;padding:12px 14px;height:470px;display:flex;flex-direction:column;font-family:var(--mono);font-size:14.5px}
+.sim-out{flex:1;overflow:auto;line-height:1.6;white-space:pre-wrap}
+.sim-out .p{color:var(--green)}.sim-out .e{color:#ff9c9c}.sim-out .m{color:var(--muted)}.sim-out .d{color:#9cc2ff;font-weight:700}
+.sim-in{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.sim-pr{color:var(--green);white-space:nowrap}
+#simIn{flex:1;background:transparent;border:0;outline:none;color:#fff;font-family:var(--mono);font-size:15px}
+.mis div{font-size:14.5px;padding:5px 8px;border-radius:8px;margin:3px 0;color:#cbd3ef}
+.mis div.ok{background:#2ecc9a22;color:#bdf3df}
+.mis div.ok::before{content:"✅ "}.mis div:not(.ok)::before{content:"⬜ "}
+/* keys */
+.keyc{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kbd.big{font-size:18px;padding:6px 12px;min-width:92px;text-align:center}
+.keyc small{color:var(--muted);font-size:13.5px}
+/* lỗi */
+.errt{margin-top:8px}.errt td{font-size:15px;padding:9px 12px;vertical-align:middle}
+.er{cursor:pointer}.er:hover{background:#ffffff08}
+.er .ea{display:none}.er.on .eh{display:none}.er.on .ea{display:inline;animation:bIn .5s forwards}
+.eh{color:var(--muted);font-style:italic}
+/* bảng lệnh */
+.ntab td,.ntab th{font-size:14.5px;padding:6px 10px}
+.ntab td:last-child{color:var(--muted)}
+/* luyện tập */
+.prac-top{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.prac-top .muted{flex:1;font-size:15px}
+.prac-score{font-size:18px;white-space:nowrap}.prac-score b{color:var(--green);font-size:22px}
+.prac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:230px}
+.pq .qn{font-size:13px;color:var(--cyan);font-weight:700}
+.pq .qt{font-size:14.5px;line-height:1.45}
+.pq .ops{display:flex;flex-wrap:wrap;gap:6px}
+.pq .ops .btn{padding:5px 10px;font-size:13.5px}
+.btn.right{background:#2ecc9a33!important;border-color:var(--green)!important}
+.btn.wrong{background:#ff6b6b2a!important;border-color:var(--red)!important}
+.fbx{font-size:13px;line-height:1.45;color:#cfd6ef}
+.pq.ok{border-color:#2ecc9a88}.pq.no{border-color:#ff6b6b88}
+
+/* ===== Bài 06 SSH ===== */
+.sshcmd{font-family:var(--mono);font-size:44px;font-weight:800;text-align:center;margin-top:4px}
+.sshcmd .pp{padding:0 6px;border-radius:8px;transition:.4s}
+.sshcmd .pp.on{background:#ffb54733;outline:2px solid var(--orange);color:var(--orange)}
+.bldg,.pocket{position:absolute;border:2px solid var(--line);border-radius:14px;background:#0b1129;padding:8px 12px;transition:.4s}
+.bldg .bh,.pocket .bh{font-weight:700;font-size:15px;margin-bottom:8px}
+.bldg .bip{font-family:var(--mono);font-size:15px;color:var(--cyan);margin-bottom:8px}
+.bldg .door,.door{border:2px dashed var(--orange);border-radius:10px;padding:8px;text-align:center;font-weight:700;font-size:15px;transition:.4s;background:#ffb54712}
+.door span{font-weight:400;font-size:13px}
+.door.good{border-style:solid;border-color:var(--green);background:#2ecc9a22}
+.door.bad{border-style:solid;border-color:var(--red);background:#ff6b6b22}
+.bldg .staff{margin-top:10px;font-size:14px}
+.bldg.hl,.pocket.hl{border-color:var(--cyan);box-shadow:0 0 0 4px #38d5f033}
+.bldg.good,.pocket.good{border-color:var(--green);box-shadow:0 0 0 4px #2ecc9a33}
+.key{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:15px;background:#121a3a;transition:.4s}
+.key span{display:block;font-size:12.5px;color:var(--muted)}
+.key.hl{border-color:var(--cyan);box-shadow:0 0 0 3px #38d5f044}
+.key.good{border-color:var(--green);box-shadow:0 0 0 3px #2ecc9a44}
+.key.pub{border-style:dashed}
+.pocket .lock{font-size:13.5px;color:var(--orange);margin-top:4px}
+.alist{margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.alist .ak{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#121a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alist .ak span{font-family:var(--font);color:var(--muted)}
+.alist .ak.new{border-color:var(--green);background:#2ecc9a1c;animation:bIn .5s}
+.flist{font-family:var(--mono);font-size:14px;line-height:1.9}
+.flist div{padding:0 6px;border-radius:6px}
+.flist .new{background:#2ecc9a22;outline:1px solid var(--green);animation:bIn .5s}
+.flist .warn{background:#ff6b6b22;outline:1px solid var(--red)}
+.ans4 .term{margin:6px 0}
+.prac3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prac3 .qt code{font-size:12.5px;word-break:break-word}
+.ub{color:#8ae234;font-weight:700}.ubd{color:#729fcf;font-weight:700}
+.ar{color:#2ecc9a;font-weight:700;font-size:1.1em}.ar.bad{color:#ff6b6b}.dr{color:#38d5f0;font-weight:700}
+.term.mini{font-size:12.5px;padding:6px 10px;line-height:1.5}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- ============ BÌA ============ -->
+<section class="slide" id="s-cover" data-notes="Mở đầu: 'Bài 03 anh đã SSH vào máy em bằng mật khẩu. Hôm nay anh vào máy ảo của chính anh, mà máy ảo này không nhận mật khẩu: phải làm thẻ từ.' Bài này 80% là thực hành trên máy thật. Cần máy ảo ubuntu-cua-toi của Bài 03 đang chạy.">
+  <div class="cover-badge rise"><span class="tag t-blue">Series DevOps từ con số 0</span><span class="tag t-green">Tháng 2 · Linux cơ bản</span><span class="tag t-orange">Bài 06</span></div>
+  <div class="cover-title rise" style="--d:.15s">SSH: vào máy Linux<br>bằng thẻ từ</div>
+  <div class="cover-sub rise" style="--d:.3s">Toà nhà công ty có bảo vệ ở cửa số 22: làm thẻ, đưa mẫu thẻ cho bảo vệ, rồi đi thẳng vào, không cần mật khẩu</div>
+  <div class="cover-meta rise" style="--d:.45s">
+    <div class="card">⏱️ 1 buổi · 90 phút</div><div class="card">🧪 Thực hành ~80%</div><div class="card">🎬 Demo: vào toà nhà bằng thẻ từ</div><div class="card">🧩 6 câu · 3 LAB · 9 bước</div>
+  </div>
+  <div class="hint rise" style="--d:.6s">Chọn hệ điều hành của <b>máy bạn</b> ở thanh dưới (🍎 🐧) · <span class="kbd">Space</span> bước tiếp · <span class="kbd">N</span> ghi chú người dạy</div>
+</section>
+
+<section class="slide" data-notes="Ôn nhanh 5 phút, hỏi miệng. Bài 03: ssh hocvien@IP, gõ yes lần đầu, gõ mật khẩu không hiện chữ, exit để ra. Bài 05: quyền 600 = file bí mật, chỉ chủ đọc. Bài 02: SSH đi qua cửa (port) 22. Trước giờ học: học viên gõ multipass list, máy ubuntu-cua-toi phải Running.">
+  <div class="kicker">Mở đầu</div>
+  <h2>Đã biết <em>gõ cửa</em>, hôm nay làm <em>thẻ từ</em></h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card rise" style="--d:.1s"><h3>🔁 Đã học</h3><ul class="ul">
+      <li>🔑 Bài 03: <code>ssh hocvien@IP</code> vào máy người dạy bằng <b>mật khẩu</b>, lần đầu gõ <code>yes</code>, ra bằng <code>exit</code></li>
+      <li>🚪 Bài 02: SSH đi qua <b>cửa số 22</b> (port 22)</li>
+      <li>🏢 Bài 05: máy Linux = toà nhà công ty, mỗi user là một nhân viên. Quyền <code>600</code> = file bí mật</li>
+      <li>⌨️ Nhập môn 5–6: <code>vi</code>, <code>cat</code>, <code>ls</code>, <code>&gt;</code></li></ul></div>
+    <div class="card rise" style="--d:.3s"><h3>🎯 Sau buổi này, bạn làm được</h3><ul class="ul">
+      <li>📖 Đọc lệnh <code>ssh ubuntu@IP</code>: <b>ai</b> vào <b>máy nào</b></li>
+      <li>🪪 Tự làm <b>thẻ từ</b> (cặp chìa khoá SSH) bằng <code>ssh-keygen</code></li>
+      <li>📌 Dán <b>mẫu thẻ</b> lên máy ảo, rồi vào thẳng không cần mật khẩu</li>
+      <li>🚦 Đọc <b>4 kiểu trả lời</b> khi gõ cửa</li>
+      <li>📦 Chép file qua lại bằng <code>scp</code></li></ul></div>
+  </div>
+  <div class="analogy rise" style="--d:.5s;margin-top:18px">Ở công ty, nhân viên mới được phát <b>thẻ từ</b>: quẹt là cửa mở, khỏi đọc mật mã cho bảo vệ. Server thật trên cloud gần như <b>chỉ</b> cho vào bằng thẻ. Máy ảo Multipass cũng vậy.</div>
+</section>
+
+<section class="slide" data-anim="ssh3" data-notes="Đọc lệnh từ trái sang phải như đọc địa chỉ giao hàng: ssh = gọi bảo vệ, ubuntu = tôi là nhân viên nào, @ = tại, IP = toà nhà nào. Máy ảo Multipass luôn có user tên ubuntu. IP lấy bằng multipass list (Mac thường là 192.168.64.x).">
+  <div class="kicker">Phần 1 · Lệnh ssh</div>
+  <h2><code>ssh ubuntu@IP</code>: <em>ai</em> vào <em>toà nhà nào</em></h2>
+  <div class="sshcmd" id="scCmd"><span class="pp" id="scA">ssh</span> <span class="pp" id="scB">ubuntu</span><span class="pp" id="scC">@</span><span class="pp" id="scD">192.168.64.5</span></div>
+  <div class="stage" style="height:300px;margin-top:6px">
+    <div class="node" id="scMac" style="left:0;top:40px;width:250px;height:150px"><span class="ico">💻</span>Máy Mac của bạn<span class="sub">ngồi ở nhà</span></div>
+    <div class="bldg" id="scVm" style="left:760px;top:0;width:400px;height:230px">
+      <div class="bh">🏢 Máy ảo <b>ubuntu-cua-toi</b></div>
+      <div class="bip">📍 192.168.64.5</div>
+      <div class="door" id="scDoor">🚪 cửa 22<br><span>👮 bảo vệ</span></div>
+      <div class="staff">👷 nhân viên: <b id="scU">ubuntu</b></div>
+    </div>
+    <div class="mover chip" id="scChip">ssh</div>
+    <div class="term static mini reveal" data-step="4" id="scTerm" style="position:absolute;left:280px;top:200px;width:450px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+  <div class="cmdrow">
+    <span class="reveal" data-step="1"><code>ssh</code> = gọi bảo vệ</span>
+    <span class="reveal" data-step="2"><code>ubuntu</code> = vào với tư cách ai</span>
+    <span class="reveal" data-step="3"><code>@IP</code> = toà nhà nào (<code>multipass list</code>)</span>
+  </div>
+</section>
+
+<section class="slide" data-anim="the" data-notes="Đây là ý chính của bài. Thẻ có 2 nửa: thẻ riêng (id_ed25519, không có đuôi) ở lại trong túi, mẫu thẻ (.pub) đưa cho bảo vệ dán lên cửa. Khi gõ cửa, bảo vệ đố một câu mà chỉ thẻ riêng trả lời được; thẻ riêng không bao giờ rời máy. Mất mẫu thẻ không sao, mất thẻ riêng là người khác vào được.">
+  <div class="kicker">Phần 2 · Thẻ từ</div>
+  <h2>Mật mã hay <em>thẻ từ</em>? Thẻ có <em>2 nửa</em></h2>
+  <div class="stage" style="height:350px;margin-top:4px">
+    <div class="pocket" id="thMac" style="left:0;top:0;width:380px;height:330px">
+      <div class="bh">💻 Mac của bạn · <code>~/.ssh/</code></div>
+      <div class="key reveal" data-step="2" id="thPriv">🔐 <b>id_ed25519</b><span>thẻ riêng · để trong túi</span></div>
+      <div class="key pub reveal" data-step="2" id="thPub">📄 <b>id_ed25519.pub</b><span>mẫu thẻ · đưa cho bảo vệ</span></div>
+      <div class="lock reveal" data-step="3">🔒 quyền <b>600</b>: chỉ bạn đọc được (Bài 05)</div>
+    </div>
+    <div class="bldg" id="thVm" style="left:780px;top:0;width:380px;height:330px">
+      <div class="bh">🏢 Máy ảo · <code>~/.ssh/authorized_keys</code></div>
+      <div class="door" id="thDoor">🚪 cửa 22 · 👮</div>
+      <div class="alist" id="thList"><div class="ak">1️⃣ ssh-rsa AAAA… <span>(thẻ của Multipass, có sẵn)</span></div></div>
+    </div>
+    <div class="mover chip" id="thChip">🔢 mật mã</div>
+    <div class="term static mini" id="thTerm" style="position:absolute;left:410px;top:150px;width:340px;height:170px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+</section>
+
+<section class="slide" data-notes="4 kiểu trả lời ai làm SSH cũng gặp mỗi tuần. Nối với Bài 02: refused = cửa đóng, đứng chờ = không tới được nơi. Cho học viên tự đoán hình ảnh trước khi đọc dòng dưới mỗi thẻ.">
+  <div class="kicker">Phần 3 · Đọc câu trả lời</div>
+  <h2>Gõ cửa xong, bảo vệ trả lời <em>4 kiểu</em></h2>
+  <div class="grid2" style="gap:14px">
+    <div class="card rise ans4" style="--d:.1s"><h3>🤝 1 · Lần đầu tới toà nhà lạ</h3>
+      <div class="term static mini"><div class="l">The authenticity of host '192.168.64.5' can't be established.</div><div class="l">Are you sure you want to continue connecting (yes/no/[fingerprint])?</div></div>
+      <p class="small">Máy bạn chưa quen toà nhà này. Gõ đủ chữ <b>yes</b>. Lần sau không hỏi nữa.</p></div>
+    <div class="card rise ans4" style="--d:.25s"><h3>🪪 2 · Không có thẻ hợp lệ</h3>
+      <div class="term static mini"><div class="l"><span class="e">ubuntu@192.168.64.5: Permission denied (publickey).</span></div></div>
+      <p class="small">Bảo vệ <b>có</b> ở đó, nhưng chỉ nhận thẻ, mà mẫu thẻ của bạn <b>chưa được dán</b> lên cửa.</p></div>
+    <div class="card rise ans4" style="--d:.4s"><h3>🚪 3 · Cửa 22 đóng</h3>
+      <div class="term static mini"><div class="l"><span class="e">ssh: connect to host localhost port 22: Connection refused</span></div></div>
+      <p class="small">Toà nhà có thật, nhưng <b>cửa 22 không mở</b> (máy đó không chạy SSH). Giống <i>refused</i> ở Bài 02.</p></div>
+    <div class="card rise ans4" style="--d:.55s"><h3>⏳ 4 · Đứng chờ mãi</h3>
+      <div class="term static mini"><div class="l"><span class="p"><span class="ar">➜</span>&nbsp; <span class="dr">~</span></span> ssh ubuntu@10.255.255.1</div><div class="l"><span class="m">(im lặng… không có gì hiện ra)</span></div></div>
+      <p class="small">Không tới được toà nhà: <b>sai IP</b>, máy tắt, hoặc bị chặn. Bấm <span class="kbd">Ctrl+C</span> rồi kiểm tra IP.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, đọc to câu trả lời rồi chọn. Câu 5 nhắc lại Bài 03 (mật khẩu sai). Câu 6 là câu hỏi của ssh-keygen khi đã có thẻ: gõ n để giữ thẻ cũ, gõ y là thẻ cũ mất và các server đã dán mẫu thẻ cũ sẽ không cho vào nữa.">
+  <div class="kicker">Phần 3 · Tự thử</div>
+  <h2>Tự thử: câu trả lời này <em>nghĩa là gì</em>?</h2>
+  <div class="prac-top"><span class="muted">Đọc dòng chữ máy in ra, chọn ý nghĩa đúng.</span><span class="prac-score">Đúng: <b id="b6Score">0</b> / 6</span><button class="btn" id="b6Reset">↻ Làm lại</button></div>
+  <div class="prac prac3" id="b6Prac"></div>
+</section>
+
+<section class="slide" data-anim="scp" data-notes="scp = gửi đồ qua đúng cửa 22, dùng đúng thẻ vừa làm. Cấu trúc: scp NGUỒN ĐÍCH, giống cp ở Nhập môn 5. Bên nào có ubuntu@IP: là bên máy ảo. Lỗi hay gặp nhất: quên dấu hai chấm ở cuối, scp sẽ chép thành một file tên ubuntu@192.168.64.5 ngay trên Mac.">
+  <div class="kicker">Phần 4 · Chép file</div>
+  <h2><code>scp</code>: gửi đồ <em>qua cửa 22</em></h2>
+  <div class="stage" style="height:330px;margin-top:4px">
+    <div class="pocket" id="cpMac" style="left:0;top:0;width:380px;height:240px"><div class="bh">💻 Mac · đang đứng ở <code>~</code></div><div class="flist" id="cpMacL"></div></div>
+    <div class="bldg" id="cpVm" style="left:780px;top:0;width:380px;height:240px"><div class="bh">🏢 Máy ảo · nhà <code>/home/ubuntu</code></div><div class="flist" id="cpVmL"></div></div>
+    <div class="door" id="cpDoor" style="position:absolute;left:520px;top:70px;width:120px">🚪 cửa 22</div>
+    <div class="mover chip" id="cpChip">📄</div>
+    <div class="term static mini" id="cpTerm" style="position:absolute;left:0;top:252px;width:1160px;height:74px"></div>
+  </div>
+  <div class="caption" style="margin-top:4px">&nbsp;</div>
+  <div class="cmdrow">
+    <span class="reveal" data-step="1"><code>scp file ubuntu@IP:</code> Mac → máy ảo</span>
+    <span class="reveal" data-step="2"><code>:</code> cuối = nhà trên máy ảo</span>
+    <span class="reveal" data-step="3"><code>scp ubuntu@IP:/etc/hostname .</code> máy ảo → Mac</span>
+  </div>
+</section>
+
+<section class="slide" data-notes="Theo Demo/Bài 06 - Vào toà nhà bằng thẻ từ/KICH-BAN-DEMO.md. Làm trọn trên màn hình, chậm, đọc to mỗi câu trả lời. Học viên chỉ quan sát, chưa gõ.">
+  <div class="kicker">🎬 Demo</div>
+  <h2>Demo: <em>bị từ chối</em> → làm thẻ → <em>vào thẳng</em></h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card rise" style="--d:.1s"><h3>① Gõ cửa</h3><ol class="ul small">
+      <li><code>multipass list</code>: lấy IP</li>
+      <li><code>ssh ubuntu@IP</code> → <code>yes</code></li>
+      <li>Bị từ chối: <i>Permission denied (publickey)</i></li></ol></div>
+    <div class="card rise" style="--d:.3s"><h3>② Làm thẻ, dán mẫu thẻ</h3><ol class="ul small">
+      <li><code>ssh-keygen</code> (Enter 3 lần)</li>
+      <li><code>cat ~/.ssh/id_ed25519.pub</code>, copy</li>
+      <li><code>multipass shell demo-lop</code></li>
+      <li><code>vi ~/.ssh/authorized_keys</code>: thêm 1 dòng ở cuối</li></ol></div>
+    <div class="card rise" style="--d:.5s"><h3>③ Vào thẳng</h3><ol class="ul small">
+      <li><code>exit</code> về Mac</li>
+      <li><code>ssh ubuntu@IP</code>: vào luôn, không hỏi gì</li>
+      <li><code>scp</code> một file lên, <code>ls</code> thấy nó</li></ol></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">👀 Học viên để ý: cùng một lệnh <code>ssh ubuntu@IP</code>, trước khi dán mẫu thẻ thì <b>bị từ chối</b>, sau khi dán thì <b>vào thẳng</b>. Thứ thay đổi chỉ là <b>một dòng chữ</b> trong <code>authorized_keys</code>.</div>
+</section>
+
+<section class="slide" data-notes="3 điều cấm, nhắc trước khi vào LAB. Điều 2 quan trọng với Multipass: dòng có sẵn trong authorized_keys là thẻ của Multipass, xoá đi thì multipass shell không vào được nữa. Vì vậy LAB có bước cp sao lưu trước.">
+  <div class="kicker">⚠️ Trước khi làm LAB</div>
+  <h2>3 điều <em>không được làm</em></h2>
+  <div class="grid3" style="gap:16px">
+    <div class="card rise" style="--d:.1s;border-color:#ff6b6b88"><h3>🔐 Không gửi thẻ riêng</h3><p class="small">File <code>id_ed25519</code> (<b>không</b> có đuôi <code>.pub</code>) không gửi qua chat, email, không dán lên đâu. Ai có nó là vào được mọi máy đã dán mẫu thẻ của bạn.</p></div>
+    <div class="card rise" style="--d:.3s;border-color:#ff6b6b88"><h3>✂️ Không xoá dòng có sẵn</h3><p class="small">Trong <code>authorized_keys</code> của máy ảo đã có <b>1 dòng</b> của Multipass. Chỉ <b>thêm</b> dòng mới ở cuối. Xoá dòng đó là <code>multipass shell</code> hết vào được.</p></div>
+    <div class="card rise" style="--d:.5s;border-color:#ff6b6b88"><h3>🏠 Chỉ trên máy ảo học</h3><p class="small">Mọi thao tác hôm nay chỉ làm với máy ảo <code>ubuntu-cua-toi</code>. Không thử SSH vào máy lạ, máy công ty.</p></div>
+  </div>
+  <div class="analogy rise" style="--d:.7s;margin-top:16px">Mẫu thẻ <code>.pub</code> thì đưa ai cũng được, như đưa <b>ảnh chụp thẻ nhân viên</b> cho phòng bảo vệ. Thẻ thật thì luôn ở trong túi bạn.</div>
+</section>
+
+<section class="slide" data-notes="Bảng tra để dán vào sổ tay. Cột 'Gõ ở đâu' rất quan trọng: lệnh nào gõ trên Mac, lệnh nào gõ trong máy ảo. Nhìn dấu nhắc để biết: ➜ là Mac, ubuntu@...$ là máy ảo.">
+  <div class="kicker">Bảng tra</div>
+  <h2>SSH: <em>bảng tra</em></h2>
+  <table class="ntab rise" style="--d:.1s">
+    <tr><th>Việc</th><th>Lệnh</th><th>Gõ ở đâu</th><th>Hình ảnh</th></tr>
+    <tr><td>Xem IP máy ảo</td><td><code>multipass list</code></td><td>💻 Mac</td><td>tra địa chỉ toà nhà</td></tr>
+    <tr><td>Vào máy ảo</td><td><code>ssh ubuntu@IP</code></td><td>💻 Mac</td><td>gõ cửa 22</td></tr>
+    <tr><td>Làm thẻ từ</td><td><code>ssh-keygen</code> (Enter 3 lần)</td><td>💻 Mac</td><td>làm thẻ 2 nửa</td></tr>
+    <tr><td>Xem 2 nửa thẻ</td><td><code>ls ~/.ssh</code></td><td>💻 Mac</td><td>mở ví</td></tr>
+    <tr><td>Xem mẫu thẻ để copy</td><td><code>cat ~/.ssh/id_ed25519.pub</code></td><td>💻 Mac</td><td>chụp ảnh thẻ</td></tr>
+    <tr><td>Dán mẫu thẻ lên cửa</td><td><code>vi ~/.ssh/authorized_keys</code></td><td>🏢 máy ảo</td><td>danh sách thẻ được vào</td></tr>
+    <tr><td>Chép file lên máy ảo</td><td><code>scp loi-chao.txt ubuntu@IP:</code></td><td>💻 Mac</td><td>gửi đồ qua cửa</td></tr>
+    <tr><td>Chép file về Mac</td><td><code>scp ubuntu@IP:/etc/hostname .</code></td><td>💻 Mac</td><td>lấy đồ về</td></tr>
+    <tr><td>Ra khỏi máy ảo</td><td><code>exit</code></td><td>🏢 máy ảo</td><td>ra về</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="Cho học viên tự nói lại từng ô bằng lời của mình, dùng hình ảnh thẻ từ.">
+  <div class="kicker">Tổng kết</div>
+  <h2>Ghi nhớ trong 1 trang</h2>
+  <div class="grid4">
+    <div class="card pop" style="--d:.05s"><h3>📖 ssh ubuntu@IP</h3><p class="small">Gọi bảo vệ · vào với tư cách <b>ubuntu</b> · tại toà nhà <b>IP</b>. Qua cửa 22.</p></div>
+    <div class="card pop" style="--d:.15s"><h3>🪪 Thẻ 2 nửa</h3><p class="small"><code>id_ed25519</code> thẻ riêng, ở lại Mac. <code>.pub</code> mẫu thẻ, đưa đi được.</p></div>
+    <div class="card pop" style="--d:.25s"><h3>📌 authorized_keys</h3><p class="small">Danh sách mẫu thẻ được vào, mỗi dòng một thẻ. Chỉ thêm dòng, không xoá dòng có sẵn.</p></div>
+    <div class="card pop" style="--d:.35s"><h3>📦 scp nguồn đích</h3><p class="small">Bên nào có <code>ubuntu@IP:</code> là máy ảo. Dấu <code>:</code> ở cuối = nhà trên máy ảo.</p></div>
+  </div>
+  <div class="card pop" style="--d:.5s;margin-top:16px"><h3>🚦 4 kiểu trả lời</h3><p class="small"><b>yes/no</b> lần đầu tới máy lạ → gõ yes · <b>Permission denied (publickey)</b> chưa dán mẫu thẻ · <b>Connection refused</b> cửa 22 đóng · <b>đứng chờ</b> sai IP / máy tắt → Ctrl+C</p></div>
+</section>
+
+<section class="slide" data-notes="Chỉ đọc lướt cho học viên biết các thứ này tồn tại. Không dạy hôm nay.">
+  <div class="kicker">Mở rộng · không bắt buộc</div>
+  <h2>Những thứ <em>để học sau</em></h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card rise" style="--d:.1s"><h3>📇 Đặt tên tắt cho máy</h3><p class="small">File <code>~/.ssh/config</code>: gõ <code>ssh ubuntu-cua-toi</code> thay cho cả IP. Giống <code>alias</code> ở Nhập môn 6.</p></div>
+    <div class="card rise" style="--d:.25s"><h3>🚀 Dán mẫu thẻ tự động</h3><p class="small"><code>ssh-copy-id</code>: tự dán mẫu thẻ, nhưng cần vào được bằng mật khẩu trước. Máy ảo Multipass không cho, nên hôm nay dán tay.</p></div>
+    <div class="card rise" style="--d:.4s"><h3>🔒 Khoá thêm cho thẻ</h3><p class="small">Đặt mật khẩu cho thẻ riêng (passphrase). Server thật: đổi cửa 22, tắt hẳn đăng nhập bằng mật khẩu.</p></div>
+    <div class="card rise" style="--d:.55s"><h3>⚠️ Cảnh báo đổi toà nhà</h3><p class="small"><i>REMOTE HOST IDENTIFICATION HAS CHANGED</i>: khi máy ảo bị tạo lại cùng IP. Người dạy cho xem trong demo nếu còn giờ. Chép cả thư mục: <code>rsync</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Học viên tự làm, không nhắc. Đạt 5/6 rồi mới sang LAB.">
+  <div class="kicker">Trắc nghiệm</div>
+  <h2>🧩 Trắc nghiệm: 6 câu</h2>
+  <div class="quiz" id="quizMain"></div>
+</section>
+
+<section class="slide lab" data-notes="Máy ảo phải đang chạy. Bước 1.1 sẽ BỊ TỪ CHỐI: đó là kết quả đúng, đừng sửa. Bước 1.3 nếu thấy 'No route to host' hoặc 'Operation timed out' cũng là kiểu 4 (không tới được). Mọi lệnh LAB 1 gõ trên Mac.">
+  <div class="kicker">LAB 1 · Gõ cửa</div>
+  <h2>🧪 LAB 1: Gõ cửa và <em>đọc câu trả lời</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B6L1">
+      <label class="sh"><input type="checkbox"><span class="id">1.1</span> Lấy IP, gõ cửa lần đầu</label>
+      <div class="cmd" data-os="mac linux"><span>multipass list</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Cột State là Stopped thì chạy: multipass start ubuntu-cua-toi</span></div>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@192.168.64.5</span></div>
+      <div class="expect">Thay <code>192.168.64.5</code> bằng IP ở cột <b>IPv4</b> của máy bạn. Máy hỏi <i>(yes/no/[fingerprint])?</i> → gõ <code>yes</code>. Rồi bị từ chối: <i>Permission denied (publickey)</i>. <b>Đúng như vậy</b>: chưa có thẻ.</div>
+    </div>
+    <div class="step" data-id="B6L2">
+      <label class="sh"><input type="checkbox"><span class="id">1.2</span> Gõ cửa một toà nhà không mở cửa 22</label>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@localhost</span></div>
+      <div class="expect"><i>Connection refused</i>: <code>localhost</code> là chính máy bạn, mà máy bạn không mở cửa 22. (Nếu máy hỏi yes/no là bạn đã từng bật SSH trên máy: gõ <code>no</code>.)</div>
+    </div>
+    <div class="step" data-id="B6L3">
+      <label class="sh"><input type="checkbox"><span class="id">1.3</span> Gõ cửa một địa chỉ không có ai</label>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@10.255.255.1</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Chờ khoảng 10 giây, không thấy gì thì bấm Ctrl+C</span></div>
+      <div class="expect">Màn hình <b>đứng im</b>. Sau <span class="kbd">Ctrl+C</span> dấu nhắc quay lại, mũi tên đỏ. Gặp kiểu này: kiểm tra lại IP bằng <code>multipass list</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Bước 2.3 làm trong máy ảo. Đi quanh kiểm tra: lệnh cat cuối cùng phải ra ĐÚNG 2 dòng. Nếu dòng đầu (ssh-rsa của Multipass) bị mất: vẫn còn trong máy ảo thì chạy cp ~/.ssh/authorized_keys.bak ~/.ssh/authorized_keys trước khi exit. Copy mẫu thẻ: bôi đen nguyên dòng bắt đầu bằng ssh-ed25519 (máy mới có thể là ecdsa-sha2-…).">
+  <div class="kicker">LAB 2 · Làm thẻ</div>
+  <h2>🧪 LAB 2: Làm <em>thẻ từ</em>, dán mẫu thẻ lên cửa</h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B6L4">
+      <label class="sh"><input type="checkbox"><span class="id">2.1</span> Mac: làm thẻ, xem 2 nửa</label>
+      <div class="cmd" data-os="mac linux"><span>ssh-keygen</span></div>
+      <div class="cmd note" data-os="mac linux"><span>Bấm Enter 3 lần. Nếu máy hỏi Overwrite (y/n)? thì gõ n: bạn đã có thẻ, dùng luôn</span></div>
+      <div class="cmd" data-os="mac linux"><span>ls ~/.ssh</span></div>
+      <div class="expect">Thấy <code>id_ed25519</code> (thẻ riêng) và <code>id_ed25519.pub</code> (mẫu thẻ), cùng <code>known_hosts</code> của LAB 1. Máy mới có thể đặt tên <code>id_ecdsa</code>: dùng file <code>.pub</code> nào bạn thấy.</div>
+    </div>
+    <div class="step" data-id="B6L5">
+      <label class="sh"><input type="checkbox"><span class="id">2.2</span> Mac: in mẫu thẻ ra và copy</label>
+      <div class="cmd" data-os="mac linux"><span>cat ~/.ssh/id_ed25519.pub</span></div>
+      <div class="cmd note" data-os="mac"><span>Bôi đen nguyên dòng (từ ssh-ed25519 tới hết), bấm ⌘C</span></div>
+      <div class="cmd note" data-os="linux"><span>Bôi đen nguyên dòng (từ ssh-ed25519 tới hết), bấm Ctrl+Shift+C</span></div>
+      <div class="expect">Một dòng dài: <code>ssh-ed25519 AAAAC3Nza… tên-bạn@tên-máy</code>. Chỉ copy file có <b>.pub</b>.</div>
+    </div>
+    <div class="step" data-id="B6L6">
+      <label class="sh"><input type="checkbox"><span class="id">2.3</span> Máy ảo: sao lưu, rồi thêm 1 dòng</label>
+      <div class="cmd" data-os="mac linux"><span>multipass shell ubuntu-cua-toi</span></div>
+      <div class="cmd" data-os="mac linux"><span>cp ~/.ssh/authorized_keys ~/.ssh/authorized_keys.bak</span></div>
+      <div class="cmd" data-os="mac linux"><span>vi ~/.ssh/authorized_keys</span></div>
+      <div class="cmd note" data-os="mac linux"><span>i → mũi tên tới cuối dòng → Enter → dán (⌘V, Linux: Ctrl+Shift+V) → Esc → :wq</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat ~/.ssh/authorized_keys</span></div>
+      <div class="expect">Đúng <b>2 dòng</b>: dòng 1 <code>ssh-rsa …</code> của Multipass, dòng 2 <code>ssh-ed25519 …</code> của bạn. Đúng rồi thì gõ <code>exit</code> về Mac.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide lab" data-notes="Khoảnh khắc 'à há' của bài: cùng lệnh ssh ở LAB 1 giờ vào thẳng. Bước 3.2 nhắc dấu hai chấm cuối lệnh scp. Mọi lệnh scp gõ ở Mac, không gõ trong máy ảo.">
+  <div class="kicker">LAB 3 · Vào bằng thẻ</div>
+  <h2>🧪 LAB 3: Vào bằng thẻ và <em>chép file</em></h2>
+  <div class="labhead"><span class="labprog">Tiến độ: <b class="lpCount">0</b>/<span class="lpTotal">3</span></span></div>
+  <div class="steps">
+    <div class="step" data-id="B6L7">
+      <label class="sh"><input type="checkbox"><span class="id">3.1</span> Quẹt thẻ: vào thẳng</label>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@192.168.64.5</span></div>
+      <div class="cmd" data-os="mac linux"><span>whoami</span></div>
+      <div class="cmd" data-os="mac linux"><span>hostname</span></div>
+      <div class="cmd" data-os="mac linux"><span>exit</span></div>
+      <div class="expect">Không hỏi gì, dấu nhắc đổi thành <code>ubuntu@ubuntu-cua-toi:~$</code>. <code>whoami</code> in <code>ubuntu</code>, <code>hostname</code> in <code>ubuntu-cua-toi</code>. <code>exit</code>: <i>Connection to 192.168.64.5 closed.</i></div>
+    </div>
+    <div class="step" data-id="B6L8">
+      <label class="sh"><input type="checkbox"><span class="id">3.2</span> Mac → máy ảo: gửi một lời chào</label>
+      <div class="cmd" data-os="mac linux"><span>echo "Xin chao server" &gt; loi-chao.txt</span></div>
+      <div class="cmd" data-os="mac linux"><span>scp loi-chao.txt ubuntu@192.168.64.5:</span></div>
+      <div class="cmd" data-os="mac linux"><span>ssh ubuntu@192.168.64.5</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat loi-chao.txt</span></div>
+      <div class="expect"><code>scp</code> in <code>loi-chao.txt 100% …</code>. Trong máy ảo, <code>cat</code> in <i>Xin chao server</i>. Gõ <code>exit</code> về Mac. Đừng quên dấu <b>:</b> ở cuối lệnh scp.</div>
+    </div>
+    <div class="step" data-id="B6L9">
+      <label class="sh"><input type="checkbox"><span class="id">3.3</span> Máy ảo → Mac: lấy tên máy về</label>
+      <div class="cmd" data-os="mac linux"><span>scp ubuntu@192.168.64.5:/etc/hostname .</span></div>
+      <div class="cmd" data-os="mac linux"><span>cat hostname</span></div>
+      <div class="expect">Trên Mac có thêm file <code>hostname</code>, <code>cat</code> in <code>ubuntu-cua-toi</code>. Dấu <b>.</b> cuối lệnh = chỗ bạn đang đứng trên Mac.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Giao về nhà. E-6 trình bày 5 phút đầu buổi sau (Bài 07 apt).">
+  <div class="kicker">📝 Bài tập về nhà</div>
+  <h2>🏆 6 bài tập Bài 06</h2>
+  <div class="exgrid">
+    <div class="ex"><div class="eh"><span class="no">E-1</span><b>Vào không nhìn bài</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Mỗi ngày 1 lần: lấy IP, SSH vào máy ảo bằng thẻ, gõ <code>whoami</code> và <code>hostname</code>, rồi ra. Không nhìn hướng dẫn.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>multipass list</code> → <code>ssh ubuntu@IP</code> → <code>whoami</code> → <code>hostname</code> → <code>exit</code>. Máy Stopped thì <code>multipass start ubuntu-cua-toi</code> trước.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-2</span><b>Sổ tay 4 câu trả lời</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Ghi vào sổ tay 4 kiểu trả lời khi SSH, mỗi kiểu: dòng chữ máy in · nghĩa là gì · làm gì tiếp.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">yes/no → gõ yes · Permission denied (publickey) → dán mẫu thẻ · Connection refused → máy không mở cửa 22 · đứng chờ → Ctrl+C, xem lại IP.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-3</span><b>Quyền của 2 nửa thẻ</b><span class="lv tag t-green">⭐ Dễ</span></div><p>Trên Mac chạy <code>ls -l ~/.ssh</code>. Thẻ riêng và mẫu thẻ có quyền gì? Vì sao khác nhau? (nhớ Bài 05)</p><details><summary>Gợi ý / Đáp án</summary><div class="ans">Thẻ riêng <code>-rw-------</code> (600): chỉ bạn đọc được. Mẫu thẻ <code>-rw-r--r--</code> (644): ai đọc cũng được, vì nó là thứ đem đi đưa.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-4</span><b>Đưa sổ tay lên server</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Chép một file ghi chú của bạn (vd <code>~/cua-hang/bao-cao/ca-truc.txt</code> của Nhập môn 6) lên máy ảo, SSH vào và <code>cat</code> nó.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>scp ~/cua-hang/bao-cao/ca-truc.txt ubuntu@IP:</code> → <code>ssh ubuntu@IP</code> → <code>cat ca-truc.txt</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-5</span><b>Máy ảo chạy bản gì?</b><span class="lv tag t-orange">⭐⭐ Vừa</span></div><p>Chép file <code>/etc/os-release</code> của máy ảo về Mac, rồi tìm dòng có chữ <code>PRETTY</code>.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>scp ubuntu@IP:/etc/os-release .</code> → <code>grep PRETTY os-release</code> → vd <code>PRETTY_NAME="Ubuntu 24.04 LTS"</code>.</div></details></div>
+    <div class="ex"><div class="eh"><span class="no">E-6</span><b>Hai cửa vào một toà nhà</b><span class="lv tag t-red">⭐⭐⭐ Khó</span></div><p>Mở 2 cửa sổ Terminal: một cửa sổ <code>multipass shell ubuntu-cua-toi</code>, một cửa sổ <code>ssh ubuntu@IP</code>. Trong một cửa sổ gõ <code>who</code>. Giải thích kết quả trong 5 phút buổi sau.</p><details><summary>Gợi ý / Đáp án</summary><div class="ans"><code>who</code> in 2 dòng <code>ubuntu pts/…</code>: cùng nhân viên ubuntu, vào bằng 2 cửa sổ. Cả hai đều là SSH: <code>multipass shell</code> dùng thẻ của Multipass (dòng 1), <code>ssh</code> dùng thẻ của bạn (dòng 2).</div></details></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <a class="btn" href="00%20-%20B%E1%BA%AFt%20%C4%91%E1%BA%A7u%20%E1%BB%9F%20%C4%91%C3%A2y.html" title="Bắt đầu ở đây: mục lục và bài đang học">📚</a>
+  <button class="btn" id="prev">←</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 1</span>
+  <button class="btn primary" id="next">Tiếp →</button>
+  <div class="seg" title="Chế độ hoạt hình"><button data-mode="step">⏸ Từng bước</button><button data-mode="auto">▶ Tự chạy</button></div>
+  <div class="seg" title="Tốc độ hoạt hình"><button data-spd="2.2">🐢 Rất chậm</button><button data-spd="1.6">Chậm</button><button data-spd="1">Thường</button></div>
+  <div class="seg" title="Hệ điều hành cho lệnh"><button data-os-set="mac">🍎</button><button data-os-set="linux">🐧</button></div>
+  <button class="btn" id="notesBtn" title="Phím N">📝</button>
+</div>
+<div id="notes"><h4>Ghi chú cho người dạy</h4><div id="notesBody"></div></div>
+
+<script>
+/* ======================================================================
+   ENGINE — giữ nguyên phần này cho mọi bài.
+   Mỗi bài chỉ cần: LESSON_ID, PLAYERS (hoạt hình), QUIZ (câu hỏi).
+   ====================================================================== */
+const LESSON_ID = 'bai06';                 // ← đổi cho mỗi bài (dùng để lưu tiến độ LAB)
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('.slide');
+const deck = $('#deck');
+let cur = 0, scale = 1;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fit(){
+  scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 60) / 720);
+  deck.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- Tốc độ & chế độ ---------- */
+let SPD = store.get('devops-spd', 1.6);          // 1 = thường, 1.6 = chậm (mặc định), 2.2 = rất chậm
+let AUTO = store.get('devops-auto', false);      // false = dừng chờ bấm ở mỗi bước
+function setSpd(v){ SPD = v; document.documentElement.style.setProperty('--spd', v); store.set('devops-spd', v); $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === v)); }
+function setMode(a){ AUTO = a; store.set('devops-auto', a); $$('[data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'auto') === a)); if (a && run && run.release) run.release(); }
+$$('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'auto'));
+setSpd(SPD); setMode(AUTO);
+
+/* ---------- Bộ máy hoạt hình từng bước ----------
+   Trong players.ten = async (P) => { ... } dùng:
+     P.plan(n)            khai báo tổng số bước (hiện "Bước x/n")
+     await P.step(html)   DỪNG: hiện chú thích, chờ bấm Space/▶ (chế độ Tự chạy: chờ ngắn rồi đi tiếp)
+     await P.move(chip, '#tu', '#den', {dur, dy, text, cls})  di chuyển phần tử giữa 2 điểm
+     await P.wait(ms)     chờ (tự nhân theo tốc độ)
+     P.say(html)          đổi chú thích ngay
+     P.hl('#id', 'hl'|'bad'|'good'|false)  tô sáng nút
+     P.show(n)            hiện các .reveal có data-step <= n
+     P.done(html)         kết thúc
+   Khi người dạy chuyển trang, hoạt hình tự huỷ an toàn (không cần kiểm tra gì thêm).
+*/
+const CANCEL = Symbol('cancel');
+let run = null;
+function center(el, stage){
+  const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  return { x:(a.left - b.left + a.width/2)/scale, y:(a.top - b.top + a.height/2)/scale };
+}
+function stopRun(){
+  if (!run) return;
+  run.cancelled = true; if (run.release) run.release();
+  run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
+  run = null;
+}
+function makeP(slide, r){
+  const bar = slide.querySelector('.stepbar');
+  const cnt = bar.querySelector('.cnt'), nx = bar.querySelector('.nx');
+  const cap = slide.querySelector('.caption');
+  const stage = slide.querySelector('.stage') || slide;
+  let n = 0, total = 0;
+  const chk = () => { if (r.cancelled) throw CANCEL; };
+  const q = x => typeof x === 'string' ? slide.querySelector(x) : x;
+  const upd = () => { cnt.textContent = total ? `Bước ${n}/${total}` : `Bước ${n}`; };
+  const P = {
+    plan(t){ total = t; upd(); },
+    say(h){ if (cap) cap.innerHTML = h; },
+    hl(sel, cls = 'hl'){ const el = q(sel); el.classList.remove('hl','bad','good'); if (cls) el.classList.add(cls); },
+    show(k){ slide.querySelectorAll('.reveal[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= k)); },
+    async wait(ms){ chk(); await new Promise(res => { const t = setTimeout(res, ms * SPD); r.timers.push(t); }); chk(); },
+    async step(h){
+      chk(); n++; upd(); if (h !== undefined) P.say(h);
+      if (AUTO){ await P.wait(1400); return; }
+      bar.classList.add('waiting'); nx.textContent = '▶ Bước tiếp (Space)';
+      await new Promise(res => { r.release = res; });
+      r.release = null; bar.classList.remove('waiting'); nx.textContent = '… đang chạy';
+      chk();
+    },
+    async move(el, from, to, o = {}){
+      chk(); el = q(el);
+      if (o.text !== undefined) el.textContent = o.text;
+      if (o.cls !== undefined) el.className = 'mover ' + o.cls;
+      const p1 = center(q(from), stage), p2 = center(q(to), stage), dy = o.dy || 0;
+      el.style.opacity = 1;
+      const a = el.animate([
+        { transform:`translate(${p1.x}px,${p1.y + dy}px) translate(-50%,-50%)` },
+        { transform:`translate(${p2.x}px,${p2.y + dy}px) translate(-50%,-50%)` }
+      ], { duration:(o.dur || 1000) * SPD, easing:'ease-in-out', fill:'forwards' });
+      r.anims.push(a);
+      try { await a.finished; } catch(e){ throw CANCEL; }
+      chk();
+    },
+    hide(el){ q(el).style.opacity = 0; },
+    done(h){ if (h !== undefined) P.say(h); bar.classList.add('done'); nx.textContent = '✓ Xong · Space sang trang'; }
+  };
+  return P;
+}
+const players = {};   // ← các bài định nghĩa hoạt hình ở khối "PLAYERS" bên dưới
+
+function startSlide(s){
+  stopRun();
+  const name = s.dataset.anim; if (!name || !players[name]) return;
+  const bar = s.querySelector('.stepbar'); bar.classList.remove('waiting','done');
+  bar.querySelector('.cnt').textContent = ''; bar.querySelector('.nx').textContent = '… đang chạy';
+  s.querySelectorAll('.reveal').forEach(e => e.classList.remove('shown'));
+  s.querySelectorAll('.node').forEach(e => e.classList.remove('hl','bad','good'));
+  s.querySelectorAll('.mover').forEach(e => e.style.opacity = 0);
+  const cap = s.querySelector('.caption'); if (cap) cap.innerHTML = '&nbsp;';
+  const r = { cancelled:false, release:null, anims:[], timers:[] };
+  run = r;
+  if (s.dataset.reset && players[s.dataset.reset]) players[s.dataset.reset]();
+  players[name](makeP(s, r)).then(() => { r.finished = true; }).catch(e => { if (e !== CANCEL) console.error(e); r.finished = true; });
+}
+/* Chèn thanh bước + nút chạy lại cho slide có hoạt hình */
+slides.filter(s => s.dataset.anim).forEach(s => {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = '<span class="cnt"></span><button class="nx">…</button><button class="btn" title="Chạy lại (R)">↻</button>';
+  bar.querySelector('.nx').onclick = () => advance();
+  bar.lastChild.onclick = () => startSlide(s);
+  s.appendChild(bar);
+});
+/* Space/→: hoạt hình đang chờ → bước tiếp; đang chuyển động → bỏ qua (tránh lỡ tay sang trang);
+   hoạt hình đã xong hoặc slide không có hoạt hình → sang trang */
+function advance(){
+  if (run && run.release){ run.release(); return; }
+  if (run && !run.finished) return;
+  go(cur + 1);
+}
+
+/* ---------- Điều hướng ---------- */
+const dots = $('#dots');
+slides.forEach((s, i) => { const d = document.createElement('span'); d.title = 'Trang ' + (i+1); d.onclick = () => go(i); dots.appendChild(d); });
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  stopRun();
+  slides[cur].classList.remove('active');
+  cur = n;
+  const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('#counter').textContent = (cur+1) + ' / ' + slides.length;
+  $('#progress').style.width = ((cur+1) / slides.length * 100) + '%';
+  [...dots.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  $('#notesBody').textContent = s.dataset.notes || '—';
+  $('#prev').disabled = cur === 0;
+  try { history.replaceState(null, '', '#' + (cur+1)); } catch(e){}
+  startSlide(s);
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);   // nút này luôn sang trang
+$('#notesBtn').onclick = () => $('#notes').classList.toggle('show');
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => go(+b.dataset.goto - 1)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'r') startSlide(slides[cur]);
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('show');
+});
+
+/* ---------- Hệ điều hành ---------- */
+function setOS(os){
+  document.body.classList.remove('os-mac','os-win','os-linux'); document.body.classList.add('os-' + os);
+  $$('[data-os-set]').forEach(b => b.classList.toggle('on', b.dataset.osSet === os)); store.set('devops-os', os);
+}
+setOS((o => o === 'mac' || o === 'linux' ? o : (/Linux/i.test(navigator.platform) ? 'linux' : 'mac'))(store.get('devops-os', '')));
+$$('[data-os-set]').forEach(b => b.onclick = () => setOS(b.dataset.osSet));
+
+/* ---------- LAB: nút copy + tick tiến độ ---------- */
+$$('.cmd:not(.note)').forEach(c => {
+  const b = document.createElement('button'); b.className = 'cp'; b.textContent = '📋 Copy';
+  b.onclick = async () => {
+    const t = c.querySelector('span').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove(); }
+    b.textContent = '✓ Đã copy'; setTimeout(() => b.textContent = '📋 Copy', 1200);
+  };
+  c.appendChild(b);
+});
+const LABKEY = 'devops-' + LESSON_ID + '-lab';
+let labDone = store.get(LABKEY, {});
+function refreshLabs(){
+  $$('.lab').forEach(s => {
+    const st = [...s.querySelectorAll('.step')];
+    const a = s.querySelector('.lpCount'), b = s.querySelector('.lpTotal');
+    if (a) a.textContent = st.filter(x => labDone[x.dataset.id]).length;
+    if (b) b.textContent = st.length;
+  });
+}
+$$('.step').forEach(st => {
+  const cb = st.querySelector('input[type=checkbox]'); if (!cb) return;
+  cb.checked = !!labDone[st.dataset.id]; st.classList.toggle('done', cb.checked);
+  cb.onchange = () => { labDone[st.dataset.id] = cb.checked; st.classList.toggle('done', cb.checked); store.set(LABKEY, labDone); refreshLabs(); };
+});
+refreshLabs();
+
+/* ---------- Ghi nhớ bài đang học (trang "00 - Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* ---------- Trắc nghiệm ----------
+   makeQuiz(el, [{q, c?, o:[4 lựa chọn], a:chỉ số đúng, e:giải thích}], {label, pass, last})
+*/
+function makeQuiz(el, Q, opt = {}){
+  const label = opt.label || 'Câu', pass = opt.pass || Math.ceil(Q.length * 0.7);
+  let qi = 0, score = 0, answers = [];
+  function render(){
+    if (qi >= Q.length) return result();
+    const it = Q[qi], done = answers[qi] !== undefined;
+    el.innerHTML = `
+      <div class="qhead"><span class="tag t-blue">${label} ${qi+1} / ${Q.length}</span><span class="muted">Điểm: <b class="sc">${score}</b></span></div>
+      <div class="qbar"><div style="width:${qi / Q.length * 100}%"></div></div>
+      <div class="qtext">${it.q}</div>
+      ${it.c ? `<pre class="code qcode">${esc(it.c)}</pre>` : ''}
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="lt">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="qe"></div>
+      <div class="qnav"><button class="btn primary qn" ${done ? '' : 'disabled'}>${qi === Q.length - 1 ? 'Xem kết quả 🏁' : 'Tiếp →'}</button></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    el.querySelector('.qn').onclick = () => { qi++; render(); };
+    if (done) show(answers[qi]);
+  }
+  function show(i){
+    const it = Q[qi];
+    el.querySelectorAll('.opt').forEach((b,k) => { b.disabled = true; if (k === it.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    const ok = i === it.a;
+    el.querySelector('.qe').innerHTML = `<div class="qexp ${ok ? 'ok' : 'no'}"><b>${ok ? '🎉 Chính xác!' : '🤔 Chưa đúng, đáp án là ' + 'ABCD'[it.a] + '.'}</b> ${it.e}</div>`;
+    el.querySelector('.qn').disabled = false;
+  }
+  function pick(i){
+    if (answers[qi] !== undefined) return;
+    answers[qi] = i; if (i === Q[qi].a) score++;
+    show(i); el.querySelector('.sc').textContent = score;
+  }
+  function result(){
+    const ok = score >= pass;
+    const wrong = Q.map((x,i) => ({x,i})).filter(({x,i}) => answers[i] !== x.a);
+    el.innerHTML = `<div class="card" style="text-align:center;padding:22px">
+      <div class="muted">Kết quả</div><div class="score">${score} / ${Q.length}</div>
+      <p style="font-size:19px;margin:4px 0 12px">${ok ? '🏆 Đạt! Sang phần LAB thôi.' : '💪 Chưa đạt (cần ' + pass + '). Xem lại các câu sai và thử lại nhé.'}</p>
+      ${wrong.length ? `<div style="text-align:left;max-height:240px;overflow:auto">${wrong.map(({x,i}) => `<p class="small" style="margin-bottom:6px">❌ <b>${label} ${i+1}:</b> ${x.q}<br><span style="color:var(--green)">→ ${x.o[x.a]}</span></p>`).join('')}</div>` : '<p class="small" style="color:var(--green)">Không sai câu nào! 🎯</p>'}
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+        <button class="btn qr">↻ Làm lại</button>${opt.last ? '' : '<button class="btn primary qgo">Tiếp tục →</button>'}</div></div>`;
+    el.querySelector('.qr').onclick = () => { qi = 0; score = 0; answers = []; render(); };
+    const g = el.querySelector('.qgo'); if (g) g.onclick = () => go(cur + 1);
+  }
+  render();
+}
+
+/* ===================== Bài 06 · SSH ===================== */
+const T = sel => { const el = $(sel); return {
+  clear(){ el.innerHTML = ''; },
+  add(h, c = ''){ const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = h; el.appendChild(d); while (el.children.length > 40) el.firstChild.remove(); el.scrollTop = el.scrollHeight; return d; } }; };
+const MAC = bad => `<span class="p"><span class="ar${bad ? ' bad' : ''}">➜</span>&nbsp; <span class="dr">~</span></span> `;
+const VM = '<span class="ub">ubuntu@ubuntu-cua-toi</span>:<span class="ubd">~</span>$ ';
+const IP = '192.168.64.5';
+
+players.ssh3 = async (P) => {
+  P.plan(4);
+  const parts = ['#scA','#scB','#scC','#scD'];
+  const on = ids => parts.forEach(p => $(p).classList.toggle('on', ids.includes(p)));
+  on([]); ['#scMac','#scVm'].forEach(x => P.hl(x, false)); $('#scDoor').className = 'door';
+  const t = T('#scTerm'); t.clear();
+  await P.step('<b>ssh</b> = gọi bảo vệ: “cho tôi vào làm việc từ xa”');
+  on(['#scA']); P.show(1); P.hl('#scMac'); await P.wait(900);
+  await P.step('<b>ubuntu</b> = vào với tư cách <b>nhân viên nào</b> (user, Bài 05)');
+  on(['#scB']); P.show(2); P.hl('#scMac', false); await P.wait(900);
+  await P.step('<b>@192.168.64.5</b> = <b>tại toà nhà</b> có địa chỉ này. Xem IP bằng <b>multipass list</b>');
+  on(['#scC','#scD']); P.show(3); P.hl('#scVm'); await P.wait(900);
+  await P.step('Lệnh đi qua <b>cửa 22</b>. Bảo vệ mở cửa: dấu nhắc đổi sang <b>máy ảo</b>');
+  on([]); P.show(4); t.add(MAC() + 'ssh ubuntu@' + IP);
+  await P.move('#scChip', '#scMac', '#scDoor', { dur:1600, text:'ssh ubuntu@…', cls:'chip' }); P.hide('#scChip');
+  $('#scDoor').className = 'door good'; P.hl('#scVm', 'good'); await P.wait(500);
+  t.add(VM + '<span class="m">← giờ gõ lệnh là chạy trên máy ảo</span>');
+  P.done('📖 <b>ssh</b> gọi bảo vệ · <b>ubuntu</b> là ai · <b>@IP</b> toà nhà nào · qua cửa <b>22</b>');
+};
+
+players.the = async (P) => {
+  P.plan(6);
+  const t = T('#thTerm'); t.clear(); $('#thDoor').className = 'door';
+  $('#thList').innerHTML = '<div class="ak">1️⃣ ssh-rsa AAAA… <span>(thẻ của Multipass, có sẵn)</span></div>';
+  ['#thPriv','#thPub','#thMac','#thVm'].forEach(x => P.hl(x, false));
+  const door = c => { $('#thDoor').className = 'door ' + c; };
+  await P.step('Bài 03 vào bằng <b>mật mã</b>. Máy ảo Multipass <b>không nhận mật mã</b>, chỉ nhận thẻ');
+  t.add(MAC() + 'ssh ubuntu@' + IP);
+  await P.move('#thChip', '#thMac', '#thDoor', { dur:1500, text:'🔢 mật mã?', cls:'chip r' }); P.hide('#thChip');
+  door('bad'); t.add('ubuntu@' + IP + ': Permission denied (publickey).', 'e'); await P.wait(700);
+  await P.step('<b>ssh-keygen</b> làm <b>một cặp</b>: thẻ riêng + mẫu thẻ, cất trong <b>~/.ssh</b>');
+  door(''); P.show(2); t.add(MAC(true) + 'ssh-keygen'); t.add('<span class="m">(bấm Enter 3 lần)</span>'); await P.wait(500);
+  P.hl('#thPriv'); P.hl('#thPub'); await P.wait(900);
+  await P.step('Thẻ riêng <b>ở lại trong túi</b>, không gửi cho ai. Chỉ mẫu thẻ <b>.pub</b> được đem đi');
+  P.show(3); P.hl('#thPriv', 'good'); P.hl('#thPub', false); await P.wait(900);
+  await P.step('Mẫu thẻ dán vào <b>authorized_keys</b> trên máy ảo: danh sách thẻ được vào');
+  P.hl('#thPriv', false); P.hl('#thPub', 'hl');
+  await P.move('#thChip', '#thPub', '#thList', { dur:1700, text:'📄 .pub', cls:'chip g' }); P.hide('#thChip');
+  $('#thList').insertAdjacentHTML('beforeend', '<div class="ak new">2️⃣ ssh-ed25519 AAAAC3… <span>(mẫu thẻ của bạn)</span></div>'); P.hl('#thVm', 'good'); await P.wait(700);
+  await P.step('Gõ cửa lại: bảo vệ <b>đố một câu</b>, thẻ riêng <b>trả lời được</b> mà không rời túi');
+  P.hl('#thVm', false); P.hl('#thPub', false); t.add(MAC() + 'ssh ubuntu@' + IP);
+  await P.move('#thChip', '#thDoor', '#thPriv', { dur:1400, text:'❓ câu đố', cls:'chip' });
+  P.hl('#thPriv', 'good');
+  await P.move('#thChip', '#thPriv', '#thDoor', { dur:1400, text:'✅ lời giải', cls:'chip g' }); P.hide('#thChip');
+  await P.step('Đúng thẻ: cửa mở, <b>vào thẳng</b>, không hỏi mật khẩu');
+  door('good'); t.add(VM); await P.wait(500);
+  P.done('🔐 thẻ riêng <b>ở lại Mac</b> · 📄 mẫu thẻ <b>.pub</b> dán vào <b>authorized_keys</b> · 🚪 cửa 22 tự mở');
+};
+
+players.scp = async (P) => {
+  P.plan(4);
+  const ml = $('#cpMacL'), vl = $('#cpVmL'), t = T('#cpTerm'); t.clear();
+  ml.innerHTML = '<div>📄 loi-chao.txt</div><div>📁 Desktop</div>'; vl.innerHTML = '<div>📁 so-tay</div>';
+  ['#cpMac','#cpVm'].forEach(x => P.hl(x, false)); $('#cpDoor').className = 'door';
+  await P.step('<b>scp loi-chao.txt ubuntu@IP:</b> → gửi file từ Mac <b>lên</b> máy ảo, qua cửa 22');
+  P.show(1); t.add(MAC() + 'scp loi-chao.txt ubuntu@' + IP + ':');
+  await P.move('#cpChip', '#cpMac', '#cpDoor', { dur:1200, text:'📄 loi-chao.txt', cls:'chip' }); $('#cpDoor').className = 'door good';
+  await P.move('#cpChip', '#cpDoor', '#cpVm', { dur:1200 }); P.hide('#cpChip');
+  vl.insertAdjacentHTML('beforeend', '<div class="new">📄 loi-chao.txt</div>'); P.hl('#cpVm', 'good');
+  t.add('loi-chao.txt                         100%   16     9.8KB/s   00:00'); await P.wait(600);
+  await P.step('Dấu <b>:</b> ở cuối = “thư mục nhà trên máy ảo”. <b>Quên dấu :</b> là chép nhầm ngay trên Mac');
+  P.show(2); P.hl('#cpVm', false); $('#cpDoor').className = 'door';
+  t.add(MAC() + 'scp loi-chao.txt ubuntu@' + IP + '  <span class="e">← thiếu dấu :</span>');
+  ml.insertAdjacentHTML('beforeend', `<div class="warn">📄 ubuntu@${IP} <span class="m" style="font-family:var(--font)">(file lạ!)</span></div>`); await P.wait(1200);
+  await P.step('<b>scp ubuntu@IP:/etc/hostname .</b> → lấy file từ máy ảo <b>về</b> Mac');
+  P.show(3); ml.lastElementChild.remove(); t.add(MAC() + 'scp ubuntu@' + IP + ':/etc/hostname .');
+  vl.insertAdjacentHTML('beforeend', '<div>📄 /etc/hostname</div>');
+  await P.move('#cpChip', '#cpVm', '#cpDoor', { dur:1200, text:'📄 hostname', cls:'chip g' }); $('#cpDoor').className = 'door good';
+  await P.move('#cpChip', '#cpDoor', '#cpMac', { dur:1200 }); P.hide('#cpChip');
+  ml.insertAdjacentHTML('beforeend', '<div class="new">📄 hostname</div>'); P.hl('#cpMac', 'good');
+  t.add('hostname                             100%   15     8.1KB/s   00:00');
+  await P.step('Dấu <b>.</b> ở cuối = <b>chỗ đang đứng</b> trên Mac. Bên nào có <b>ubuntu@IP:</b> là máy ảo');
+  $('#cpDoor').className = 'door'; t.add(MAC() + 'cat hostname'); t.add('ubuntu-cua-toi'); await P.wait(500);
+  P.done('📦 <b>scp nguồn đích</b> (như cp) · <b>ubuntu@IP:</b> = phía máy ảo · <b>.</b> = chỗ đang đứng');
+};
+
+/* ---------- Tự thử: đọc câu trả lời ---------- */
+function choiceCards(box, scoreEl, items, render){
+  let score = 0; scoreEl.textContent = 0;
+  box.innerHTML = items.map(render).join('');
+  box.querySelectorAll('[data-i]').forEach(card => {
+    const it = items[+card.dataset.i];
+    card.querySelectorAll('.ops .btn').forEach(b => b.onclick = () => {
+      if (card.dataset.done) return; card.dataset.done = '1';
+      const k = +b.dataset.k, ok = k === it.a;
+      card.querySelectorAll('.ops .btn').forEach((x, j) => { x.disabled = true; if (j === it.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      card.classList.add(ok ? 'ok' : 'no');
+      card.querySelector('.fbx').innerHTML = (ok ? '🎉 <b>Đúng!</b> ' : '🤔 <b>Chưa đúng.</b> ') + it.e;
+      if (ok) scoreEl.textContent = ++score;
+    });
+  });
+}
+const prRender = (p, i) => `<div class="pq" data-i="${i}"><span class="qn">Thẻ ${i + 1}</span><div class="qt">${p.q}</div><div class="ops">${p.o.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><div class="fbx"></div></div>`;
+const B6 = [
+  {q:'<code>Are you sure you want to continue connecting (yes/no/[fingerprint])?</code>', o:['Lần đầu tới máy này: gõ yes','Sai mật khẩu','Máy ảo bị tắt'], a:0, e:'Máy bạn chưa quen toà nhà này. Gõ đủ chữ yes, lần sau không hỏi nữa.'},
+  {q:'<code>ubuntu@192.168.64.5: Permission denied (publickey).</code>', o:['Cửa 22 đóng','Chưa dán mẫu thẻ của bạn lên máy ảo','Sai IP'], a:1, e:'Máy ảo có trả lời, nhưng chỉ nhận thẻ, mà authorized_keys chưa có mẫu thẻ của bạn.'},
+  {q:'<code>ssh: connect to host localhost port 22: Connection refused</code>', o:['Máy có đó nhưng không mở cửa 22','Cần gõ yes','Thẻ riêng bị lộ'], a:0, e:'refused = bị từ chối ngay ở cửa: máy đó không chạy SSH. Giống Bài 02.'},
+  {q:'Gõ <code>ssh ubuntu@10.0.9.9</code> rồi <b>đứng im</b>, không hiện gì cả', o:['Đang tải, cứ chờ 1 tiếng','Không tới được máy: sai IP hoặc máy tắt → Ctrl+C','Đã vào được rồi'], a:1, e:'Không có ai trả lời. Ctrl+C, rồi xem lại IP bằng multipass list.'},
+  {q:'<code>Permission denied, please try again.</code> (máy có hỏi password trước đó)', o:['Gõ sai mật khẩu','Chưa có thẻ','Cửa 22 đóng'], a:0, e:'Đây là kiểu của Bài 03: máy nhận mật khẩu, mà bạn gõ sai. Gõ lại cho đúng.'},
+  {q:'Chạy <code>ssh-keygen</code> thì máy hỏi <code>…id_ed25519 already exists. Overwrite (y/n)?</code>', o:['Gõ y cho mới','Gõ n: đã có thẻ, dùng luôn','Tắt Terminal'], a:1, e:'Gõ y là thẻ cũ bị thay, mọi máy đã dán mẫu thẻ cũ sẽ không cho vào nữa. Gõ n.'}
+];
+const b6Init = () => choiceCards($('#b6Prac'), $('#b6Score'), B6, prRender);
+$('#b6Reset').onclick = b6Init; b6Init();
+
+/* ---------- Trắc nghiệm ---------- */
+function spread(Q){ return Q.map((x, i) => { const t = (i * 3 + 1) % x.o.length; const o = [...x.o]; const [c] = o.splice(x.a, 1); o.splice(t, 0, c); return Object.assign({}, x, { o, a: t }); }); }
+makeQuiz($('#quizMain'), spread([
+  {q:'Trong <code>ssh ubuntu@192.168.64.5</code>, phần <code>ubuntu</code> là gì?', o:['Tên máy','User: vào với tư cách ai','Mật khẩu','Tên lệnh'], a:1, e:'Trước @ là user (nhân viên nào), sau @ là địa chỉ máy (toà nhà nào).'},
+  {q:'File nào <b>không bao giờ</b> được gửi cho ai?', o:['id_ed25519.pub','known_hosts','id_ed25519','loi-chao.txt'], a:2, e:'id_ed25519 (không có .pub) là thẻ riêng. Ai có nó là vào được mọi máy đã dán mẫu thẻ của bạn.'},
+  {q:'Mẫu thẻ <code>.pub</code> dán vào file nào <b>trên máy ảo</b>?', o:['~/.ssh/known_hosts','~/.ssh/authorized_keys','/etc/hostname','~/.ssh/id_ed25519'], a:1, e:'authorized_keys = danh sách thẻ được vào, mỗi dòng một mẫu thẻ.'},
+  {q:'Thấy dòng này nghĩa là gì?', c:'ubuntu@192.168.64.5: Permission denied (publickey).', o:['Máy ảo đang tắt','Máy ảo có trả lời, nhưng chưa có mẫu thẻ của bạn','Sai mật khẩu','Mất mạng'], a:1, e:'publickey = máy chỉ nhận thẻ. Dán mẫu thẻ vào authorized_keys rồi thử lại.'},
+  {q:'Thấy dòng này nghĩa là gì?', c:'ssh: connect to host localhost port 22: Connection refused', o:['Cần gõ yes','Thẻ sai','Máy có đó nhưng cửa 22 không mở','Sai user'], a:2, e:'refused = bị từ chối ngay ở cửa. Máy đó không chạy SSH.'},
+  {q:'Chép <code>loi-chao.txt</code> từ Mac <b>lên</b> thư mục nhà của máy ảo?', o:['scp loi-chao.txt ubuntu@192.168.64.5:','scp ubuntu@192.168.64.5 loi-chao.txt','cp loi-chao.txt 192.168.64.5','scp loi-chao.txt ubuntu@192.168.64.5'], a:0, e:'scp nguồn đích. Dấu : ở cuối = nhà trên máy ảo. Thiếu dấu : là chép nhầm thành file trên Mac.'}
+]), { label:'Câu', last:true, pass:5 });
+
+/* ---------- Ghi nhớ bài đang học (trang "Bắt đầu ở đây" đọc lại) ---------- */
+(function(){
+  const file = decodeURIComponent(location.pathname.split('/').pop());
+  const title = document.title.split('|')[0].trim();
+  const save = () => {
+    store.set('devops-last', { file, title, slide: cur + 1, total: slides.length, at: Date.now() });
+    const k = 'devops-seen-' + LESSON_ID; store.set(k, Math.max(store.get(k, 0), cur + 1));
+    store.set('devops-total-' + LESSON_ID, slides.length);
+  };
+  new MutationObserver(save).observe($('#counter'), { childList: true, characterData: true, subtree: true });
+})();
+
+/* start */
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
